@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Appart'O Mali – appartements à Bamako</title>
+<meta name="description" content="Appartements meublés à Bamako, à la journée, au passage de 6 h ou au mois. Réserve et paie avec Wave ou Orange Money.">
+<meta property="og:title" content="Appart'O Mali – appartements à Bamako">
+<meta property="og:description" content="Voir les photos, les prix et réserver dans l'application.">
+<meta property="og:image" content="https://masterdaz1988.github.io/appartomali/icone.png">
+<link rel="icon" href="marque.png">
+<style>
+  :root { --noir: #1B1B1B; --or: #EE9C24; --ivoire: #F5F1E8; --prix: #12804F; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--ivoire); color: var(--noir); }
+  header { background: var(--noir); padding: 12px 16px; display: flex; align-items: center; gap: 10px; }
+  header img { width: 30px; height: 30px; }
+  header span { color: #F5F1E8; font-family: Georgia, serif; font-weight: 700; font-size: 18px; }
+  main { max-width: 560px; margin: 0 auto; padding-bottom: 170px; }
+  .galerie { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; background: #E7E0D2; }
+  .galerie img { width: 100%; flex: 0 0 100%; aspect-ratio: 1/1; object-fit: cover; scroll-snap-align: start; }
+  .corps { padding: 16px 18px; display: flex; flex-direction: column; gap: 12px; }
+  h1 { margin: 0; font-family: Georgia, serif; font-size: 24px; line-height: 1.25; }
+  .lieu { color: #6B6457; font-size: 14px; margin: 0; }
+  .statut { align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 700; padding: 5px 10px; border-radius: 10px; }
+  .point { width: 9px; height: 9px; border-radius: 5px; }
+  .dispo { color: #15803D; background: #E3F3EA; } .dispo .point { background: #22C55E; animation: clignote 1.4s ease-in-out infinite; }
+  .resa { color: #6D28D9; background: #EFE7FB; } .resa .point { background: #7C3AED; }
+  .occupe { color: #C62828; background: #FDECEC; } .occupe .point { background: #DC2626; }
+  @keyframes clignote { 0%, 100% { opacity: 1 } 50% { opacity: .3 } }
+  .prix { display: flex; gap: 10px; flex-wrap: wrap; }
+  .prix div { flex: 1 1 140px; background: #fff; border: 1px solid #E4DCCB; border-radius: 12px; padding: 10px 12px; }
+  .prix b { display: block; font-size: 20px; color: var(--prix); }
+  .prix small { color: #6B6457; }
+  .equip { display: flex; gap: 8px; flex-wrap: wrap; }
+  .equip span { background: #fff; border: 1px solid #E4DCCB; border-radius: 10px; padding: 6px 10px; font-size: 14px; }
+  .desc { font-size: 15px; line-height: 1.5; color: #3A362F; margin: 0; }
+  .barre { position: fixed; left: 0; right: 0; bottom: 0; background: #fff; border-top: 1px solid #E4DCCB; padding: 12px 16px 22px; display: flex; flex-direction: column; gap: 10px; }
+  .barre > * { max-width: 528px; width: 100%; margin: 0 auto; }
+  .btn { display: flex; align-items: center; justify-content: center; height: 50px; border-radius: 12px; font-weight: 700; font-size: 16px; text-decoration: none; color: var(--noir); border: none; cursor: pointer; }
+  .or { background: var(--or); }
+  .ligne { display: flex; gap: 10px; }
+  .ligne .btn { flex: 1; height: 44px; font-size: 14px; border: 1.5px solid var(--noir); background: #fff; }
+  .note { text-align: center; font-size: 12px; color: #6B6457; margin: 0; }
+  .vide { padding: 60px 24px; text-align: center; color: #6B6457; }
+</style>
+</head>
+<body>
+<header><img src="marque.png" alt=""><span>Appart'O Mali</span></header>
+<main id="page"><p class="vide">Chargement…</p></main>
+<div class="barre" id="barre" hidden>
+  <a class="btn or" id="ouvrir" href="#">Ouvrir cet appartement dans l'application</a>
+  <div class="ligne">
+    <a class="btn" id="appeler" href="#">Appeler le gérant</a>
+    <a class="btn" id="telecharger" href="#">Télécharger l'app</a>
+  </div>
+  <p class="note">Si l'application est installée, elle s'ouvre directement sur la fiche de cet appartement.</p>
+</div>
+<script>
+const URL_SB = 'https://facfdjfnonlebwasoedo.supabase.co';
+const CLE = 'sb_publishable_tBKk8vgHrZzG8lJlTdubAQ_RQXVm70i';
+const LIEN_APP = ''; // lien Play Store (ou APK) à mettre ici quand l'application sera publiée
+const ent = { apikey: CLE, Authorization: 'Bearer ' + CLE, 'Content-Type': 'application/json' };
+const f = (n) => new Intl.NumberFormat('fr-FR').format(n).replace(/ /g, ' ');
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const id = new URLSearchParams(location.search).get('a');
+
+async function charger() {
+  const page = document.getElementById('page');
+  if (!id || !/^[0-9a-f-]{36}$/i.test(id)) {
+    page.innerHTML = '<div class="vide"><img src="logo.png" alt="Appart\'O Mali" style="width:240px"><p>Appartements meublés à Bamako : à la journée, au passage de 6 h ou au mois.</p></div>';
+    return;
+  }
+  const r = await fetch(`${URL_SB}/rest/v1/appartements?id=eq.${id}&publie=eq.true&select=id,titre,description,quartier,commune,prix,prix_6h,prix_mois,chambres,meuble,clim,panneau_solaire,photos,statut_occupation`, { headers: ent });
+  const [a] = r.ok ? await r.json() : [];
+  if (!a) { page.innerHTML = '<p class="vide">Cet appartement n\'est plus disponible.</p>'; return; }
+  const rr = await fetch(`${URL_SB}/rest/v1/rpc/apparts_reserves`, { method: 'POST', headers: ent, body: '{}' });
+  const reserves = rr.ok ? (await rr.json()).map(String) : [];
+  const st = a.statut_occupation === 'occupe' ? ['occupe', 'Occupé en ce moment'] : reserves.includes(a.id) ? ['resa', 'Réservé'] : ['dispo', 'Disponible maintenant'];
+  document.title = `${a.titre} – Appart'O Mali`;
+  const prix = [[a.prix, 'les 24 heures'], [a.prix_6h, 'le passage de 6 h'], [a.prix_mois, 'le mois']].filter((p) => p[0] != null);
+  const eq = [`${a.chambres} chambre${a.chambres > 1 ? 's' : ''}`, a.meuble && 'Meublé', a.clim && 'Clim', a.panneau_solaire && 'Panneau solaire'].filter(Boolean);
+  page.innerHTML = `
+    <div class="galerie">${(a.photos || []).map((p) => `<img src="${esc(p)}" alt="">`).join('') || '<img src="logo.png" alt="">'}</div>
+    <div class="corps">
+      <span class="statut ${st[0]}"><span class="point"></span>${st[1]}</span>
+      <h1>${esc(a.titre)}</h1>
+      <p class="lieu">${esc([a.quartier, a.commune, 'Bamako'].filter(Boolean).join(' · '))}</p>
+      <div class="prix">${prix.map((p) => `<div><b>${f(p[0])} F</b><small>${p[1]}</small></div>`).join('')}</div>
+      <div class="equip">${eq.map((e) => `<span>${esc(e)}</span>`).join('')}</div>
+      ${a.description ? `<p class="desc">${esc(a.description)}</p>` : ''}
+    </div>`;
+  const android = /android/i.test(navigator.userAgent);
+  document.getElementById('ouvrir').href = android
+    ? `intent://client/${a.id}#Intent;scheme=appartomali;package=com.masterdazdev.appartomali;${LIEN_APP ? 'S.browser_fallback_url=' + encodeURIComponent(LIEN_APP) + ';' : ''}end`
+    : `appartomali://client/${a.id}`;
+  const tel = document.getElementById('telecharger');
+  if (LIEN_APP) tel.href = LIEN_APP; else { tel.textContent = 'Bientôt sur le Play Store'; tel.removeAttribute('href'); }
+  document.getElementById('appeler').onclick = async (e) => {
+    e.preventDefault();
+    const t = await fetch(`${URL_SB}/rest/v1/rpc/appeler_gerant`, { method: 'POST', headers: ent, body: JSON.stringify({ p_appart: a.id }) });
+    const num = t.ok ? await t.json() : null;
+    if (num) location.href = 'tel:+' + String(num).replace(/\D/g, '').replace(/^(\d{8})$/, '223$1');
+    else document.querySelector('.note').textContent = "Le gérant n'est pas joignable pour l'instant.";
+  };
+  document.getElementById('barre').hidden = false;
+}
+charger();
+</script>
+</body>
+</html>
