@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' https://facfdjfnonlebwasoedo.supabase.co data:; connect-src https://facfdjfnonlebwasoedo.supabase.co; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <title>Appart'O Mali – appartements à Bamako</title>
 <meta name="description" content="Appartements meublés à Bamako, à la journée, au passage de 6 h ou au mois. Réserve et paie avec Wave ou Orange Money.">
 <meta property="og:title" content="Appart'O Mali – appartements à Bamako">
@@ -81,7 +83,7 @@ async function charger() {
   const prix = [[a.prix, 'les 24 heures'], [a.prix_6h, 'le passage de 6 h'], [a.prix_mois, 'le mois']].filter((p) => p[0] != null);
   const eq = [`${a.chambres} chambre${a.chambres > 1 ? 's' : ''}`, a.meuble && 'Meublé', a.clim && 'Clim', a.panneau_solaire && 'Panneau solaire'].filter(Boolean);
   page.innerHTML = `
-    <div class="galerie">${(a.photos || []).map((p) => `<img src="${esc(p)}" alt="">`).join('') || '<img src="logo.png" alt="">'}</div>
+    <div class="galerie">${(a.photos || []).filter((p) => String(p).startsWith(URL_SB + '/storage/')).map((p) => `<img src="${esc(p)}" alt="">`).join('') || '<img src="logo.png" alt="">'}</div>
     <div class="corps">
       <span class="statut ${st[0]}"><span class="point"></span>${st[1]}</span>
       <h1>${esc(a.titre)}</h1>
