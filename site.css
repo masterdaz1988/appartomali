@@ -33,3 +33,8 @@ body.fiche .pied { padding-bottom: 210px; }
 .entete a.profil .pico { display: inline-flex; width: 28px; height: 28px; border-radius: 14px; background: var(--or); align-items: center; justify-content: center; }
 .entete .gauche { display: flex; align-items: center; gap: 12px; }
 @media (max-width: 420px) { .entete .nom { font-size: 17px; } .entete a.profil .ptxt { display: none; } .entete a.profil { padding: 4px; } }
+.entete a.profil { padding: 0; border: 0; gap: 0; }
+.entete a.profil .pico { width: 40px; height: 40px; border-radius: 20px; }
+.entete a.profil .pico svg { width: 22px; height: 22px; }
+.entete a.profil:hover .pico, .entete a.profil:focus-visible .pico { box-shadow: 0 0 0 3px #fff3; }
+.entete a.profil:hover, .entete a.profil:focus-visible { background: transparent; }
