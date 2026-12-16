@@ -65,7 +65,7 @@
     if (role === 'proprietaire') ul.appendChild(item('Mon espace propriétaire', 'admin', 'proprietaire.html'));
     if (role === 'agent') ul.appendChild(item('Mon espace service client', 'admin', 'agent.html'));
     if (role === 'gerant') ul.appendChild(item('Mon espace gérant', 'admin', 'gerant.html'));
-    ul.appendChild(item('Les appartements', 'maison', './'));
+    if (role !== 'proprietaire') ul.appendChild(item('Les appartements', 'maison', './'));
     if (role !== 'gerant') ul.appendChild(item('Mes réservations', 'calendrier', 'reservations.html'));
     ul.appendChild(item('Notifications', 'cloche', null, 'Bientôt'));
     ul.appendChild(item('Mes reçus', 'recu', null, 'Bientôt'));
