@@ -3,14 +3,14 @@
 * { box-sizing: border-box; }
 body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--ivoire); color: var(--noir); }
 .entete { position: sticky; top: 0; z-index: 20; background: var(--noir); border-bottom: 2px solid var(--or); }
-.entete .in { max-width: 980px; margin: 0 auto; padding: 10px 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.entete .in { max-width: 1600px; margin: 0 auto; padding: 10px 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .entete a.marque { display: flex; align-items: center; gap: 10px; text-decoration: none; }
 .entete img { width: 32px; height: 32px; }
 .entete .nom { color: var(--ivoire); font-family: Georgia, serif; font-weight: 700; font-size: 19px; }
 .entete nav a { color: var(--ivoire); text-decoration: none; font-size: 14px; font-weight: 600; opacity: .9; }
 .entete nav a:hover { color: var(--or); }
 .pied { background: var(--noir); color: #CFC8B8; margin-top: 40px; padding: 26px 16px 30px; font-size: 14px; }
-.pied .in { max-width: 980px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
+.pied .in { max-width: 1600px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
 .pied .liens { display: flex; flex-wrap: wrap; gap: 8px 20px; }
 .pied a { color: var(--ivoire); text-decoration: none; }
 .pied a:hover { color: var(--or); text-decoration: underline; }

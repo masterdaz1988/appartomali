@@ -64,14 +64,14 @@
   .filtres { background: #fff; border: 1px solid var(--bord); border-radius: 16px; padding: 14px; box-shadow: 0 6px 20px rgba(0,0,0,.08); margin-bottom: 8px; }
   .carte:hover h2 { text-decoration: underline; }
   .carte:focus-visible, .btn:focus-visible, select:focus-visible { outline: 3px solid var(--or); outline-offset: 2px; }
-  .bloc { max-width: 980px; margin: 34px auto 0; padding: 0 16px; }
+  .bloc { max-width: 1600px; margin: 34px auto 0; padding: 0 16px; }
   .bloc h2 { font-family: Georgia, serif; font-size: 22px; margin: 0 0 14px; }
   .etapes { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
   .etape { background: #fff; border: 1px solid var(--bord); border-radius: 14px; padding: 14px 16px; }
   .etape b { display: inline-flex; width: 28px; height: 28px; align-items: center; justify-content: center; border-radius: 14px; background: var(--or); color: var(--noir); font-size: 14px; }
   .etape h3 { margin: 10px 0 4px; font-size: 16px; }
   .etape p { margin: 0; font-size: 14px; color: var(--gris); line-height: 1.5; }
-  .banniere { max-width: 1040px; margin: 16px auto 0; padding: 0 16px; position: relative; }
+  .banniere { max-width: 1600px; margin: 16px auto 0; padding: 0 16px; position: relative; }
   .bpiste { position: relative; background: var(--noir); border-radius: 18px; border-bottom: 4px solid var(--or); overflow: hidden; min-height: 190px; }
   .bslide { position: absolute; inset: 0; display: flex; align-items: center; padding: 24px 26px 46px; opacity: 0; visibility: hidden; transition: opacity .5s ease, visibility .5s; background: linear-gradient(100deg, #1B1B1B 55%, #2B2418); }
   .bslide.actif { opacity: 1; visibility: visible; position: relative; }
@@ -88,7 +88,8 @@
   .bpts button:focus-visible { outline: 2px solid var(--or); outline-offset: 2px; }
   @media (prefers-reduced-motion: reduce) { .bslide { transition: none; } }
   .dsc { margin: 4px 0 0; font-size: 13.5px; color: var(--gris); line-height: 1.45; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-  .accueil { max-width: 980px; margin: 0 auto; padding: 30px 16px 6px; }
+  .accueil { max-width: 1600px; margin: 0 auto; padding: 30px 16px 6px; }
+  @media (min-width: 1100px) { .accueil, .banniere, .titre-liste, .bloc, .rangee-tete, .rail { padding-left: 32px; padding-right: 32px; } .rail { padding-top: 22px; } }
   .accueil h1 { font-size: clamp(30px, 6.4vw, 50px); line-height: 1.12; max-width: 720px; }
   .accueil > p { margin: 10px 0 22px; font-size: 17px; color: var(--gris); }
   .recherche { display: grid; grid-template-columns: repeat(3, 1fr) auto; gap: 12px; align-items: end; background: #fff; border: 1px solid var(--bord); border-radius: 16px; padding: 14px; }
@@ -96,8 +97,8 @@
   .recherche select { height: 48px; border-radius: 12px; border: 1px solid #D9CFBA; background: #fff; font-size: 16px; padding: 0 10px; color: var(--noir); width: 100%; }
   .recherche .btn { height: 48px; padding: 0 26px; }
   @media (max-width: 720px) { .recherche { grid-template-columns: 1fr 1fr; } .recherche label:first-child { grid-column: 1 / -1; } .recherche .btn { grid-column: 1 / -1; } }
-  .titre-liste { max-width: 1040px; margin: 26px auto 0; padding: 0 16px; font-family: Georgia, serif; font-size: 22px; scroll-margin-top: 72px; }
-  .rangee { max-width: 1040px; margin: 8px auto 0; }
+  .titre-liste { max-width: 1600px; margin: 26px auto 0; padding: 0 16px; font-family: Georgia, serif; font-size: 22px; scroll-margin-top: 72px; }
+  .rangee { max-width: 1600px; margin: 8px auto 0; }
   .rangee-tete { display: flex; align-items: center; justify-content: space-between; padding: 0 16px; }
   .rangee-tete h2 { font-family: Georgia, serif; font-size: 22px; margin: 0; scroll-margin-top: 72px; }
   .fleches { display: flex; gap: 8px; }
@@ -114,7 +115,7 @@
   }
   .rail { display: flex; gap: 18px; overflow-x: auto; scroll-snap-type: x proximity; padding: 22px 16px 34px; scrollbar-width: thin; scrollbar-color: #C9BFA8 transparent; }
   .rail > .vide { padding: 30px 8px; }
-  .rail .carte { flex: 0 0 272px; scroll-snap-align: start; position: relative; background: #fff; border: 1px solid var(--bord); border-radius: 16px; text-decoration: none; color: inherit; transition: transform .2s ease, box-shadow .2s ease, outline-color .2s ease; outline: 3px solid transparent; outline-offset: -1px; }
+  .rail .carte { flex: 0 0 clamp(272px, 22vw, 340px); scroll-snap-align: start; position: relative; background: #fff; border: 1px solid var(--bord); border-radius: 16px; text-decoration: none; color: inherit; transition: transform .2s ease, box-shadow .2s ease, outline-color .2s ease; outline: 3px solid transparent; outline-offset: -1px; }
   .rail .carte > img { border-radius: 16px 16px 0 0; }
   .rail .carte:hover, .rail .carte:focus-visible { transform: translateY(-8px) scale(1.04); box-shadow: 0 16px 34px rgba(0,0,0,.16); outline-color: var(--or); z-index: 2; }
   @media (prefers-reduced-motion: reduce) { .rail .carte { transition: none; } .rail .carte:hover, .rail .carte:focus-visible { transform: none; } }
