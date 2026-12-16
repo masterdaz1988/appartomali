@@ -11,7 +11,7 @@
 <meta property="og:description" content="Voir les photos, les prix et réserver dans l'application.">
 <meta property="og:image" content="https://masterdaz1988.github.io/appartomali/icone.png">
 <link rel="icon" href="marque.png">
-<link rel="stylesheet" href="site.css?v=17">
+<link rel="stylesheet" href="site.css?v=18">
 <style>
   main { max-width: 560px; margin: 0 auto; }
   .galerie { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; background: #E7E0D2; }
@@ -24,7 +24,7 @@
   .lb-fond .lb-x { top: 14px; right: 14px; } .lb-fond .lb-g { left: 12px; top: 50%; margin-top: -23px; } .lb-fond .lb-d { right: 12px; top: 50%; margin-top: -23px; }
   .lb-fond .lb-n { position: absolute; bottom: 14px; left: 0; right: 0; text-align: center; color: #fff; font-size: 14px; }
   .loc { margin: 18px 0 4px; }
-  .loc h2 { margin: 0 0 8px; font: 700 18px Georgia, serif; }
+  .loc h2 { margin: 0 0 8px; font: 700 18px 'Avenir Next', 'Segoe UI', 'Helvetica Neue', system-ui, sans-serif; }
   .loc-carte { position: relative; }
   .loc-carte .btn { position: absolute; top: 10px; left: 10px; margin: 0; min-height: 30px; padding: 0 10px; font-size: 12.5px; border-radius: 9px; box-shadow: 0 2px 8px rgba(0,0,0,.25); }
   .loc iframe { width: 100%; height: 230px; border: 1px solid #E4DCCB; border-radius: 14px; background: #E7E0D2; display: block; }
@@ -38,7 +38,7 @@
   .points button:focus-visible { outline: 3px solid var(--or); outline-offset: 2px; }
   .galerie img { width: 100%; flex: 0 0 100%; aspect-ratio: 4/3; max-height: 58vh; object-fit: cover; scroll-snap-align: start; }
   .corps { padding: 16px 18px; display: flex; flex-direction: column; gap: 12px; }
-  h1 { margin: 0; font-family: Georgia, serif; font-size: 24px; line-height: 1.25; }
+  h1 { margin: 0; font-family: 'Avenir Next', 'Segoe UI', 'Helvetica Neue', system-ui, sans-serif; font-size: 24px; line-height: 1.25; }
   .lieu { color: #6B6457; font-size: 14px; margin: 0; }
   .statut { align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 700; padding: 5px 10px; border-radius: 10px; }
   .point { width: 9px; height: 9px; border-radius: 5px; }
@@ -57,7 +57,7 @@
   @media (prefers-reduced-motion: reduce) { .prix button.choix.vibre { animation: none; } .prix button.choix { transition: none; } .prix button.choix:hover { transform: none; } }
   .mini-fond { position: fixed; inset: 0; z-index: 60; background: rgba(27,27,27,.55); display: flex; align-items: center; justify-content: center; padding: 16px; }
   .mini { width: min(380px, 100%); background: #fff; border-radius: 18px; padding: 20px 18px 18px; box-shadow: 0 20px 50px rgba(0,0,0,.35); border-top: 5px solid var(--or); }
-  .mini h2 { margin: 0 0 2px; font: 700 20px Georgia, serif; }
+  .mini h2 { margin: 0 0 2px; font: 700 20px 'Avenir Next', 'Segoe UI', 'Helvetica Neue', system-ui, sans-serif; }
   .mini .lg { margin: 0 0 14px; color: #6B6457; font-size: 14px; }
   .mini .btn { display: flex; width: 100%; justify-content: center; margin-top: 10px; }
   .mini .wa { background: #1FA855; color: #fff; border-color: #1FA855; }
@@ -84,7 +84,7 @@
   .carte { display: block; background: #fff; border: 1px solid #E4DCCB; border-radius: 16px; overflow: hidden; text-decoration: none; color: inherit; }
   .carte > img { width: 100%; aspect-ratio: 4/3; object-fit: cover; display: block; background: #E7E0D2; }
   .cc { padding: 12px 14px 14px; display: flex; flex-direction: column; gap: 6px; }
-  .cc h2, .cc h3 { margin: 0; font-family: Georgia, serif; font-size: 18px; }
+  .cc h2, .cc h3 { margin: 0; font-family: 'Avenir Next', 'Segoe UI', 'Helvetica Neue', system-ui, sans-serif; font-size: 18px; }
   .eqp { margin: 0; font-size: 13px; color: #6B6457; }
   .pp { margin: 2px 0 0; font-size: 14px; color: #3A362F; } .pp b { color: var(--prix); font-size: 16px; }
   .hero { background: linear-gradient(135deg, #1B1B1B 0%, #2B2418 100%); color: var(--ivoire); padding: 34px 16px 56px; }
@@ -98,7 +98,7 @@
   .carte:hover h2 { text-decoration: underline; }
   .carte:focus-visible, .btn:focus-visible, select:focus-visible { outline: 3px solid var(--or); outline-offset: 2px; }
   .bloc { max-width: 1600px; margin: 34px auto 0; padding: 0 16px; }
-  .bloc h2 { font-family: Georgia, serif; font-size: 22px; margin: 0 0 14px; }
+  .bloc h2 { font-family: 'Avenir Next', 'Segoe UI', 'Helvetica Neue', system-ui, sans-serif; font-size: 22px; margin: 0 0 14px; }
   .etapes { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
   .etape { background: #fff; border: 1px solid var(--bord); border-radius: 14px; padding: 14px 16px; }
   .etape b { display: inline-flex; width: 28px; height: 28px; align-items: center; justify-content: center; border-radius: 14px; background: var(--or); color: var(--noir); font-size: 14px; }
@@ -122,8 +122,8 @@
   .bslide { position: absolute; inset: 0; display: flex; align-items: center; padding: 24px 26px 62px; opacity: 0; visibility: hidden; transition: opacity .5s ease, visibility .5s; background: linear-gradient(100deg, #1B1B1B 55%, #2B2418); }
   .bslide.actif { opacity: 1; visibility: visible; position: relative; }
   .btexte { max-width: 620px; }
-  .bslide h2 { margin: 0 0 8px; color: var(--ivoire); font-family: Georgia, serif; font-size: clamp(21px, 4.4vw, 30px); line-height: 1.2; }
-  .bslide p { margin: 0 0 14px; color: #D9D2C0; font-size: 15.5px; line-height: 1.5; }
+  .bslide .btitre { margin: 0 0 8px; color: var(--ivoire); font-family: 'Avenir Next', 'Segoe UI', 'Helvetica Neue', system-ui, sans-serif; font-size: clamp(21px, 4.4vw, 30px); line-height: 1.2; }
+  .bslide p:not(.btitre) { margin: 0 0 14px; color: #D9D2C0; font-size: 15.5px; line-height: 1.5; }
   .bslide .btn { height: 42px; padding: 0 18px; }
   .bcmd { position: absolute; left: 16px; right: 16px; bottom: 12px; display: flex; align-items: center; justify-content: center; gap: 10px; }
   .bcmd > button { width: 30px; height: 30px; border-radius: 15px; border: 1px solid #6B6350; background: transparent; color: var(--ivoire); font-size: 18px; line-height: 1; cursor: pointer; }
@@ -144,10 +144,10 @@
   .recherche select { height: 48px; border-radius: 12px; border: 1px solid #D9CFBA; background: #fff; font-size: 16px; padding: 0 10px; color: var(--noir); width: 100%; }
   .recherche .btn { height: 48px; padding: 0 26px; }
   @media (max-width: 720px) { .recherche { grid-template-columns: 1fr 1fr; } .recherche label:first-child { grid-column: 1 / -1; } .recherche .btn { grid-column: 1 / -1; } }
-  .titre-liste { max-width: 1600px; margin: 26px auto 0; padding: 0 16px; font-family: Georgia, serif; font-size: 22px; scroll-margin-top: 72px; }
+  .titre-liste { max-width: 1600px; margin: 26px auto 0; padding: 0 16px; font-family: 'Avenir Next', 'Segoe UI', 'Helvetica Neue', system-ui, sans-serif; font-size: 22px; scroll-margin-top: 72px; }
   .rangee { max-width: 1600px; margin: 8px auto 0; }
   .rangee-tete { display: flex; align-items: center; justify-content: space-between; padding: 0 16px; }
-  .rangee-tete h2 { font-family: Georgia, serif; font-size: 22px; margin: 0; scroll-margin-top: 72px; }
+  .rangee-tete h2 { font-family: 'Avenir Next', 'Segoe UI', 'Helvetica Neue', system-ui, sans-serif; font-size: 22px; margin: 0; scroll-margin-top: 72px; }
   .fleches { display: flex; gap: 8px; }
   .fleches button { width: 40px; height: 40px; border-radius: 20px; border: 1.5px solid var(--noir); background: #fff; font-size: 22px; line-height: 1; cursor: pointer; color: var(--noir); }
   .fleches button:hover { background: var(--or); border-color: var(--or); }
@@ -219,6 +219,10 @@
     .recherche .btn { grid-column: auto; padding: 0 12px; }
     .recherche select { font-size: 15px; padding: 0 8px; }
   }
+  /* Tarifs en pastilles sur les cartes */
+  .pp { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 10px 0 12px; }
+  .pp .chip { display: flex; flex-direction: column; gap: 1px; padding: 7px 10px; border: 1px solid #D9CFBA; border-radius: 10px; background: #FBF8F1; line-height: 1.2; }
+  .pp .chip b { font-size: 15px; color: var(--prix); } .pp .chip small { font-size: 12px; color: #6B6457; }
 </style>
 </head>
 <body>
@@ -241,7 +245,7 @@ const photoDe = (a) => (a.photos || []).find((p) => String(p).startsWith(URL_SB 
 
 // Informations de la bannière : modifie cette liste pour changer ce qui défile (ajoute une promo ici).
 const BANNIERES = [
-  { titre: 'Bienvenue chez Appart\'O Mali', texte: 'Des appartements meublés à Bamako, à la journée, au passage de 6 h ou au mois.', lien: 'compte.html', bouton: 'Créer mon compte' },
+  { titre: 'Un forfait pour chaque séjour', texte: 'Selon l\'appartement : 6 heures, 24 heures, une semaine ou un mois.', lien: '', bouton: '' },
   { titre: 'Photos, prix et disponibilité en direct', texte: 'Chaque fiche indique le tarif, l\'équipement et l\'état de l\'appartement.', lien: '', bouton: '' },
   { titre: 'Crée ton compte client', texte: 'Retrouve ton profil et prépare tes futures réservations.', lien: 'compte.html', bouton: 'Créer mon compte', visiteur: true },
 ];
@@ -313,7 +317,7 @@ async function liste(page) {
   const ico = (d) => `<span class="ico"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#1B1B1B" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg></span>`;
   page.innerHTML = `
     <section class="banniere" aria-roledescription="carrousel" aria-label="Informations">
-      <div class="bpiste" id="bpiste">${BANNIERES_VUES.map((b, i) => `<div class="bslide${i === 0 ? ' actif' : ''}" role="group" aria-label="${i + 1} sur ${BANNIERES_VUES.length}"><div class="btexte"><h2>${esc(b.titre)}</h2><p>${esc(b.texte)}</p>${b.lien ? `<a class="btn or" href="${esc(b.lien)}">${esc(b.bouton)}</a>` : ''}</div></div>`).join('')}</div>
+      <div class="bpiste" id="bpiste">${BANNIERES_VUES.map((b, i) => `<div class="bslide${i === 0 ? ' actif' : ''}" role="group" aria-label="${i + 1} sur ${BANNIERES_VUES.length}"><div class="btexte"><p class="btitre">${esc(b.titre)}</p><p>${esc(b.texte)}</p>${b.lien ? `<a class="btn or" href="${esc(b.lien)}">${esc(b.bouton)}</a>` : ''}</div></div>`).join('')}</div>
       <div class="bcmd"><button type="button" id="bprec" aria-label="Information précédente">‹</button><div class="bpts" id="bpts">${BANNIERES_VUES.map((_, i) => `<button type="button" data-i="${i}" aria-label="Aller à l'information ${i + 1}"${i === 0 ? ' aria-current="true"' : ''}></button>`).join('')}</div><button type="button" id="bsuiv" aria-label="Information suivante">›</button></div>
     </section>
     <section class="accueil">
@@ -370,7 +374,7 @@ async function liste(page) {
               <p class="lieu">${esc([a.quartier, a.commune].filter(Boolean).join(', '))}</p>
               <p class="eqp">${esc(eq)}</p>
               ${a.description ? `<p class="dsc">${esc(a.description)}</p>` : ''}
-              <p class="pp">${[[a.prix_6h, '/ 6 h'], [a.prix, '/ 24 h'], [a.prix_semaine, '/ semaine'], [a.prix_mois, '/ mois']].filter((p) => p[0] != null).map((p) => `<b>${f(p[0])} F</b> ${p[1]}`).join('<br>')}</p>
+              <p class="pp" aria-label="Tarifs">${[[a.prix_6h, '/ 6 h'], [a.prix, '/ 24 h'], [a.prix_semaine, '/ semaine'], [a.prix_mois, '/ mois']].filter((p) => p[0] != null).map((p) => `<span class="chip"><b>${f(p[0])} F</b><small>${p[1].replace('/ ', '')}</small></span>`).join('')}</p>
               <div class="bas-c"><span class="voir">Voir l'appartement</span><span data-etoiles="${a.id}">${etoilesHtml(LIKES[a.id] || 0)}</span></div>
             </div></a>`;
         };
