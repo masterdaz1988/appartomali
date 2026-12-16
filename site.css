@@ -26,3 +26,10 @@ body.fiche .pied { padding-bottom: 210px; }
 .legal ul { padding-left: 20px; }
 .legal a { color: #9A5B00; }
 .legal .encart { background: #fff; border: 1px solid var(--bord); border-left: 4px solid var(--or); border-radius: 10px; padding: 12px 14px; margin: 14px 0; }
+
+/* Bouton profil dans l'en-tête */
+.entete a.profil { display: inline-flex; align-items: center; gap: 8px; color: var(--ivoire); text-decoration: none; font-size: 14px; font-weight: 600; border: 1.5px solid var(--or); border-radius: 22px; padding: 5px 12px 5px 6px; }
+.entete a.profil:hover, .entete a.profil:focus-visible { background: var(--or); color: var(--noir); outline: none; }
+.entete a.profil .pico { display: inline-flex; width: 28px; height: 28px; border-radius: 14px; background: var(--or); align-items: center; justify-content: center; }
+.entete .gauche { display: flex; align-items: center; gap: 12px; }
+@media (max-width: 420px) { .entete .nom { font-size: 17px; } .entete a.profil .ptxt { display: none; } .entete a.profil { padding: 4px; } }
