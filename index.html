@@ -119,7 +119,7 @@
   @media (prefers-reduced-motion: reduce) { .popfond, .popcentre { animation: none; } }
   .banniere { max-width: 1600px; margin: 16px auto 0; padding: 0 16px; position: relative; }
   .bpiste { position: relative; background: var(--noir); border-radius: 18px; border-bottom: 4px solid var(--or); overflow: hidden; min-height: 190px; }
-  .bslide { position: absolute; inset: 0; display: flex; align-items: center; padding: 24px 26px 46px; opacity: 0; visibility: hidden; transition: opacity .5s ease, visibility .5s; background: linear-gradient(100deg, #1B1B1B 55%, #2B2418); }
+  .bslide { position: absolute; inset: 0; display: flex; align-items: center; padding: 24px 26px 62px; opacity: 0; visibility: hidden; transition: opacity .5s ease, visibility .5s; background: linear-gradient(100deg, #1B1B1B 55%, #2B2418); }
   .bslide.actif { opacity: 1; visibility: visible; position: relative; }
   .btexte { max-width: 620px; }
   .bslide h2 { margin: 0 0 8px; color: var(--ivoire); font-family: Georgia, serif; font-size: clamp(21px, 4.4vw, 30px); line-height: 1.2; }
@@ -213,7 +213,7 @@
   .bpts { gap: 10px; } .points { gap: 14px; }
   /* Recherche compacte sur téléphone : les annonces apparaissent plus vite */
   @media (max-width: 720px) {
-    .accueil { padding-top: 6px; } .accueil h1 { font-size: 26px; margin-bottom: 4px; } .accueil > p { display: none; }
+    .accueil { padding-top: 18px; } .accueil h1 { font-size: 26px; margin-bottom: 4px; } .accueil > p { display: none; }
     .recherche { grid-template-columns: 1fr 1fr; gap: 10px; padding: 12px; }
     .recherche label:first-child { grid-column: auto; }
     .recherche .btn { grid-column: auto; padding: 0 12px; }
