@@ -102,7 +102,7 @@
   .etape p { margin: 0; font-size: 14px; color: var(--gris); line-height: 1.5; }
   .popapp { position: fixed; right: 12px; bottom: 14px; z-index: 40; width: min(290px, calc(100vw - 24px)); background: var(--noir); color: var(--ivoire); border: 1.5px solid var(--or); border-radius: 16px; padding: 14px 14px 14px; box-shadow: 0 12px 30px rgba(0,0,0,.35); animation: popmonte .35s ease both; }
   .popapp p { margin: 0 28px 10px 0; font-size: 14.5px; line-height: 1.4; }
-  .popapp .btn { width: 100%; height: 44px; }
+  .popapp .btn { width: 100%; height: 44px; } .popapp .btn[style*="min-height"] { height: auto; }
   .popapp .btn[aria-disabled="true"] { opacity: .75; }
   .popapp .fermer { position: absolute; top: 6px; right: 6px; width: 32px; height: 32px; border: 0; background: transparent; color: var(--ivoire); font-size: 22px; line-height: 1; cursor: pointer; border-radius: 16px; }
   .popapp .fermer:focus-visible { outline: 2px solid var(--or); }
@@ -485,9 +485,8 @@ charger();
     if (document.querySelector('.popapp')) return;
     const p = document.createElement('aside');
     p.className = 'popapp'; p.setAttribute('aria-label', "Télécharger l'application");
-    const store = (href, nom) => href ? `<a class="btn or" href="${href}" rel="noopener">${nom}</a>` : `<span class="btn or" aria-disabled="true" role="note" style="opacity:.7">${nom} : bientôt</span>`;
-    p.innerHTML = `<button type="button" class="fermer" aria-label="Fermer">×</button><p>Réserve plus vite avec l'application Appart'O Mali.</p><button type="button" class="btn or" id="pop-tel">Télécharger l'application mobile</button><div id="pop-stores" hidden style="display:grid;gap:8px;margin-top:8px">${store(LIEN_APPLE, 'App Store (iPhone)')}${store(LIEN_APP, 'Google Play (Android)')}</div>`;
-    p.querySelector('#pop-tel').onclick = (e) => { const z = p.querySelector('#pop-stores'); z.hidden = !z.hidden; z.style.display = z.hidden ? 'none' : 'grid'; e.currentTarget.setAttribute('aria-expanded', String(!z.hidden)); };
+    const store = (href, nom, img) => { const in_ = `<img src="${img}" alt="" width="34" height="34" style="object-fit:contain" onerror="this.remove()"><b style="font-size:14px">${nom}</b>${href ? '' : '<small style="opacity:.8">Bientôt</small>'}`; const st = 'display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:84px;padding:8px;border-radius:12px;text-decoration:none;text-align:center;'; return href ? `<a class="btn or" href="${href}" rel="noopener" style="${st}">${in_}</a>` : `<span class="btn or" role="note" aria-disabled="true" style="${st}opacity:.75">${in_}</span>`; };
+    p.innerHTML = `<button type="button" class="fermer" aria-label="Fermer">×</button><p><b>Télécharger l'application mobile</b></p><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">${store(LIEN_APPLE, 'App Store', 'logo-appstore.png')}${store(LIEN_APP, 'Google Play', 'logo-playstore.png')}</div>`;
     p.querySelector('.fermer').onclick = () => { p.remove(); try { sessionStorage.setItem('aom_pop', '1'); } catch (e) {} };
     document.body.appendChild(p);
   }, 5000);
