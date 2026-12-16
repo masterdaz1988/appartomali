@@ -51,6 +51,7 @@
     av.setAttribute('aria-hidden', 'true');
     av.textContent = (nom || 'M').charAt(0).toUpperCase();
     var tx = document.createElement('div');
+    tx.className = 'mp-tx';
     var n = document.createElement('p'); n.className = 'mp-nom'; n.textContent = nom || 'Mon compte';
     var r = document.createElement('p'); r.className = 'mp-role'; r.textContent = ROLES[role] || 'Connecté';
     tx.appendChild(n); tx.appendChild(r);

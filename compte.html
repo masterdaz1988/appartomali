@@ -8,7 +8,7 @@
 <title>Mon profil – Appart'O Mali</title>
 <meta name="robots" content="noindex">
 <link rel="icon" href="marque.png">
-<link rel="stylesheet" href="site.css?v=3">
+<link rel="stylesheet" href="site.css?v=4">
 <style>
   body { background: var(--ivoire); }
   main.cpt { max-width: 960px; margin: 0 auto; padding: 34px 16px 56px; }
@@ -31,8 +31,10 @@
   .btn.plein { width: 100%; height: 50px; }
   .btn.contour { background: #fff; border: 1.5px solid var(--noir); color: var(--noir); }
   .carte-id { display: flex; align-items: center; gap: 14px; margin-bottom: 16px; }
-  .avatar { width: 56px; height: 56px; border-radius: 28px; background: var(--or); display: flex; align-items: center; justify-content: center; font-family: Georgia, serif; font-weight: 700; font-size: 24px; color: var(--noir); flex: none; }
-  .carte-id b { font-size: 18px; display: block; }
+  .avatar { width: 60px; height: 60px; border-radius: 30px; background: var(--noir); border: 2px solid var(--or); color: var(--or); display: flex; align-items: center; justify-content: center; font-family: Georgia, serif; font-weight: 700; font-size: 26px; flex: none; }
+  .carte-id { gap: 16px; padding-bottom: 16px; border-bottom: 1px solid var(--bord); }
+  .carte-id > div:last-child { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+  .carte-id b { font-family: Georgia, 'Times New Roman', serif; font-size: 22px; line-height: 1.25; letter-spacing: .01em; display: block; overflow-wrap: anywhere; }
   .carte-id span { font-size: 14px; color: var(--gris); }
   .menu { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
   .menu a, .menu button { display: flex; width: 100%; align-items: center; justify-content: space-between; text-align: left; min-height: 46px; padding: 0 14px; border-radius: 12px; border: 1px solid var(--bord); background: #fff; font-size: 15px; font-weight: 600; color: var(--noir); text-decoration: none; cursor: pointer; }
@@ -197,6 +199,6 @@ async function demarrer() {
 }
 demarrer();
 </script>
-<script src="profil-menu.js?v=5"></script>
+<script src="profil-menu.js?v=6"></script>
 </body>
 </html>
