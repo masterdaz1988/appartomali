@@ -61,7 +61,7 @@
     ul.appendChild(item('Les appartements', 'maison', './'));
     if (role === 'admin') ul.appendChild(item('Tableau de bord admin', 'admin', 'admin.html'));
     if (role === 'proprietaire') ul.appendChild(item('Mon espace propriétaire', 'admin', 'proprietaire.html'));
-    ul.appendChild(item('Mes réservations', 'calendrier', null, 'Bientôt'));
+    ul.appendChild(item('Mes réservations', 'calendrier', 'reservations.html'));
     ul.appendChild(item('Mes reçus', 'recu', null, 'Bientôt'));
     ul.appendChild(item('Notifications', 'cloche', null, 'Bientôt'));
     ul.appendChild(item('Contactez-nous', 'mail', 'mailto:appartomali@gmail.com'));
