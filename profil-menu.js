@@ -46,6 +46,7 @@
     d.setAttribute('role', 'menu');
     var tete = document.createElement('div');
     tete.className = 'mp-tete';
+    var num = lire('aom_num');
     var av = document.createElement('div');
     av.className = 'mp-av';
     av.setAttribute('aria-hidden', 'true');
@@ -55,7 +56,6 @@
     var n = document.createElement('p'); n.className = 'mp-nom'; n.textContent = nom || 'Mon compte';
     var r = document.createElement('p'); r.className = 'mp-role'; r.textContent = ROLES[role] || 'Connecté';
     tx.appendChild(n); tx.appendChild(r);
-    var num = lire('aom_num');
     if (num) { var i = document.createElement('p'); i.className = 'mp-num'; i.textContent = 'N° ' + num; tx.appendChild(i); }
     tete.appendChild(av); tete.appendChild(tx);
     d.appendChild(tete);
@@ -69,7 +69,8 @@
     if (role !== 'gerant') ul.appendChild(item('Mes réservations', 'calendrier', 'reservations.html'));
     ul.appendChild(item('Notifications', 'cloche', null, 'Bientôt'));
     ul.appendChild(item('Mes reçus', 'recu', null, 'Bientôt'));
-    ul.appendChild(item('Contactez-nous', 'mail', 'mailto:appartomali@gmail.com?subject=Contact%20Appart%27O%20Mali'));
+    var corps = '\n\n---\nMon compte : ' + (nom || 'sans nom') + (num ? ' (N° ' + num + ')' : '') + ' – ' + (ROLES[role] || '');
+    ul.appendChild(item('Contactez-nous', 'mail', 'mailto:appartomali@gmail.com?subject=' + encodeURIComponent("Contact Appart'O Mali") + '&body=' + encodeURIComponent(corps)));
     ul.appendChild(item('Version 5.1.0', 'info', null));
     var sortir = item('Se déconnecter', 'sortie', 'compte.html?sortir=1');
     sortir.className = 'mp-sortir';
