@@ -68,7 +68,8 @@
     if (role !== 'proprietaire' && role !== 'gerant') ul.appendChild(item('Les appartements', 'maison', './'));
     if (role !== 'gerant' && role !== 'proprietaire' && role !== 'agent') ul.appendChild(item('Mes réservations', 'calendrier', 'reservations.html'));
     ul.appendChild(item('Notifications', 'cloche', null, 'Bientôt'));
-    ul.appendChild(item('Mes reçus', 'recu', null, 'Bientôt'));
+    if (role === 'agent') ul.appendChild(item('Tous les reçus', 'recu', 'tous-recus.html'));
+    else ul.appendChild(item('Mes reçus', 'recu', null, 'Bientôt'));
     if (role !== 'agent') {
       var corps = '\n\n---\nMon compte : ' + (nom || 'sans nom') + (num ? ' (N° ' + num + ')' : '') + ' – ' + (ROLES[role] || '');
       ul.appendChild(item('Contactez-nous', 'mail', 'mailto:appartomali@gmail.com?subject=' + encodeURIComponent("Contact Appart'O Mali") + '&body=' + encodeURIComponent(corps)));
