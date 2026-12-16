@@ -69,8 +69,10 @@
     if (role !== 'gerant' && role !== 'proprietaire' && role !== 'agent') ul.appendChild(item('Mes réservations', 'calendrier', 'reservations.html'));
     ul.appendChild(item('Notifications', 'cloche', null, 'Bientôt'));
     ul.appendChild(item('Mes reçus', 'recu', null, 'Bientôt'));
-    var corps = '\n\n---\nMon compte : ' + (nom || 'sans nom') + (num ? ' (N° ' + num + ')' : '') + ' – ' + (ROLES[role] || '');
-    ul.appendChild(item('Contactez-nous', 'mail', 'mailto:appartomali@gmail.com?subject=' + encodeURIComponent("Contact Appart'O Mali") + '&body=' + encodeURIComponent(corps)));
+    if (role !== 'agent') {
+      var corps = '\n\n---\nMon compte : ' + (nom || 'sans nom') + (num ? ' (N° ' + num + ')' : '') + ' – ' + (ROLES[role] || '');
+      ul.appendChild(item('Contactez-nous', 'mail', 'mailto:appartomali@gmail.com?subject=' + encodeURIComponent("Contact Appart'O Mali") + '&body=' + encodeURIComponent(corps)));
+    }
     ul.appendChild(item('Version 5.1.0', 'info', null));
     var sortir = item('Se déconnecter', 'sortie', 'compte.html?sortir=1');
     sortir.className = 'mp-sortir';
