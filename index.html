@@ -129,6 +129,19 @@
   .rail .carte > img { border-radius: 16px 16px 0 0; }
   .rail .carte:hover, .rail .carte:focus-visible { transform: translateY(-8px) scale(1.04); box-shadow: 0 16px 34px rgba(0,0,0,.16); outline-color: var(--or); z-index: 2; }
   @media (prefers-reduced-motion: reduce) { .rail .carte { transition: none; } .rail .carte:hover, .rail .carte:focus-visible { transform: none; } }
+  .ligne-st { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .coeur { flex: none; width: 36px; height: 36px; border-radius: 50%; border: 1.5px solid #D9D1BE; background: #fff; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; transition: transform .15s, border-color .15s; }
+  .coeur svg { width: 20px; height: 20px; fill: #fff; stroke: #8A8372; stroke-width: 2; transition: fill .15s, stroke .15s; }
+  .coeur:hover { transform: scale(1.1); border-color: #D32F2F; }
+  .coeur:hover svg { stroke: #D32F2F; }
+  .coeur[aria-pressed="true"] { border-color: #D32F2F; }
+  .coeur[aria-pressed="true"] svg { fill: #D32F2F; stroke: #D32F2F; }
+  .coeur:focus-visible { outline: 3px solid var(--or); outline-offset: 2px; }
+  .bas-c { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 6px; }
+  .bas-c .voir { margin-top: 0; }
+  .etoiles { display: inline-flex; gap: 1px; font-size: 18px; line-height: 1; color: #D9D1BE; white-space: nowrap; }
+  .etoiles .p { color: #EE9C24; }
+  .ligne-fiche { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
   .voir { margin-top: 6px; align-self: flex-start; border: 1.5px solid var(--noir); border-radius: 10px; padding: 8px 14px; font-size: 14px; font-weight: 700; }
   .rail .carte:hover .voir { background: var(--or); border-color: var(--or); }
   @media (max-width: 600px) { .rail .carte { flex: none; width: 100%; height: auto; } .rail .carte > img { aspect-ratio: 4/3; height: auto; } }
@@ -187,6 +200,48 @@ const BANNIERES = [
 const CONNECTE = (() => { try { return !!localStorage.getItem('aom_session'); } catch (e) { return false; } })();
 // Connecté : plus de bouton « Créer mon compte » ni de diapositive d'inscription.
 const BANNIERES_VUES = CONNECTE ? BANNIERES.filter((b) => !b.visiteur).map((b) => ({ ...b, lien: '', bouton: '' })) : BANNIERES;
+
+// Cœurs et étoiles : une personne connectée aime un appartement ; le nombre de cœurs donne 1 à 5 étoiles.
+let LIKES = {}, MES = new Set();
+const SEUILS = [1, 3, 6, 11, 21];
+const notePour = (nb) => SEUILS.filter((s) => nb >= s).length;
+const etoilesHtml = (nb) => { const n = notePour(nb); return nb > 0 ? `<span class="etoiles" role="img" aria-label="Note : ${n} étoile${n > 1 ? 's' : ''} sur 5, ${nb} cœur${nb > 1 ? 's' : ''}">${[1, 2, 3, 4, 5].map((i) => `<span class="${i <= n ? 'p' : ''}">★</span>`).join('')}</span>` : ''; };
+const coeurHtml = (id) => `<span class="coeur" role="button" tabindex="0" data-coeur="${id}" aria-pressed="${MES.has(id)}" aria-label="${MES.has(id) ? 'Retirer des appartements aimés' : 'Aimer cet appartement'}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-4.6-9.5-9C.8 8.6 2.6 4.5 6.5 4.5c2.2 0 3.800 1.200 5.500 3.200 1.700-2 3.300-3.200 5.500-3.200 3.900 0 5.700 4.100 4 7.500C19 16.400 12 21 12 21z"/></svg></span>`;
+const sessionAom = () => { try { return JSON.parse(localStorage.getItem('aom_session')); } catch (e) { return null; } };
+async function chargerCoeurs() {
+  LIKES = {}; MES = new Set();
+  try {
+    const r = await fetch(`${URL_SB}/rest/v1/rpc/apparts_likes`, { method: 'POST', headers: ent, body: '{}' });
+    if (r.ok) (await r.json()).forEach((x) => { LIKES[x.appartement_id] = x.nb; });
+    const s = sessionAom();
+    if (s && s.access) {
+      const m = await fetch(`${URL_SB}/rest/v1/favoris?select=appartement_id`, { headers: { apikey: CLE, Authorization: 'Bearer ' + s.access } });
+      if (m.ok) (await m.json()).forEach((x) => MES.add(x.appartement_id));
+    }
+  } catch (e) {}
+}
+function majCoeur(id) {
+  document.querySelectorAll(`[data-coeur="${id}"]`).forEach((c) => { c.setAttribute('aria-pressed', String(MES.has(id))); c.setAttribute('aria-label', MES.has(id) ? 'Retirer des appartements aimés' : 'Aimer cet appartement'); });
+  document.querySelectorAll(`[data-etoiles="${id}"]`).forEach((z) => { z.innerHTML = etoilesHtml(LIKES[id] || 0); });
+}
+async function basculerCoeur(id) {
+  const s = sessionAom();
+  if (!s || !s.access) { location.href = 'compte.html'; return; }
+  const aime = MES.has(id);
+  const h = { apikey: CLE, Authorization: 'Bearer ' + s.access, 'Content-Type': 'application/json', Prefer: 'return=minimal' };
+  if (aime) { MES.delete(id); LIKES[id] = Math.max(0, (LIKES[id] || 1) - 1); } else { MES.add(id); LIKES[id] = (LIKES[id] || 0) + 1; }
+  majCoeur(id);
+  try {
+    const r = aime ? await fetch(`${URL_SB}/rest/v1/favoris?appartement_id=eq.${id}`, { method: 'DELETE', headers: h }) : await fetch(`${URL_SB}/rest/v1/favoris`, { method: 'POST', headers: h, body: JSON.stringify({ appartement_id: id }) });
+    if (r.status === 401) { location.href = 'compte.html'; return; }
+    if (!r.ok && r.status !== 409) throw new Error('x');
+  } catch (e) {
+    if (aime) { MES.add(id); LIKES[id] = (LIKES[id] || 0) + 1; } else { MES.delete(id); LIKES[id] = Math.max(0, (LIKES[id] || 1) - 1); }
+    majCoeur(id);
+  }
+}
+document.addEventListener('click', (e) => { const c = e.target.closest('[data-coeur]'); if (c) { e.preventDefault(); e.stopPropagation(); basculerCoeur(c.dataset.coeur); } }, true);
+document.addEventListener('keydown', (e) => { if (e.key !== 'Enter' && e.key !== ' ') return; const c = e.target.closest && e.target.closest('[data-coeur]'); if (c) { e.preventDefault(); e.stopPropagation(); basculerCoeur(c.dataset.coeur); } }, true);
 async function liste(page) {
   document.querySelector('main').classList.add('large');
   page.innerHTML = '<p class="vide">Chargement…</p>';
@@ -196,6 +251,7 @@ async function liste(page) {
   ]);
   if (!r.ok) { page.innerHTML = '<p class="vide">Impossible de charger les appartements pour le moment. Réessaie dans un instant.</p>'; return; }
   const tous = await r.json();
+  await chargerCoeurs();
   const reserves = rr.ok ? (await rr.json()).map(String) : [];
   const uniques = (k) => [...new Set(tous.map((a) => a[k]).filter((v) => v != null && v !== ''))].sort((x, y) => String(x).localeCompare(String(y), 'fr', { numeric: true }));
   const opts = (l, tout, suf = '') => `<option value="">${tout}</option>` + l.map((v) => `<option value="${esc(v)}">${esc(v)}${suf}</option>`).join('');
@@ -254,13 +310,13 @@ async function liste(page) {
           return `<a class="carte" href="?a=${a.id}">
             ${ph ? `<img src="${esc(ph)}" alt="" loading="lazy">` : '<img src="logo.png" alt="">'}
             <div class="cc">
-              <span class="statut ${st[0]}"><span class="point"></span>${st[1]}</span>
+              <div class="ligne-st"><span class="statut ${st[0]}"><span class="point"></span>${st[1]}</span>${coeurHtml(a.id)}</div>
               <h3>${esc(a.titre)}</h3>
               <p class="lieu">${esc([a.quartier, a.commune].filter(Boolean).join(', '))}</p>
               <p class="eqp">${esc(eq)}</p>
               ${a.description ? `<p class="dsc">${esc(a.description)}</p>` : ''}
               <p class="pp">${[[a.prix, '/ 24 h'], [a.prix_6h, '/ 6 h'], [a.prix_mois, '/ mois']].filter((p) => p[0] != null).map((p) => `<b>${f(p[0])} F</b> ${p[1]}`).join('<br>')}</p>
-              <span class="voir">Voir l'appartement</span>
+              <div class="bas-c"><span class="voir">Voir l'appartement</span><span data-etoiles="${a.id}">${etoilesHtml(LIKES[a.id] || 0)}</span></div>
             </div></a>`;
         };
     rangees.innerHTML = sel.length === 0
@@ -300,6 +356,7 @@ async function charger() {
   if (!a) { page.innerHTML = '<p class="vide">Cet appartement n\'est plus disponible.</p>'; return; }
   const rr = await fetch(`${URL_SB}/rest/v1/rpc/apparts_reserves`, { method: 'POST', headers: ent, body: '{}' });
   const reserves = rr.ok ? (await rr.json()).map(String) : [];
+  await chargerCoeurs();
   const st = a.statut_occupation === 'occupe' ? ['occupe', 'Occupé en ce moment'] : reserves.includes(a.id) ? ['resa', 'Réservé'] : ['dispo', 'Disponible maintenant'];
   document.title = `${a.titre} – Appart'O Mali`;
   const prix = [[a.prix, 'les 24 heures'], [a.prix_6h, 'le passage de 6 h'], [a.prix_mois, 'le mois']].filter((p) => p[0] != null);
@@ -309,7 +366,7 @@ async function charger() {
     <div class="hautfiche"><a class="retour" href="./">← Tous les appartements</a></div>
     <div class="galerie">${(a.photos || []).filter((p) => String(p).startsWith(URL_SB + '/storage/')).map((p) => `<img src="${esc(p)}" alt="">`).join('') || '<img src="logo.png" alt="">'}</div>
     <div class="corps">
-      <span class="statut ${st[0]}"><span class="point"></span>${st[1]}</span>
+      <div class="ligne-fiche"><span class="statut ${st[0]}"><span class="point"></span>${st[1]}</span>${coeurHtml(a.id)}<span data-etoiles="${a.id}">${etoilesHtml(LIKES[a.id] || 0)}</span></div>
       <h1>${esc(a.titre)}</h1>
       <p class="lieu">${esc([a.quartier, a.commune, 'Bamako'].filter(Boolean).join(', '))}</p>
       <div class="prix">${prix.map((p) => `<div><b>${f(p[0])} F</b><small>${p[1]}</small></div>`).join('')}</div>
