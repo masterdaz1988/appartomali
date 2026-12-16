@@ -123,7 +123,7 @@ AOM.demarrer('Administration', ['admin'], async (moi) => {
         document.getElementById('chips').innerHTML = chips.map(([id, l]) => `<button type="button" data-f="${id}" aria-pressed="${filtre === id}">${l}</button>`).join('');
         const q = document.getElementById('rech').value.trim().toLowerCase();
         const l = users.filter((u) => (filtre === 'tous' || u.role === filtre) && (!q || [u.nom, u.prenom, u.telephone, u.email].some((x) => (x || '').toLowerCase().includes(q))));
-        document.getElementById('liste-u').innerHTML = `<section class="bloc-t"><h2>${l.length} compte${l.length > 1 ? 's' : ''}</h2>${tableau(['N°', 'Nom', 'Téléphone', 'E-mail', 'Rôle', 'Inscrit le'], l.map((u) => [u.numero ? 'AOM-' + String(u.numero).padStart(5, '0') : '—', nomDe(u), esc(u.telephone || '—'), esc(u.email || '—'), u.id === AOM.moi.id ? pastille('', 'Toi (admin)') : `<select class="sel" data-u="${u.id}" aria-label="Rôle de ${esc([u.prenom, u.nom].filter(Boolean).join(' '))}">${Object.keys(ROLES).map((r) => `<option value="${r}"${r === u.role ? ' selected' : ''}>${ROLES[r]}</option>`).join('')}</select>`, date(u.created_at)]))}</section>`;
+        document.getElementById('liste-u').innerHTML = `<section class="bloc-t"><h2>${l.length} compte${l.length > 1 ? 's' : ''}</h2>${tableau(['N°', 'Nom', 'Téléphone', 'E-mail', 'Rôle', 'Inscrit le', ''], l.map((u) => [u.numero ? 'AOM-' + String(u.numero).padStart(5, '0') : '—', nomDe(u), esc(u.telephone || '—'), esc(u.email || '—'), u.id === AOM.moi.id ? pastille('', 'Toi (admin)') : `<select class="sel" data-u="${u.id}" aria-label="Rôle de ${esc([u.prenom, u.nom].filter(Boolean).join(' '))}">${Object.keys(ROLES).map((r) => `<option value="${r}"${r === u.role ? ' selected' : ''}>${ROLES[r]}</option>`).join('')}</select>`, date(u.created_at), `<button type="button" class="btn contour petit" data-edit="${u.id}">Modifier</button>`]))}</section>`;
       };
       dessiner();
       document.getElementById('nouvel').onclick = async () => {
@@ -145,6 +145,17 @@ AOM.demarrer('Administration', ['admin'], async (moi) => {
       };
       document.getElementById('rech').oninput = dessiner;
       document.getElementById('chips').onclick = (e) => { const b = e.target.closest('button[data-f]'); if (b) { filtre = b.dataset.f; dessiner(); } };
+      document.getElementById('liste-u').onclick = async (e) => {
+        const b = e.target.closest('button[data-edit]'); if (!b) return;
+        const u = users.find((x) => x.id === b.dataset.edit);
+        const v = await AOM.formulaire('Modifier le compte', [{ id: 'prenom', label: 'Prénom', valeur: u.prenom }, { id: 'nom', label: 'Nom', valeur: u.nom }, { id: 'tel', label: 'Téléphone', valeur: u.telephone }, { id: 'email', label: 'E-mail de contact', valeur: u.email, aide: "N'change pas l'identifiant de connexion" }, { id: 'role', label: 'Rôle', valeur: u.role, options: Object.keys(ROLES).map((r) => [r, ROLES[r]]) }]);
+        if (!v) return;
+        const champs = { prenom: v.prenom || null, nom: v.nom || null, telephone: v.tel || null, email: v.email || null };
+        if (v.role !== u.role && u.id !== AOM.moi.id) champs.role = v.role;
+        const r = await AOM.patch('profiles', 'id=eq.' + u.id, champs);
+        if (!r.ok) return AOM.message(zone, AOM.erreurTexte(r), true);
+        Object.assign(u, champs); AOM.message(zone, 'Compte modifié.'); dessiner();
+      };
       document.getElementById('liste-u').onchange = async (e) => {
         const sel = e.target.closest('select[data-u]'); if (!sel) return;
         const u = users.find((x) => x.id === sel.dataset.u); const nouveau = sel.value;
@@ -205,6 +216,6 @@ AOM.demarrer('Administration', ['admin'], async (moi) => {
 });
 
 </script>
-<script src="profil-menu.js?v=12"></script>
+<script src="profil-menu.js?v=13"></script>
 </body>
 </html>
