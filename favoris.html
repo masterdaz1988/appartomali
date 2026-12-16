@@ -52,7 +52,7 @@ AOM.demarrer('Mes favoris', ['client', 'proprietaire', 'gerant', 'agent', 'admin
     if (!fav.length) { corps.innerHTML = '<p class="vide2">Tu n\'as pas encore de favoris. Appuie sur le cœur d\'un appartement pour le retrouver ici.</p><p><a class="btn or petit" href="./">Voir les appartements</a></p>'; return; }
     const ids = fav.map((x) => x.appartement_id);
     const lk = await AOM.appel('/rest/v1/rpc/apparts_likes', { method: 'POST', body: '{}' }, AOM.s.access); const nbL = {}; if (lk.ok && Array.isArray(lk.corps)) lk.corps.forEach((x) => { nbL[x.appartement_id] = x.nb; });
-    const etoiles = (nb) => { const n = [10, 20, 40, 70, 100].filter((s) => nb >= s).length; return '<span class="etoiles" aria-label="' + (nb ? n + ' étoile' + (n > 1 ? 's' : '') + ' sur 5' : 'Pas encore noté') + '" style="color:#D9D1BE;font-size:18px">' + [1, 2, 3, 4, 5].map((i) => '<span style="' + (i <= n ? 'color:#EE9C24' : '') + '">★</span>').join('') + '</span>'; };
+    const etoiles = (nb) => { const n = [1, 5, 15, 30, 50].filter((s) => nb >= s).length; return '<span class="etoiles" aria-label="' + (nb ? n + ' étoile' + (n > 1 ? 's' : '') + ' sur 5' : 'Pas encore noté') + '" style="color:#D9D1BE;font-size:18px">' + [1, 2, 3, 4, 5].map((i) => '<span style="' + (i <= n ? 'color:#EE9C24' : '') + '">★</span>').join('') + '</span>'; };
     const [ap, reserves] = await Promise.all([AOM.get('/rest/v1/appartements?id=in.(' + ids.join(',') + ')&publie=eq.true&select=' + COLS_AP), AOM.reserves()]);
     const ordre = Object.fromEntries(ids.map((id, i) => [id, i]));
     const l = (ap || []).sort((a, b) => ordre[a.id] - ordre[b.id]);
