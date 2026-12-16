@@ -157,3 +157,4 @@ main.esp h1 { font-size: clamp(26px, 4.5vw, 36px); margin: 0 0 6px; }
 @keyframes solde-pulse { 0%, 100% { box-shadow: 0 6px 18px rgba(0,0,0,.18); } 30% { box-shadow: 0 0 0 6px rgba(18,128,79,.35), 0 6px 18px rgba(0,0,0,.18); } }
 @keyframes solde-plus { 0% { opacity: 0; transform: translateY(8px); } 12%, 75% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateY(-6px); } }
 @media (prefers-reduced-motion: reduce) { .solde-mois.monte, .solde-mois.monte .plus { animation: none; } .solde-mois.monte .plus { opacity: 1; } }
+.solde-mois b { color: #3DDC84; }
