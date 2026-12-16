@@ -3,105 +3,191 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src https://facfdjfnonlebwasoedo.supabase.co; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' https://facfdjfnonlebwasoedo.supabase.co data:; connect-src https://facfdjfnonlebwasoedo.supabase.co; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>Administration – Appart'O Mali</title>
 <meta name="robots" content="noindex">
 <link rel="icon" href="marque.png">
-<link rel="stylesheet" href="site.css?v=4">
-<style>
-  body { background: var(--ivoire); }
-  main.adm { max-width: 1280px; margin: 0 auto; padding: 28px 16px 56px; }
-  main.adm h1 { font-size: clamp(26px, 5vw, 36px); margin: 0 0 6px; }
-  .sous { color: var(--gris); margin: 0 0 22px; font-size: 15px; }
-  .chiffres { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-bottom: 22px; }
-  .chiffre { background: #fff; border: 1px solid var(--bord); border-radius: 14px; padding: 14px 16px; }
-  .chiffre b { display: block; font-size: 28px; font-family: Georgia, serif; }
-  .chiffre span { font-size: 13px; color: var(--gris); }
-  .bloc-t { background: #fff; border: 1px solid var(--bord); border-radius: 16px; padding: 18px; margin-bottom: 18px; }
-  .bloc-t h2 { margin: 0 0 12px; font-size: 19px; }
-  .tw { overflow-x: auto; }
-  table { width: 100%; border-collapse: collapse; font-size: 14px; min-width: 560px; }
-  th { text-align: left; font-size: 13px; color: var(--gris); font-weight: 700; padding: 8px 10px; border-bottom: 1px solid var(--bord); white-space: nowrap; }
-  td { padding: 9px 10px; border-bottom: 1px solid #F0EADB; vertical-align: top; }
-  tr:last-child td { border-bottom: 0; }
-  .pastille { display: inline-block; padding: 2px 9px; border-radius: 9px; font-size: 12.5px; font-weight: 700; background: #EFE8D6; }
-  .pastille.v { background: #E4F3EA; color: #0C5A38; } .pastille.r { background: #FBE9E7; color: #8A1F11; } .pastille.o { background: #FCEFD3; color: #7A4B00; }
-  .vide2 { color: var(--gris); margin: 4px 0; }
-  .refuse { max-width: 520px; margin: 40px auto; text-align: center; background: #fff; border: 1px solid var(--bord); border-radius: 16px; padding: 26px; }
-  .lien-retour { display: inline-block; margin-bottom: 14px; color: var(--noir); font-weight: 600; }
-</style>
+<link rel="stylesheet" href="site.css?v=6">
 </head>
-<body>
+<body style="background:var(--ivoire)">
 <header class="entete"><div class="in"><a class="marque" href="./"><img src="marque.png" alt=""><span class="nom">Appart'O Mali</span></a><a class="profil" href="compte.html" aria-label="Mon profil"><span class="pico"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#1B1B1B" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4.5 4.5-6 8-6s7 1.5 8 6"/></svg></span></a></div></header>
-<main class="adm" id="page"><p class="vide">Chargement…</p></main>
+<main class="esp" id="page"><p class="vide">Chargement…</p></main>
 <footer class="pied"><div class="in"><div class="liens"><a href="mentions-legales.html">Mentions légales</a><a href="conditions.html">Conditions d'utilisation</a><a href="confidentialite.html">Confidentialité</a></div><small>© 2026 Appart'O Mali · Appartements meublés à Bamako</small></div></footer>
+<script src="espace.js?v=2"></script>
 <script>
-const URL_SB = 'https://facfdjfnonlebwasoedo.supabase.co';
-const CLE = 'sb_publishable_tBKk8vgHrZzG8lJlTdubAQ_RQXVm70i';
-const page = document.getElementById('page');
-const esc = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const f = (n) => Number(n || 0).toLocaleString('fr-FR');
-const lire = () => { try { return JSON.parse(localStorage.getItem('aom_session') || 'null'); } catch (e) { return null; } };
-const ecrire = (s) => { try { s ? localStorage.setItem('aom_session', JSON.stringify(s)) : localStorage.removeItem('aom_session'); } catch (e) {} };
-const hdr = (j) => ({ apikey: CLE, Authorization: 'Bearer ' + (j || CLE), 'Content-Type': 'application/json' });
-async function appel(ch, opts, j) {
-  const r = await fetch(URL_SB + ch, { ...opts, headers: { ...hdr(j), ...(opts && opts.headers) } });
-  let c = null; try { c = await r.json(); } catch (e) {}
-  return { ok: r.ok, corps: c };
-}
-async function sessionValide() {
-  const s = lire(); if (!s) return null;
-  if ((await appel('/auth/v1/user', { method: 'GET' }, s.access)).ok) return s;
-  const rr = await appel('/auth/v1/token?grant_type=refresh_token', { method: 'POST', body: JSON.stringify({ refresh_token: s.refresh }) });
-  if (rr.ok && rr.corps && rr.corps.access_token) { const n = { access: rr.corps.access_token, refresh: rr.corps.refresh_token, id: rr.corps.user.id }; ecrire(n); return n; }
-  ecrire(null); return null;
-}
-const refus = (t, lien) => { page.innerHTML = `<div class="refuse"><h1 style="font-size:24px">Administration</h1><p>${esc(t)}</p>${lien ? '<a class="btn or" href="compte.html">Aller à mon profil</a>' : ''}</div>`; };
-const date = (iso) => { const d = new Date(iso); return d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' }) + ' ' + d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }); };
-const STAT = { payee: ['v', 'Payée'], en_attente: ['o', 'En attente'], annulee: ['r', 'Annulée'], expiree: ['', 'Expirée'] };
-const tableau = (cols, lignes) => lignes.length ? `<div class="tw"><table><thead><tr>${cols.map((c) => `<th>${c}</th>`).join('')}</tr></thead><tbody>${lignes.map((l) => `<tr>${l.map((x) => `<td>${x}</td>`).join('')}</tr>`).join('')}</tbody></table></div>` : '<p class="vide2">Rien pour le moment.</p>';
+const { esc, f, date, tableau, pastille, STAT, numResa } = AOM;
 
-async function demarrer() {
-  const s = await sessionValide();
-  if (!s) return refus('Connecte-toi avec ton compte administrateur pour voir cette page.', true);
-  const moi = await appel('/rest/v1/profiles?id=eq.' + encodeURIComponent(s.id) + '&select=role,nom', { method: 'GET' }, s.access);
-  const role = moi.ok && moi.corps && moi.corps[0] && moi.corps[0].role;
-  if (role !== 'admin') return refus('Cette page est réservée à l\'administrateur.', true);
-  const g = (ch) => appel(ch, { method: 'GET' }, s.access).then((r) => (r.ok && Array.isArray(r.corps) ? r.corps : null));
-  const [users, apparts, resas, appels, journal] = await Promise.all([
-    g('/rest/v1/profiles?select=id,role,nom,prenom,telephone,created_at&order=created_at.desc&limit=1000'),
-    g('/rest/v1/appartements?select=id,titre,quartier,commune,prix,prix_6h,prix_mois,publie,statut_occupation,statut_paiement,proprietaire_id,gerant_id&order=created_at.desc&limit=500'),
-    g('/rest/v1/reservations?select=id,numero,appartement_id,client_nom,client_tel,formule,quantite,montant,statut,moyen,debut,fin,created_at&order=created_at.desc&limit=500'),
-    g('/rest/v1/appels?select=id,appartement_id,created_at&order=created_at.desc&limit=30'),
-    g('/rest/v1/journal?select=id,acteur_nom,action,details,created_at&order=created_at.desc&limit=30'),
-  ]);
-  if (!users || !apparts || !resas) return refus('Impossible de charger les données pour le moment. Réessaie dans un instant.');
-  const titre = Object.fromEntries(apparts.map((a) => [a.id, a.titre]));
-  const nbRole = (r) => users.filter((u) => u.role === r).length;
-  const payees = resas.filter((r) => r.statut === 'payee');
-  const total = payees.reduce((t, r) => t + Number(r.montant || 0), 0);
-  const nom = (u) => esc([u.prenom, u.nom].filter(Boolean).join(' ') || '—');
-  const compte = (st) => resas.filter((r) => r.statut === st).length;
-  page.innerHTML = `
-    <a class="lien-retour" href="compte.html">← Mon profil</a>
-    <h1>Administration</h1>
-    <p class="sous">Vue d'ensemble en lecture seule. Les modifications se font encore dans l'application.</p>
-    <div class="chiffres">
-      <div class="chiffre"><b>${f(users.length)}</b><span>Comptes (${f(nbRole('client'))} clients, ${f(nbRole('proprietaire'))} propriétaires, ${f(nbRole('gerant'))} gérants)</span></div>
-      <div class="chiffre"><b>${f(apparts.length)}</b><span>Appartements (${f(apparts.filter((a) => a.publie).length)} publiés)</span></div>
-      <div class="chiffre"><b>${f(payees.length)}</b><span>Réservations payées</span></div>
-      <div class="chiffre"><b>${f(total)} F</b><span>Montant des réservations payées</span></div>
-      <div class="chiffre"><b>${f(compte('en_attente'))}</b><span>En attente · ${f(compte('annulee'))} annulées · ${f(compte('expiree'))} expirées</span></div>
-    </div>
-    <section class="bloc-t"><h2>Appartements</h2>${tableau(['Titre', 'Lieu', 'Prix 24 h', 'Publié', 'Occupation'], apparts.map((a) => [esc(a.titre), esc([a.quartier, a.commune].filter(Boolean).join(', ')), a.prix != null ? f(a.prix) + ' F' : '—', a.publie ? '<span class="pastille v">Oui</span>' : '<span class="pastille">Non</span>', esc(a.statut_occupation || '—')]))}</section>
-    <section class="bloc-t"><h2>Dernières réservations</h2>${tableau(['N°', 'Appartement', 'Client', 'Formule', 'Montant', 'Statut', 'Date'], resas.slice(0, 20).map((r) => { const st = STAT[r.statut] || ['', esc(r.statut)]; return ['AOM-R-' + String(r.numero).padStart(6, '0'), esc(titre[r.appartement_id] || '—'), esc(r.client_nom || '—') + (r.client_tel ? '<br><small>' + esc(r.client_tel) + '</small>' : ''), esc(r.quantite > 1 ? r.quantite + ' × ' + r.formule : r.formule), f(r.montant) + ' F', `<span class="pastille ${st[0]}">${st[1]}</span>`, date(r.created_at)]; }))}</section>
-    <section class="bloc-t"><h2>Derniers comptes</h2>${tableau(['Nom', 'Rôle', 'Téléphone', 'Inscrit le'], users.slice(0, 20).map((u) => [nom(u), esc(u.role), esc(u.telephone || '—'), date(u.created_at)]))}</section>
-    <section class="bloc-t"><h2>Derniers appels au gérant</h2>${appels ? tableau(['Appartement', 'Date'], appels.map((a) => [esc(titre[a.appartement_id] || '—'), date(a.created_at)])) : '<p class="vide2">Indisponible.</p>'}</section>
-    <section class="bloc-t"><h2>Journal d'activité</h2>${journal ? tableau(['Date', 'Qui', 'Action'], journal.map((j) => [date(j.created_at), esc(j.acteur_nom || '—'), esc(j.action)])) : '<p class="vide2">Indisponible.</p>'}</section>`;
+const COLS_AP = 'id,titre,description,quartier,commune,prix,prix_6h,prix_mois,chambres,meuble,clim,panneau_solaire,photos,publie,statut_occupation,proprietaire_id,gerant_id';
+const eq = (a) => [a.chambres != null ? a.chambres + ' chambre' + (a.chambres > 1 ? 's' : '') : null, a.meuble && 'meublé', a.clim && 'clim', a.panneau_solaire && 'panneau solaire'].filter(Boolean).join(', ');
+const prixTxt = (a) => [[a.prix, '/ 24 h'], [a.prix_6h, '/ 6 h'], [a.prix_mois, '/ mois']].filter((p) => p[0] != null).map((p) => '<b>' + f(p[0]) + ' F</b> ' + p[1]).join('<br>');
+const carteAp = (a, reserves, actions) => {
+  const st = AOM.statutDe(a, reserves); const ph = AOM.photo(a);
+  return `<article class="cap">${ph ? `<img src="${esc(ph)}" alt="" loading="lazy">` : '<img src="logo.png" alt="">'}<div class="cc2">
+    <span>${pastille(st[0], st[1])}${a.publie === false ? ' ' + pastille('', 'Masqué') : ''}</span>
+    <h3>${esc(a.titre)}</h3><p class="l">${esc([a.quartier, a.commune].filter(Boolean).join(', '))}</p><p class="l">${esc(eq(a))}</p>
+    <p class="pp2">${prixTxt(a)}</p>${actions ? `<div class="acts">${actions(a)}</div>` : ''}</div></article>`;
+};
+const boutonsOccupation = (a) => a.statut_occupation === 'occupe'
+  ? `<button type="button" class="btn plein-vert petit" data-act="libre" data-id="${a.id}">Marquer Disponible</button>`
+  : `<button type="button" class="btn danger petit" data-act="occupe" data-id="${a.id}">Marquer Occupé</button>`;
+async function changerOccupation(zone, a, statut) {
+  const ok = await AOM.confirmer(statut === 'occupe' ? 'Marquer « Occupé » ?' : 'Marquer « Disponible » ?', a.titre + '\nLe propriétaire et l\'administrateur recevront une notification.', statut === 'occupe' ? 'Oui, occupé' : 'Oui, disponible');
+  if (!ok) return;
+  const r = await AOM.rpc('changer_occupation', { p_appart: a.id, p_statut: statut });
+  if (!r.ok) return AOM.message(zone, AOM.erreurTexte(r), true);
+  await AOM.recharger();
 }
-demarrer();
+const reservationsTable = (resas, titre, actions) => tableau(['N°', 'Appartement', 'Client', 'Formule', 'Montant', 'Statut', 'Du', 'Au'].concat(actions ? ['Action'] : []), resas.map((r) => { const st = STAT[r.statut] || ['', esc(r.statut)]; const l = [numResa(r.numero), esc(titre[r.appartement_id] || '—'), esc(r.client_nom || '—') + (r.client_tel ? '<br><small>' + esc(r.client_tel) + '</small>' : ''), esc(r.quantite > 1 ? r.quantite + ' × ' + r.formule : r.formule), f(r.montant) + ' F', pastille(st[0], st[1]), r.debut ? date(r.debut) : '—', r.fin ? date(r.fin) : '—']; if (actions) l.push(actions(r)); return l; }));
+const RESA_COLS = 'id,numero,appartement_id,client_nom,client_tel,formule,quantite,montant,statut,debut,fin,created_at,paye_at,verse_at,rembourse,arrivee_at,expire_at';
+const lignesHisto = (h, titre) => h.map((x) => [esc(titre[x.appartement_id] || '—'), date(x.debut), x.fin ? date(x.fin) : pastille('o', 'En cours'), esc(x.par || '—')]);
+
+const ROLES = { client: 'Client', proprietaire: 'Propriétaire', gerant: 'Gérant', agent: 'Agent (service client)', admin: 'Administrateur' };
+AOM.demarrer('Administration', ['admin'], async (moi) => {
+  const page = document.getElementById('page');
+  page.innerHTML = `<h1>Administration</h1><p class="sous">Toutes tes options de gestion. La modification des photos et la suppression d'un appartement restent dans l'application.</p><div id="corps"></div>`;
+  const nomDe = (p) => p ? esc([p.prenom, p.nom].filter(Boolean).join(' ') || 'Sans nom') : '—';
+  const boutonsAdmin = (a) => (a.statut_occupation === 'occupe'
+    ? `<button type="button" class="btn plein-vert petit" data-act="libre" data-id="${a.id}">Marquer Disponible</button>`
+    : `<button type="button" class="btn danger petit" data-act="occupe" data-id="${a.id}">Marquer Occupé</button>`) +
+    `<button type="button" class="btn contour petit" data-act="modifier" data-id="${a.id}">Modifier</button>` +
+    `<button type="button" class="btn contour petit" data-act="publier" data-id="${a.id}">${a.publie ? 'Masquer' : 'Publier'}</button>` +
+    `<button type="button" class="btn contour petit" data-act="gerant" data-id="${a.id}">Ajouter un gérant</button>` +
+    `<button type="button" class="btn contour petit" data-act="proprio" data-id="${a.id}">Propriétaire</button>`;
+  const numOuNull = (v) => { if (v === '' || v == null) return null; const n = Number(String(v).replace(/\s/g, '')); return Number.isFinite(n) && n >= 0 ? Math.round(n) : NaN; };
+
+  AOM.onglets(document.getElementById('corps'), [
+    { id: 'apercu', label: "Vue d'ensemble", rendu: async (zone) => {
+      const [users, apparts, resas] = await Promise.all([AOM.get('/rest/v1/profiles?select=id,role&limit=2000'), AOM.get('/rest/v1/appartements?select=id,publie&limit=1000'), AOM.get('/rest/v1/reservations?select=montant,statut&limit=2000')]);
+      if (!users || !apparts || !resas) throw new Error('x');
+      const nb = (r) => users.filter((u) => u.role === r).length;
+      const payees = resas.filter((r) => r.statut === 'payee');
+      zone.innerHTML = `<div class="chiffres">
+        <div class="chiffre"><b>${f(users.length)}</b><span>Comptes (${f(nb('client'))} clients, ${f(nb('proprietaire'))} propriétaires, ${f(nb('gerant'))} gérants, ${f(nb('agent'))} agents)</span></div>
+        <div class="chiffre"><b>${f(apparts.length)}</b><span>Appartements (${f(apparts.filter((a) => a.publie).length)} publiés)</span></div>
+        <div class="chiffre"><b>${f(payees.length)}</b><span>Réservations payées</span></div>
+        <div class="chiffre"><b>${f(payees.reduce((n, r) => n + Number(r.montant || 0), 0))} F</b><span>Montant payé au total</span></div>
+        <div class="chiffre"><b>${f(resas.filter((r) => r.statut === 'en_attente').length)}</b><span>Paiements en attente</span></div></div>`;
+    } },
+    { id: 'appartements', label: 'Appartements', rendu: async (zone) => {
+      const [apparts, reserves] = await Promise.all([AOM.get('/rest/v1/appartements?select=' + COLS_AP + '&order=updated_at.desc&limit=500'), AOM.reserves()]);
+      if (!apparts) throw new Error('x');
+      zone.innerHTML = '<div class="msg-zone"></div>' + (apparts.length ? `<div class="grille-ap">${apparts.map((a) => carteAp(a, reserves, boutonsAdmin)).join('')}</div>` : '<p class="vide2">Aucun appartement.</p>');
+      zone.onclick = async (e) => {
+        const b = e.target.closest('button[data-act]'); if (!b) return;
+        const a = apparts.find((x) => x.id === b.dataset.id); const act = b.dataset.act;
+        if (act === 'libre' || act === 'occupe') return changerOccupation(zone, a, act);
+        if (act === 'publier') {
+          if (!(await AOM.confirmer(a.publie ? 'Masquer cet appartement ?' : 'Publier cet appartement ?', a.titre + (a.publie ? '\nIl ne sera plus visible sur le site ni dans l\'application.' : '\nIl sera visible par tout le monde.'), a.publie ? 'Masquer' : 'Publier'))) return;
+          const r = await AOM.patch('appartements', 'id=eq.' + a.id, { publie: !a.publie });
+          return r.ok ? AOM.recharger() : AOM.message(zone, AOM.erreurTexte(r), true);
+        }
+        if (act === 'modifier') {
+          const v = await AOM.formulaire('Modifier l\'appartement', [{ id: 'titre', label: 'Titre', valeur: a.titre }, { id: 'prix', label: 'Prix 24 h (F)', valeur: a.prix, type: 'number' }, { id: 'prix_6h', label: 'Prix 6 h (F)', valeur: a.prix_6h, type: 'number' }, { id: 'prix_mois', label: 'Prix au mois (F)', valeur: a.prix_mois, type: 'number' }]);
+          if (!v) return;
+          const champs = { titre: v.titre, prix: numOuNull(v.prix), prix_6h: numOuNull(v.prix_6h), prix_mois: numOuNull(v.prix_mois) };
+          if (!champs.titre || Object.values(champs).some((x) => typeof x === 'number' && isNaN(x))) return AOM.message(zone, 'Titre ou prix invalide.', true);
+          const r = await AOM.patch('appartements', 'id=eq.' + a.id, champs);
+          return r.ok ? AOM.recharger() : AOM.message(zone, AOM.erreurTexte(r), true);
+        }
+        if (act === 'gerant' || act === 'proprio') {
+          const v = await AOM.formulaire(act === 'gerant' ? 'Ajouter un gérant' : 'Changer le propriétaire', [{ id: 'q', label: 'Numéro de téléphone ou e-mail du compte', aide: 'Le compte doit déjà exister' }], 'Valider');
+          if (!v || !v.q) return;
+          const r = await AOM.rpc(act === 'gerant' ? 'assigner_gerant' : 'assigner_proprietaire', { p_appart: a.id, p_recherche: v.q });
+          return r.ok ? (AOM.message(zone, 'Modification enregistrée.'), AOM.recharger()) : AOM.message(zone, (r.corps && r.corps.message) || AOM.erreurTexte(r), true);
+        }
+      };
+    } },
+    { id: 'reservations', label: 'Réservations', rendu: async (zone) => {
+      const [resas, ap] = await Promise.all([AOM.get('/rest/v1/reservations?select=' + RESA_COLS + '&order=created_at.desc&limit=300'), AOM.get('/rest/v1/appartements?select=id,titre&limit=1000')]);
+      if (!resas) throw new Error('x');
+      const titre = Object.fromEntries((ap || []).map((x) => [x.id, x.titre]));
+      const act = (r) => r.statut === 'en_attente' ? `<button type="button" class="btn or petit" data-r="payer" data-id="${r.id}">Paiement reçu</button>` : (r.statut === 'payee' && !r.verse_at ? `<button type="button" class="btn contour petit" data-r="verser" data-id="${r.id}">Marquer versé</button>` : (r.verse_at ? pastille('v', 'Versé') : '—'));
+      zone.innerHTML = '<div class="msg-zone"></div><section class="bloc-t"><h2>Réservations</h2><p class="vide2" style="margin-bottom:10px">Les paiements sont confirmés à la main en attendant la connexion automatique à Wave et Orange Money.</p>' + reservationsTable(resas, titre, act) + '</section>';
+      zone.onclick = async (e) => {
+        const b = e.target.closest('button[data-r]'); if (!b) return;
+        const r0 = resas.find((x) => x.id === b.dataset.id); const payer = b.dataset.r === 'payer';
+        const ok = await AOM.confirmer(payer ? 'Confirmer le paiement ?' : 'Marquer comme versé ?', payer ? (r0.client_nom || 'Le client') + ' a bien payé ' + f(r0.montant) + ' F ?\nSon reçu avec code QR sera créé.' : 'Le versement de ' + f(r0.montant) + ' F a bien été fait ?', 'Oui');
+        if (!ok) return;
+        const r = await AOM.rpc(payer ? 'confirmer_paiement' : 'marquer_verse', { p_resa: r0.id });
+        r.ok ? AOM.recharger() : AOM.message(zone, AOM.erreurTexte(r), true);
+      };
+    } },
+    { id: 'utilisateurs', label: 'Utilisateurs', rendu: async (zone) => {
+      const users = await AOM.get('/rest/v1/profiles?select=id,nom,prenom,telephone,email,role,numero,created_at&order=created_at.desc&limit=1000');
+      if (!users) throw new Error('x');
+      let filtre = 'tous';
+      zone.innerHTML = '<div class="msg-zone"></div><input class="recherche-esp" id="rech" type="search" placeholder="Chercher un nom, un numéro ou un e-mail" aria-label="Chercher un utilisateur"><div class="chips-p" id="chips"></div><div id="liste-u"></div>';
+      const chips = [['tous', 'Tous'], ['client', 'Clients'], ['proprietaire', 'Propriétaires'], ['gerant', 'Gérants'], ['agent', 'Agents'], ['admin', 'Admins']];
+      const dessiner = () => {
+        document.getElementById('chips').innerHTML = chips.map(([id, l]) => `<button type="button" data-f="${id}" aria-pressed="${filtre === id}">${l}</button>`).join('');
+        const q = document.getElementById('rech').value.trim().toLowerCase();
+        const l = users.filter((u) => (filtre === 'tous' || u.role === filtre) && (!q || [u.nom, u.prenom, u.telephone, u.email].some((x) => (x || '').toLowerCase().includes(q))));
+        document.getElementById('liste-u').innerHTML = `<section class="bloc-t"><h2>${l.length} compte${l.length > 1 ? 's' : ''}</h2>${tableau(['N°', 'Nom', 'Téléphone', 'E-mail', 'Rôle', 'Inscrit le'], l.map((u) => [u.numero ? 'AOM-' + String(u.numero).padStart(5, '0') : '—', nomDe(u), esc(u.telephone || '—'), esc(u.email || '—'), u.id === AOM.moi.id ? pastille('', 'Toi (admin)') : `<select class="sel" data-u="${u.id}" aria-label="Rôle de ${esc([u.prenom, u.nom].filter(Boolean).join(' '))}">${Object.keys(ROLES).map((r) => `<option value="${r}"${r === u.role ? ' selected' : ''}>${ROLES[r]}</option>`).join('')}</select>`, date(u.created_at)]))}</section>`;
+      };
+      dessiner();
+      document.getElementById('rech').oninput = dessiner;
+      document.getElementById('chips').onclick = (e) => { const b = e.target.closest('button[data-f]'); if (b) { filtre = b.dataset.f; dessiner(); } };
+      document.getElementById('liste-u').onchange = async (e) => {
+        const sel = e.target.closest('select[data-u]'); if (!sel) return;
+        const u = users.find((x) => x.id === sel.dataset.u); const nouveau = sel.value;
+        const ok = await AOM.confirmer('Changer le rôle ?', (u.prenom || u.nom ? [u.prenom, u.nom].filter(Boolean).join(' ') : 'Ce compte') + '\n' + ROLES[u.role] + ' → ' + ROLES[nouveau], 'Changer');
+        if (!ok) { sel.value = u.role; return; }
+        const r = await AOM.patch('profiles', 'id=eq.' + u.id, { role: nouveau });
+        if (r.ok) { u.role = nouveau; AOM.message(zone, 'Rôle modifié.'); dessiner(); } else { sel.value = u.role; AOM.message(zone, AOM.erreurTexte(r), true); }
+      };
+    } },
+    { id: 'finances', label: 'Finances', rendu: async (zone) => {
+      const depuis = new Date(Date.now() - 32 * 86400000).toISOString();
+      const [resas, reg] = await Promise.all([AOM.get('/rest/v1/reservations?created_at=gte.' + encodeURIComponent(depuis) + '&select=' + RESA_COLS + '&limit=2000'), AOM.get('/rest/v1/reglages?id=eq.1&select=part_gerant')]);
+      if (!resas) throw new Error('x');
+      const part = reg && reg[0] && reg[0].part_gerant != null ? Number(reg[0].part_gerant) : 90;
+      let periode = 'mois';
+      const dessiner = () => {
+        const debut = new Date(); debut.setHours(0, 0, 0, 0);
+        if (periode === 'semaine') debut.setDate(debut.getDate() - ((debut.getDay() + 6) % 7));
+        if (periode === 'mois') debut.setDate(1);
+        const dans = resas.filter((r) => new Date(r.paye_at || r.created_at) >= debut);
+        const payees = dans.filter((r) => r.statut === 'payee');
+        const ca = payees.reduce((n, r) => n + r.montant, 0);
+        const pg = Math.round((ca * part) / 100);
+        const verse = payees.filter((r) => r.verse_at).reduce((n, r) => n + Math.round((r.montant * part) / 100), 0);
+        const maint = new Date().toISOString();
+        const attente = resas.filter((r) => r.statut === 'en_attente' && r.expire_at && r.expire_at > maint);
+        const ann = dans.filter((r) => r.statut === 'annulee');
+        const jours = Array.from({ length: 7 }, (_, i) => { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - (6 - i)); const fin = new Date(d.getTime() + 86400000); return { l: d.toLocaleDateString('fr-FR', { weekday: 'short' }), v: resas.filter((r) => r.statut === 'payee' && r.paye_at && new Date(r.paye_at) >= d && new Date(r.paye_at) < fin).reduce((n, r) => n + r.montant, 0) }; });
+        const max = Math.max(1, ...jours.map((j) => j.v));
+        zone.innerHTML = `<div class="chips-p">${[['jour', "Aujourd'hui"], ['semaine', 'Cette semaine'], ['mois', 'Ce mois']].map(([id, l]) => `<button type="button" data-p="${id}" aria-pressed="${periode === id}">${l}</button>`).join('')}</div>
+          <div class="chiffres">
+            <div class="chiffre"><b>${f(ca)} F</b><span>Chiffre d'affaires (${payees.length} payée${payees.length > 1 ? 's' : ''})</span></div>
+            <div class="chiffre"><b>${f(ca - pg)} F</b><span>Commissions (${100 - part} %), avant frais réseau</span></div>
+            <div class="chiffre"><b>${f(pg)} F</b><span>Part des gérants (${part} %), dont versé ${f(verse)} F</span></div>
+            <div class="chiffre"><b>${attente.length}</b><span>Paiements en attente (${f(attente.reduce((n, r) => n + r.montant, 0))} F bloqués)</span></div>
+            <div class="chiffre"><b>${ann.length}</b><span>Annulations</span></div>
+            <div class="chiffre"><b>${f(ann.reduce((n, r) => n + (r.rembourse || 0), 0))} F</b><span>Remboursements</span></div></div>
+          <section class="bloc-t"><h2>Chiffre d'affaires des 7 derniers jours</h2><div style="display:flex;align-items:flex-end;gap:10px;height:150px">${jours.map((j, i) => `<div style="flex:1;text-align:center"><div title="${f(j.v)} F" style="height:${Math.max(3, (j.v / max) * 120)}px;background:${i === 6 ? 'var(--or)' : 'var(--noir)'};border-radius:4px 4px 0 0"></div><small>${esc(j.l)}</small></div>`).join('')}</div></section>`;
+        zone.querySelector('.chips-p').onclick = (e) => { const b = e.target.closest('button[data-p]'); if (b) { periode = b.dataset.p; dessiner(); } };
+      };
+      dessiner();
+    } },
+    { id: 'appels', label: 'Appels', rendu: async (zone) => {
+      const [a, ap, pr] = await Promise.all([AOM.get('/rest/v1/appels?select=id,appartement_id,gerant_id,client_id,created_at&order=created_at.desc&limit=200'), AOM.get('/rest/v1/appartements?select=id,titre&limit=1000'), AOM.get('/rest/v1/profiles?select=id,nom,prenom,telephone&limit=2000')]);
+      if (!a) throw new Error('x');
+      const titre = Object.fromEntries((ap || []).map((x) => [x.id, x.titre])); const pers = Object.fromEntries((pr || []).map((x) => [x.id, x]));
+      const semaine = Date.now() - 7 * 86400000; const par = {};
+      a.forEach((x) => { const k = x.appartement_id; par[k] = par[k] || { t: 0, s: 0 }; par[k].t++; if (new Date(x.created_at).getTime() > semaine) par[k].s++; });
+      zone.innerHTML = `<section class="bloc-t"><h2>Appels « Appeler le gérant »</h2><p class="vide2" style="margin-bottom:10px">Beaucoup d'appels sans réservation payée, c'est un signal à surveiller.</p>${tableau(['Appartement', 'Cette semaine', 'Au total'], Object.keys(par).sort((x, y) => par[y].s - par[x].s).map((k) => [esc(titre[k] || '—'), f(par[k].s), f(par[k].t)]))}</section>
+        <section class="bloc-t"><h2>Derniers appels</h2>${tableau(['Date', 'Appartement', 'Client', 'Gérant'], a.slice(0, 50).map((x) => { const c = pers[x.client_id]; const g = pers[x.gerant_id]; return [date(x.created_at), esc(titre[x.appartement_id] || '—'), c ? nomDe(c) + (c.telephone ? '<br><small>' + esc(c.telephone) + '</small>' : '') : 'Visiteur', nomDe(g)]; }))}</section>`;
+    } },
+    { id: 'journal', label: 'Journal', rendu: async (zone) => {
+      const j = await AOM.get('/rest/v1/journal?select=id,acteur_nom,action,details,created_at&order=created_at.desc&limit=100');
+      if (!j) throw new Error('x');
+      zone.innerHTML = `<section class="bloc-t"><h2>Journal des actions</h2>${tableau(['Date', 'Qui', 'Action'], j.map((x) => [date(x.created_at), esc(x.acteur_nom || '—'), esc(x.action)]))}</section>`;
+    } },
+  ]);
+});
+
 </script>
-<script src="profil-menu.js?v=6"></script>
+<script src="profil-menu.js?v=7"></script>
 </body>
 </html>

@@ -1,0 +1,118 @@
+// Outils communs des espaces de travail (admin, propriétaire, gérant, agent).
+(function () {
+  var URL_SB = 'https://facfdjfnonlebwasoedo.supabase.co';
+  var CLE = 'sb_publishable_tBKk8vgHrZzG8lJlTdubAQ_RQXVm70i';
+  var A = (window.AOM = {});
+  A.esc = function (t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  A.f = function (n) { return Number(n || 0).toLocaleString('fr-FR'); };
+  A.date = function (iso) { var d = new Date(iso); return d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' }) + ' ' + d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }); };
+  A.numResa = function (n) { return 'AOM-R-' + String(n).padStart(6, '0'); };
+  var lire = function () { try { return JSON.parse(localStorage.getItem('aom_session') || 'null'); } catch (e) { return null; } };
+  var ecrire = function (s) { try { if (s) localStorage.setItem('aom_session', JSON.stringify(s)); else localStorage.removeItem('aom_session'); } catch (e) {} };
+  var hdr = function (j) { return { apikey: CLE, Authorization: 'Bearer ' + (j || CLE), 'Content-Type': 'application/json' }; };
+  A.appel = function (ch, opts, j) {
+    opts = opts || {};
+    var h = Object.assign({}, hdr(j), opts.headers || {});
+    return fetch(URL_SB + ch, Object.assign({}, opts, { headers: h })).then(function (r) {
+      return r.json().catch(function () { return null; }).then(function (c) { return { ok: r.ok, status: r.status, corps: c }; });
+    });
+  };
+  A.sessionValide = function () {
+    var s = lire(); if (!s) return Promise.resolve(null);
+    return A.appel('/auth/v1/user', { method: 'GET' }, s.access).then(function (r) {
+      if (r.ok) return s;
+      return A.appel('/auth/v1/token?grant_type=refresh_token', { method: 'POST', body: JSON.stringify({ refresh_token: s.refresh }) }).then(function (rr) {
+        if (rr.ok && rr.corps && rr.corps.access_token) { var n = { access: rr.corps.access_token, refresh: rr.corps.refresh_token, id: rr.corps.user.id }; ecrire(n); return n; }
+        ecrire(null); return null;
+      });
+    });
+  };
+  A.get = function (ch) { return A.appel(ch, { method: 'GET' }, A.s.access).then(function (r) { return r.ok && Array.isArray(r.corps) ? r.corps : null; }); };
+  A.rpc = function (nom, args) { return A.appel('/rest/v1/rpc/' + nom, { method: 'POST', body: JSON.stringify(args || {}) }, A.s.access); };
+  A.patch = function (table, filtre, corps) { return A.appel('/rest/v1/' + table + '?' + filtre, { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify(corps) }, A.s.access); };
+  A.erreurTexte = function (r) {
+    var m = String((r && r.corps && (r.corps.message || r.corps.msg || r.corps.error_description)) || '').toLowerCase();
+    if (m.indexOf('permission') >= 0 || m.indexOf('autoris') >= 0 || m.indexOf('seul') >= 0) return 'Action non autorisée pour ton compte.';
+    return 'Action impossible pour le moment. Réessaie dans un instant.';
+  };
+  A.pastille = function (cls, t) { return '<span class="pastille ' + cls + '">' + t + '</span>'; };
+  A.tableau = function (cols, lignes) {
+    if (!lignes.length) return '<p class="vide2">Rien pour le moment.</p>';
+    return '<div class="tw"><table><thead><tr>' + cols.map(function (c) { return '<th>' + c + '</th>'; }).join('') + '</tr></thead><tbody>' + lignes.map(function (l) { return '<tr>' + l.map(function (x) { return '<td>' + x + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table></div>';
+  };
+  A.STAT = { payee: ['v', 'Payée'], en_attente: ['o', 'En attente'], annulee: ['r', 'Annulée'], expiree: ['', 'Expirée'] };
+  A.refus = function (titre, texte, lien) {
+    document.getElementById('page').innerHTML = '<div class="refuse"><h1 style="font-size:24px">' + A.esc(titre) + '</h1><p>' + A.esc(texte) + '</p>' + (lien ? '<a class="btn or" href="compte.html">Aller à mon profil</a>' : '') + '</div>';
+  };
+  // Statut affiché d'un appartement : disponible, réservé ou occupé.
+  A.statutDe = function (a, reserves) {
+    if (a.statut_occupation === 'occupe') return ['r', 'Occupé'];
+    if (reserves.indexOf(a.id) >= 0) return ['m', 'Réservé'];
+    return ['v', 'Disponible'];
+  };
+  // Boîte de confirmation.
+  A.confirmer = function (titre, texte, ok) {
+    return new Promise(function (resolve) {
+      var fond = document.createElement('div');
+      fond.className = 'modal-fond';
+      fond.innerHTML = '<div class="modal" role="dialog" aria-modal="true" aria-label="' + A.esc(titre) + '"><h2>' + A.esc(titre) + '</h2><p>' + A.esc(texte) + '</p><div class="modal-btn"><button type="button" class="btn" data-r="0">Annuler</button><button type="button" class="btn or" data-r="1">' + A.esc(ok || 'Confirmer') + '</button></div></div>';
+      var fin = function (v) { fond.remove(); resolve(v); };
+      fond.addEventListener('click', function (e) { var b = e.target.closest('button[data-r]'); if (b) fin(b.dataset.r === '1'); else if (e.target === fond) fin(false); });
+      document.addEventListener('keydown', function esc(e) { if (e.key === 'Escape') { document.removeEventListener('keydown', esc); if (fond.isConnected) fin(false); } });
+      document.body.appendChild(fond);
+      fond.querySelector('[data-r="1"]').focus();
+    });
+  };
+  // Fenêtre de saisie : champs [{id,label,valeur,type}] -> promesse d'un objet (ou null).
+  A.formulaire = function (titre, champs, ok) {
+    return new Promise(function (resolve) {
+      var fond = document.createElement('div');
+      fond.className = 'modal-fond';
+      fond.innerHTML = '<form class="modal" role="dialog" aria-modal="true" aria-label="' + A.esc(titre) + '"><h2>' + A.esc(titre) + '</h2>' + champs.map(function (c) { return '<label class="ch">' + A.esc(c.label) + '<input id="mf-' + c.id + '" type="' + (c.type || 'text') + '" value="' + A.esc(c.valeur == null ? '' : c.valeur) + '"' + (c.aide ? ' placeholder="' + A.esc(c.aide) + '"' : '') + '></label>'; }).join('') + '<div class="modal-btn"><button type="button" class="btn" data-r="0">Annuler</button><button type="submit" class="btn or">' + A.esc(ok || 'Enregistrer') + '</button></div></form>';
+      var fin = function (v) { fond.remove(); resolve(v); };
+      fond.addEventListener('click', function (e) { var b = e.target.closest('button[data-r="0"]'); if (b || e.target === fond) fin(null); });
+      fond.querySelector('form').addEventListener('submit', function (e) { e.preventDefault(); var o = {}; champs.forEach(function (c) { o[c.id] = document.getElementById('mf-' + c.id).value.trim(); }); fin(o); });
+      document.body.appendChild(fond);
+      fond.querySelector('input').focus();
+    });
+  };
+  A.message = function (zone, texte, erreur) {
+    var e = zone.querySelector('.msg-zone');
+    if (!e) { e = document.createElement('div'); e.className = 'msg-zone'; e.setAttribute('role', 'status'); zone.prepend(e); }
+    e.innerHTML = texte ? '<div class="' + (erreur ? 'erreur' : 'ok') + '">' + A.esc(texte) + '</div>' : '';
+  };
+  // Onglets : defs = [{id, label, rendu: function(zone)}]
+  A.onglets = function (conteneur, defs) {
+    var actif = (location.hash || '').slice(1);
+    if (!defs.some(function (d) { return d.id === actif; })) actif = defs[0].id;
+    conteneur.innerHTML = '<div class="onglets-esp" role="tablist">' + defs.map(function (d) { return '<button type="button" role="tab" id="tab-' + d.id + '" data-id="' + d.id + '">' + A.esc(d.label) + '</button>'; }).join('') + '</div><div id="zone-onglet" role="tabpanel"></div>';
+    var zone = conteneur.querySelector('#zone-onglet');
+    var montrer = function (id) {
+      actif = id;
+      history.replaceState(null, '', '#' + id);
+      defs.forEach(function (d) { var b = conteneur.querySelector('#tab-' + d.id); b.setAttribute('aria-selected', String(d.id === id)); });
+      zone.innerHTML = '<p class="vide">Chargement…</p>';
+      var d = defs.filter(function (x) { return x.id === id; })[0];
+      Promise.resolve(d.rendu(zone)).catch(function () { zone.innerHTML = '<p class="vide">Impossible de charger cette section pour le moment.</p>'; });
+    };
+    A.recharger = function () { montrer(actif); };
+    conteneur.querySelector('.onglets-esp').addEventListener('click', function (e) { var b = e.target.closest('button[data-id]'); if (b) montrer(b.dataset.id); });
+    montrer(actif);
+  };
+  // Démarrage : vérifie la connexion et le rôle, puis lance la page.
+  A.demarrer = function (titre, rolesOk, lancer) {
+    A.sessionValide().then(function (s) {
+      if (!s) return A.refus(titre, 'Connecte-toi pour voir cette page.', true);
+      A.s = s;
+      return A.get('/rest/v1/profiles?id=eq.' + encodeURIComponent(s.id) + '&select=role,nom,prenom,numero').then(function (p) {
+        var moi = p && p[0];
+        if (moi) { try { localStorage.setItem('aom_role', moi.role); localStorage.setItem('aom_nom', [moi.prenom, moi.nom].filter(Boolean).join(' ')); if (moi.numero) localStorage.setItem('aom_num', 'AOM-' + String(moi.numero).padStart(5, '0')); } catch (x) {} }
+        if (!moi || rolesOk.indexOf(moi.role) < 0) return A.refus(titre, 'Cette page n\'est pas accessible avec ton compte.', true);
+        A.moi = moi; A.moi.id = s.id;
+        return lancer(moi);
+      });
+    });
+  };
+  A.reserves = function () { return A.appel('/rest/v1/rpc/apparts_reserves', { method: 'POST', body: '{}' }, A.s.access).then(function (r) { return r.ok && Array.isArray(r.corps) ? r.corps.map(String) : []; }); };
+  A.photo = function (a) { var l = (a.photos || []).filter(function (p) { return String(p).indexOf(URL_SB + '/storage/') === 0; }); return l[0] || ''; };
+})();

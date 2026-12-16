@@ -55,6 +55,8 @@
     var n = document.createElement('p'); n.className = 'mp-nom'; n.textContent = nom || 'Mon compte';
     var r = document.createElement('p'); r.className = 'mp-role'; r.textContent = ROLES[role] || 'Connecté';
     tx.appendChild(n); tx.appendChild(r);
+    var num = lire('aom_num');
+    if (num) { var i = document.createElement('p'); i.className = 'mp-num'; i.textContent = 'N° ' + num; tx.appendChild(i); }
     tete.appendChild(av); tete.appendChild(tx);
     d.appendChild(tete);
     var ul = document.createElement('ul');
@@ -62,11 +64,12 @@
     ul.appendChild(item('Les appartements', 'maison', './'));
     if (role === 'admin') ul.appendChild(item('Tableau de bord admin', 'admin', 'admin.html'));
     if (role === 'proprietaire') ul.appendChild(item('Mon espace propriétaire', 'admin', 'proprietaire.html'));
+    if (role === 'agent') ul.appendChild(item('Mon espace service client', 'admin', 'agent.html'));
     if (role === 'gerant') ul.appendChild(item('Mon espace gérant', 'admin', 'gerant.html'));
     ul.appendChild(item('Mes réservations', 'calendrier', 'reservations.html'));
     ul.appendChild(item('Mes reçus', 'recu', null, 'Bientôt'));
     ul.appendChild(item('Notifications', 'cloche', null, 'Bientôt'));
-    ul.appendChild(item('Contactez-nous', 'mail', 'mailto:appartomali@gmail.com'));
+    ul.appendChild(item('Contactez-nous', 'mail', 'mailto:appartomali@gmail.com?subject=Contact%20Appart%27O%20Mali'));
     ul.appendChild(item('Version 5.1.0', 'info', null));
     var sortir = item('Se déconnecter', 'sortie', 'compte.html?sortir=1');
     sortir.className = 'mp-sortir';

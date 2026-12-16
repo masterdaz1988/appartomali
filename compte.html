@@ -8,7 +8,7 @@
 <title>Mon profil – Appart'O Mali</title>
 <meta name="robots" content="noindex">
 <link rel="icon" href="marque.png">
-<link rel="stylesheet" href="site.css?v=4">
+<link rel="stylesheet" href="site.css?v=6">
 <style>
   body { background: var(--ivoire); }
   main.cpt { max-width: 960px; margin: 0 auto; padding: 34px 16px 56px; }
@@ -134,7 +134,7 @@ async function vueProfil(s, message) {
   const p = r.ok && Array.isArray(r.corps) && r.corps[0] ? r.corps[0] : null;
   if (!p) { page.innerHTML = '<h1>Mon profil</h1><div class="boite"><p class="vide">Impossible de charger ton profil pour le moment.</p><button class="btn contour plein" id="sortir">Me déconnecter</button></div>'; document.getElementById('sortir').onclick = () => sortir(s); return; }
   const nomAff = [p.prenom, p.nom].filter(Boolean).join(' ') || 'Mon compte';
-  memo('aom_role', p.role); memo('aom_nom', [p.prenom, p.nom].filter(Boolean).join(' '));
+  memo('aom_role', p.role); memo('aom_nom', [p.prenom, p.nom].filter(Boolean).join(' ')); memo('aom_num', p.numero ? 'AOM-' + String(p.numero).padStart(5, '0') : null);
   const num = p.numero ? 'AOM-' + String(p.numero).padStart(5, '0') : '';
   const pro = p.role !== 'client';
   page.innerHTML = `
@@ -162,7 +162,8 @@ async function vueProfil(s, message) {
           ${p.role === 'admin' ? '<li><a href="admin.html">Tableau de bord admin</a></li>' : ''}
           ${p.role === 'proprietaire' ? '<li><a href="proprietaire.html">Mon espace propriétaire</a></li>' : ''}
           ${p.role === 'gerant' ? '<li><a href="gerant.html">Mon espace gérant</a></li>' : ''}
-          ${pro && p.role !== 'admin' && p.role !== 'proprietaire' && p.role !== 'gerant' ? '<li><button type="button" aria-disabled="true" tabindex="-1">Mon espace ' + esc((ROLES[p.role] || '').toLowerCase()) + ' <span class="bientot">Dans l\'application</span></button></li>' : ''}
+          ${p.role === 'agent' ? '<li><a href="agent.html">Mon espace service client</a></li>' : ''}
+          ${pro && p.role !== 'admin' && p.role !== 'proprietaire' && p.role !== 'gerant' && p.role !== 'agent' ? '<li><button type="button" aria-disabled="true" tabindex="-1">Mon espace ' + esc((ROLES[p.role] || '').toLowerCase()) + ' <span class="bientot">Dans l\'application</span></button></li>' : ''}
           <li><button type="button" id="sortir">Me déconnecter</button></li>
         </ul>
       </aside>
@@ -180,25 +181,25 @@ async function vueProfil(s, message) {
 
 async function sortir(s) {
   try { await appel('/auth/v1/logout', { method: 'POST' }, s.access); } catch (e) {}
-  ecrire(null); memo('aom_role', null); memo('aom_nom', null); vueAcces('connexion', 'Tu es déconnecté.');
+  ecrire(null); memo('aom_role', null); memo('aom_nom', null); memo('aom_num', null); vueAcces('connexion', 'Tu es déconnecté.');
 }
 
 async function apresConnexion() {
   const s = await sessionValide();
   if (!s) return vueAcces('connexion');
-  const r = await appel('/rest/v1/profiles?id=eq.' + encodeURIComponent(s.id) + '&select=role,nom,prenom', { method: 'GET' }, s.access);
+  const r = await appel('/rest/v1/profiles?id=eq.' + encodeURIComponent(s.id) + '&select=role,nom,prenom,numero', { method: 'GET' }, s.access);
   const p = r.ok && Array.isArray(r.corps) ? r.corps[0] : null;
-  if (p) { memo('aom_role', p.role); memo('aom_nom', [p.prenom, p.nom].filter(Boolean).join(' ')); }
+  if (p) { memo('aom_role', p.role); memo('aom_nom', [p.prenom, p.nom].filter(Boolean).join(' ')); memo('aom_num', p.numero ? 'AOM-' + String(p.numero).padStart(5, '0') : null); }
   const role = p && p.role;
-  location.href = role === 'proprietaire' ? 'proprietaire.html' : role === 'gerant' ? 'gerant.html' : role === 'admin' ? 'admin.html' : role === 'client' || !role ? './' : 'compte.html';
+  location.href = role === 'proprietaire' ? 'proprietaire.html' : role === 'agent' ? 'agent.html' : role === 'gerant' ? 'gerant.html' : role === 'admin' ? 'admin.html' : role === 'client' || !role ? './' : 'compte.html';
 }
 async function demarrer() {
   const s = await sessionValide();
-  if (new URLSearchParams(location.search).get('sortir') === '1') { if (s) return sortir(s); memo('aom_role', null); memo('aom_nom', null); history.replaceState(null, '', 'compte.html'); return vueAcces('connexion', 'Tu es déconnecté.'); }
+  if (new URLSearchParams(location.search).get('sortir') === '1') { if (s) return sortir(s); memo('aom_role', null); memo('aom_nom', null); memo('aom_num', null); history.replaceState(null, '', 'compte.html'); return vueAcces('connexion', 'Tu es déconnecté.'); }
   if (s) vueProfil(s); else vueAcces('connexion');
 }
 demarrer();
 </script>
-<script src="profil-menu.js?v=6"></script>
+<script src="profil-menu.js?v=7"></script>
 </body>
 </html>
