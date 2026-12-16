@@ -91,29 +91,37 @@
       actif = id;
       history.replaceState(null, '', '#' + id);
       defs.forEach(function (d) { var b = conteneur.querySelector('#tab-' + d.id); b.setAttribute('aria-selected', String(d.id === id)); });
-      if (id === 'reservations') { marquerVu(); }
+      if (typeof SUIVI !== 'undefined' && SUIVI[id]) { marquerVu(id); }
       zone.innerHTML = '<p class="vide">Chargement…</p>';
       var d = defs.filter(function (x) { return x.id === id; })[0];
       Promise.resolve(d.rendu(zone)).catch(function () { zone.innerHTML = '<p class="vide">Impossible de charger cette section pour le moment.</p>'; });
     };
-    // Pastille « nouvelles réservations » : celles arrivées depuis la dernière ouverture de l'onglet.
-    var cleVu = 'aom_vu_resa_' + (A.s && A.s.id);
-    var lireVu = function () { try { return localStorage.getItem(cleVu); } catch (x) { return null; } };
-    var marquerVu = function () { try { localStorage.setItem(cleVu, new Date().toISOString()); } catch (x) {} poser(0); };
-    var poser = function (n) {
-      var b = conteneur.querySelector('#tab-reservations'); if (!b) return;
+    // Pastilles rouges : nouveautés depuis la dernière ouverture de l'onglet.
+    var SUIVI = {
+      reservations: ['Réservations', '/rest/v1/reservations?created_at=gt.{vu}&statut=in.(en_attente,payee)&select=id&limit=100'],
+      appels: ['Appels', '/rest/v1/appels?created_at=gt.{vu}&select=id&limit=100'],
+      finances: ['Finances', '/rest/v1/reservations?statut=eq.payee&paye_at=gt.{vu}&select=id&limit=100']
+    };
+    var cleVu = function (id) { return 'aom_vu_' + id + '_' + (A.s && A.s.id); };
+    var lireVu = function (id) { try { return localStorage.getItem(cleVu(id)); } catch (x) { return null; } };
+    var ecrireVu = function (id) { try { localStorage.setItem(cleVu(id), new Date().toISOString()); } catch (x) {} };
+    var marquerVu = function (id) { ecrireVu(id); poser(id, 0); };
+    var poser = function (id, n) {
+      var b = conteneur.querySelector('#tab-' + id); if (!b) return;
       var p = b.querySelector('.nb');
-      if (n > 0) { if (!p) { p = document.createElement('span'); p.className = 'nb'; b.appendChild(p); } p.textContent = n > 9 ? '9+' : String(n); b.setAttribute('aria-label', 'Réservations, ' + n + ' nouvelle' + (n > 1 ? 's' : '')); }
+      if (n > 0) { if (!p) { p = document.createElement('span'); p.className = 'nb'; b.appendChild(p); } p.textContent = n > 9 ? '9+' : String(n); b.setAttribute('aria-label', SUIVI[id][0] + ', ' + n + ' nouveau' + (n > 1 ? 'x' : '')); }
       else if (p) { p.remove(); b.removeAttribute('aria-label'); }
     };
-    var compterResa = function () {
-      if (!conteneur.querySelector('#tab-reservations') || actif === 'reservations') return;
-      var vu = lireVu();
-      if (!vu) { try { localStorage.setItem(cleVu, new Date().toISOString()); } catch (x) {} return; }
-      A.get('/rest/v1/reservations?created_at=gt.' + encodeURIComponent(vu) + '&statut=in.(en_attente,payee)&select=id&limit=100').then(function (l) { if (l) poser(l.length); });
+    var compter = function () {
+      Object.keys(SUIVI).forEach(function (id) {
+        if (!conteneur.querySelector('#tab-' + id) || actif === id) return;
+        var vu = lireVu(id);
+        if (!vu) { ecrireVu(id); return; }
+        A.get(SUIVI[id][1].replace('{vu}', encodeURIComponent(vu))).then(function (l) { if (l) poser(id, l.length); });
+      });
     };
-    compterResa();
-    setInterval(compterResa, 60000);
+    compter();
+    setInterval(compter, 60000);
     A.recharger = function () { montrer(actif); };
     conteneur.querySelector('.onglets-esp').addEventListener('click', function (e) { var b = e.target.closest('button[data-id]'); if (b) montrer(b.dataset.id); });
     montrer(actif);
