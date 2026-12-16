@@ -408,7 +408,7 @@ async function charger() {
       <div class="prix">${prix.map((p, i) => `<button type="button" class="choix" data-i="${i}"><b>${f(p[0])} F</b><small>${p[1]}</small></button>`).join('')}</div><p class="prix-aide">Touche un tarif pour contacter le gérant ou réserver.</p>
       <div class="equip">${eq.map((e) => `<span>${esc(e)}</span>`).join('')}</div>
       ${a.description ? `<p class="desc">${esc(a.description)}</p>` : ''}
-      ${Number.isFinite(Number(a.latitude)) && Number.isFinite(Number(a.longitude)) && a.latitude != null && a.longitude != null ? `<section class="loc" aria-label="Localisation"><h2>Localisation</h2><iframe title="Carte : ${esc(a.titre)}" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://www.google.com/maps?q=${Number(a.latitude)},${Number(a.longitude)}&z=16&output=embed"></iframe><a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${Number(a.latitude)},${Number(a.longitude)}">Ouvrir dans Google Maps</a></section>` : ''}
+      ${Number.isFinite(Number(a.latitude)) && Number.isFinite(Number(a.longitude)) && a.latitude != null && a.longitude != null ? `<section class="loc" aria-label="Localisation"><h2>Localisation</h2><iframe title="Carte : ${esc(a.titre)}" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://www.google.com/maps?q=${Number(a.latitude)},${Number(a.longitude)}&z=11&output=embed"></iframe><a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${Number(a.latitude)},${Number(a.longitude)}">Ouvrir dans Google Maps</a></section>` : ''}
     </div></div>`;
 
   document.querySelectorAll('.prix button.choix').forEach((b) => { b.onclick = () => {
