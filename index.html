@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' https://facfdjfnonlebwasoedo.supabase.co data:; connect-src https://facfdjfnonlebwasoedo.supabase.co; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' https://facfdjfnonlebwasoedo.supabase.co data:; connect-src https://facfdjfnonlebwasoedo.supabase.co; frame-src https://www.google.com; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>Appart'O Mali – appartements à Bamako</title>
 <meta name="description" content="Appartements meublés à Bamako, à la journée, au passage de 6 h ou au mois. Réserve et paie avec Wave ou Orange Money.">
@@ -23,6 +23,10 @@
   .lb-fond button:focus-visible { outline: 3px solid var(--or); outline-offset: 2px; }
   .lb-fond .lb-x { top: 14px; right: 14px; } .lb-fond .lb-g { left: 12px; top: 50%; margin-top: -23px; } .lb-fond .lb-d { right: 12px; top: 50%; margin-top: -23px; }
   .lb-fond .lb-n { position: absolute; bottom: 14px; left: 0; right: 0; text-align: center; color: #fff; font-size: 14px; }
+  .loc { margin: 18px 0 4px; }
+  .loc h2 { margin: 0 0 8px; font: 700 18px Georgia, serif; }
+  .loc iframe { width: 100%; height: 230px; border: 1px solid #E4DCCB; border-radius: 14px; background: #E7E0D2; display: block; }
+  .loc .btn { margin-top: 10px; display: inline-flex; }
   .gal-zone { position: relative; }
   .galerie { scrollbar-width: none; } .galerie::-webkit-scrollbar { display: none; }
   .points { position: absolute; left: 0; right: 0; bottom: 10px; display: flex; justify-content: center; gap: 8px; pointer-events: none; }
@@ -382,7 +386,7 @@ async function liste(page) {
 async function charger() {
   const page = document.getElementById('page');
   if (!id || !/^[0-9a-f-]{36}$/i.test(id)) { await liste(page); return; }
-  const r = await fetch(`${URL_SB}/rest/v1/appartements?id=eq.${id}&publie=eq.true&select=id,titre,description,quartier,commune,prix,prix_6h,prix_mois,chambres,meuble,clim,panneau_solaire,photos,statut_occupation`, { headers: ent });
+  const r = await fetch(`${URL_SB}/rest/v1/appartements?id=eq.${id}&publie=eq.true&select=id,titre,description,quartier,commune,latitude,longitude,prix,prix_6h,prix_mois,chambres,meuble,clim,panneau_solaire,photos,statut_occupation`, { headers: ent });
   const [a] = r.ok ? await r.json() : [];
   if (!a) { page.innerHTML = '<p class="vide">Cet appartement n\'est plus disponible.</p>'; return; }
   const rr = await fetch(`${URL_SB}/rest/v1/rpc/apparts_reserves`, { method: 'POST', headers: ent, body: '{}' });
@@ -403,6 +407,7 @@ async function charger() {
       <div class="prix">${prix.map((p, i) => `<button type="button" class="choix" data-i="${i}"><b>${f(p[0])} F</b><small>${p[1]}</small></button>`).join('')}</div><p class="prix-aide">Touche un tarif pour contacter le gérant ou réserver.</p>
       <div class="equip">${eq.map((e) => `<span>${esc(e)}</span>`).join('')}</div>
       ${a.description ? `<p class="desc">${esc(a.description)}</p>` : ''}
+      ${Number.isFinite(Number(a.latitude)) && Number.isFinite(Number(a.longitude)) && a.latitude != null && a.longitude != null ? `<section class="loc" aria-label="Localisation"><h2>Localisation</h2><iframe title="Carte : ${esc(a.titre)}" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://www.google.com/maps?q=${Number(a.latitude)},${Number(a.longitude)}&z=16&output=embed"></iframe><a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${Number(a.latitude)},${Number(a.longitude)}">Ouvrir dans Google Maps</a></section>` : ''}
     </div></div>`;
 
   document.querySelectorAll('.prix button.choix').forEach((b) => { b.onclick = () => {
