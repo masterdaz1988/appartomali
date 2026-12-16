@@ -222,7 +222,7 @@ const f = (n) => new Intl.NumberFormat('fr-FR').format(n).replace(/ /g, ' ');
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const id = new URLSearchParams(location.search).get('a');
 
-const COLS = 'id,titre,description,quartier,commune,prix,prix_6h,prix_mois,chambres,meuble,clim,panneau_solaire,photos,statut_occupation';
+const COLS = 'id,titre,description,quartier,commune,prix,prix_6h,prix_semaine,prix_mois,chambres,meuble,clim,panneau_solaire,photos,statut_occupation';
 const statutDe = (a, reserves) => a.statut_occupation === 'occupe' ? ['occupe', 'Occupé en ce moment'] : reserves.includes(a.id) ? ['resa', 'Réservé'] : ['dispo', 'Disponible maintenant'];
 const photoDe = (a) => (a.photos || []).find((p) => String(p).startsWith(URL_SB + '/storage/'));
 
@@ -318,7 +318,7 @@ async function liste(page) {
     <section class="bloc"><h2>Pourquoi Appart'O Mali</h2><div class="avantages">
       <div class="avantage">${ico('<path d="M3 12l9-9 9 9"/><path d="M5 10v10h14V10"/>')}<h3>Meublés et équipés</h3><p>Clim, panneau solaire, nombre de chambres : tout est indiqué sur chaque fiche.</p></div>
       <div class="avantage">${ico('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>')}<h3>Statut en direct</h3><p>Disponible, réservé ou occupé : tu vois l'état de l'appartement avant d'appeler.</p></div>
-      <div class="avantage">${ico('<path d="M3 7h18v10H3z"/><circle cx="12" cy="12" r="2.5"/>')}<h3>Prix affichés</h3><p>Le tarif pour 24 heures, pour 6 heures et au mois est écrit sur la fiche.</p></div>
+      <div class="avantage">${ico('<path d="M3 7h18v10H3z"/><circle cx="12" cy="12" r="2.5"/>')}<h3>Prix affichés</h3><p>Les tarifs proposés (6 heures, 24 heures, semaine, mois) sont écrits sur la fiche.</p></div>
     </div></section>`;
   const rangees = document.getElementById('rangees');
   const armerRails = () => {
@@ -357,7 +357,7 @@ async function liste(page) {
               <p class="lieu">${esc([a.quartier, a.commune].filter(Boolean).join(', '))}</p>
               <p class="eqp">${esc(eq)}</p>
               ${a.description ? `<p class="dsc">${esc(a.description)}</p>` : ''}
-              <p class="pp">${[[a.prix, '/ 24 h'], [a.prix_6h, '/ 6 h'], [a.prix_mois, '/ mois']].filter((p) => p[0] != null).map((p) => `<b>${f(p[0])} F</b> ${p[1]}`).join('<br>')}</p>
+              <p class="pp">${[[a.prix, '/ 24 h'], [a.prix_6h, '/ 6 h'], [a.prix_semaine, '/ semaine'], [a.prix_mois, '/ mois']].filter((p) => p[0] != null).map((p) => `<b>${f(p[0])} F</b> ${p[1]}`).join('<br>')}</p>
               <div class="bas-c"><span class="voir">Voir l'appartement</span><span data-etoiles="${a.id}">${etoilesHtml(LIKES[a.id] || 0)}</span></div>
             </div></a>`;
         };
@@ -394,7 +394,7 @@ async function charger() {
   try { const r = localStorage.getItem('aom_role'); if (entU() && (r === 'proprietaire' || r === 'gerant')) { location.replace(r + '.html'); return; } } catch (e) {}
   const page = document.getElementById('page');
   if (!id || !/^[0-9a-f-]{36}$/i.test(id)) { await liste(page); return; }
-  const r = await fetch(`${URL_SB}/rest/v1/appartements?id=eq.${id}&publie=eq.true&select=id,titre,description,quartier,commune,latitude,longitude,prix,prix_6h,prix_mois,chambres,meuble,clim,panneau_solaire,photos,statut_occupation`, { headers: ent });
+  const r = await fetch(`${URL_SB}/rest/v1/appartements?id=eq.${id}&publie=eq.true&select=id,titre,description,quartier,commune,latitude,longitude,prix,prix_6h,prix_semaine,prix_mois,chambres,meuble,clim,panneau_solaire,photos,statut_occupation`, { headers: ent });
   const [a] = r.ok ? await r.json() : [];
   if (!a) { page.innerHTML = '<p class="vide">Cet appartement n\'est plus disponible.</p>'; return; }
   const rr = entU() ? await fetch(`${URL_SB}/rest/v1/rpc/apparts_reserves`, { method: 'POST', headers: entU(), body: '{}' }) : { ok: false };
@@ -402,7 +402,7 @@ async function charger() {
   await chargerCoeurs();
   const st = a.statut_occupation === 'occupe' ? ['occupe', 'Occupé en ce moment'] : reserves.includes(a.id) ? ['resa', 'Réservé'] : ['dispo', 'Disponible maintenant'];
   document.title = `${a.titre} – Appart'O Mali`;
-  const prix = [[a.prix, 'les 24 heures'], [a.prix_6h, 'le passage de 6 h'], [a.prix_mois, 'le mois']].filter((p) => p[0] != null);
+  const prix = [[a.prix, 'les 24 heures'], [a.prix_6h, 'le passage de 6 h'], [a.prix_semaine, 'la semaine'], [a.prix_mois, 'le mois']].filter((p) => p[0] != null);
   const eq = [`${a.chambres} chambre${a.chambres > 1 ? 's' : ''}`, a.meuble && 'Meublé', a.clim && 'Clim', a.panneau_solaire && 'Panneau solaire'].filter(Boolean);
   document.querySelector('main').classList.add('fiche'); document.body.classList.add('fiche');
   page.innerHTML = `<div class="fgrille">

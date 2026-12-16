@@ -18,9 +18,9 @@
 <script>
 const { esc, f, date, tableau, pastille, STAT, numResa } = AOM;
 
-const COLS_AP = 'id,titre,description,quartier,commune,prix,prix_6h,prix_mois,chambres,meuble,clim,panneau_solaire,photos,publie,statut_occupation,proprietaire_id,gerant_id';
+const COLS_AP = 'id,titre,description,quartier,commune,prix,prix_6h,prix_semaine,prix_mois,chambres,meuble,clim,panneau_solaire,photos,publie,statut_occupation,proprietaire_id,gerant_id';
 const eq = (a) => [a.chambres != null ? a.chambres + ' chambre' + (a.chambres > 1 ? 's' : '') : null, a.meuble && 'meublé', a.clim && 'clim', a.panneau_solaire && 'panneau solaire'].filter(Boolean).join(', ');
-const prixTxt = (a) => [[a.prix, '/ 24 h'], [a.prix_6h, '/ 6 h'], [a.prix_mois, '/ mois']].filter((p) => p[0] != null).map((p) => '<b>' + f(p[0]) + ' F</b> ' + p[1]).join('<br>');
+const prixTxt = (a) => [[a.prix, '/ 24 h'], [a.prix_6h, '/ 6 h'], [a.prix_semaine, '/ semaine'], [a.prix_mois, '/ mois']].filter((p) => p[0] != null).map((p) => '<b>' + f(p[0]) + ' F</b> ' + p[1]).join('<br>');
 const carteAp = (a, reserves, actions) => {
   const st = AOM.statutDe(a, reserves); const ph = AOM.photo(a);
   return `<article class="cap">${ph ? `<img src="${esc(ph)}" alt="" loading="lazy">` : '<img src="logo.png" alt="">'}<div class="cc2">
