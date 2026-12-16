@@ -210,6 +210,26 @@ async function liste(page) {
       <div class="avantage">${ico('<path d="M3 7h18v10H3z"/><circle cx="12" cy="12" r="2.5"/>')}<h3>Prix affichés</h3><p>Le tarif pour 24 heures, pour 6 heures et au mois est écrit sur la fiche.</p></div>
     </div></section>`;
   const rangees = document.getElementById('rangees');
+  const armerRails = () => {
+  // Défilement automatique : la souris près du bord droit ou gauche d'une rangée la fait défiler.
+  if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    let rail = null, vit = 0, raf = 0;
+    const boucle = () => {
+      if (!rail || !vit) { raf = 0; if (rail) rail.style.scrollSnapType = ''; return; }
+      rail.scrollLeft += vit;
+      raf = requestAnimationFrame(boucle);
+    };
+    const maj = (e) => {
+      const r = e.currentTarget, b = r.getBoundingClientRect(), zone = Math.min(160, b.width * 0.2);
+      const x = e.clientX - b.left;
+      const g = Math.max(0, (zone - x) / zone), d = Math.max(0, (x - (b.width - zone)) / zone);
+      rail = r; vit = Math.round((d - g) * 14);
+      if (vit) { r.style.scrollSnapType = 'none'; if (!raf) raf = requestAnimationFrame(boucle); }
+    };
+    const stop = (e) => { vit = 0; e.currentTarget.style.scrollSnapType = ''; };
+    document.querySelectorAll('.rail').forEach((r) => { r.addEventListener('mousemove', maj); r.addEventListener('mouseleave', stop); });
+  }
+  };
   const dessiner = () => {
     const q = document.getElementById('fq').value, c = document.getElementById('fc').value, n = document.getElementById('fn').value;
     const sel = tous.filter((a) => (!q || a.quartier === q) && (!c || a.commune === c) && (!n || String(a.chambres) === n));
@@ -233,6 +253,7 @@ async function liste(page) {
     rangees.innerHTML = sel.length === 0
       ? '<p class="vide">Aucun appartement ne correspond. Change le quartier, la commune ou le nombre de chambres.</p>'
       : Array.from({ length: Math.ceil(sel.length / 10) }, (_, i) => sel.slice(i * 10, i * 10 + 10)).map((lot) => `<div class="rangee"><div class="rangee-tete"><span></span><div class="fleches"><button type="button" data-d="-1" aria-label="Voir les appartements précédents">‹</button><button type="button" data-d="1" aria-label="Voir les appartements suivants">›</button></div></div><div class="rail" tabindex="0" aria-label="Appartements, défile de gauche à droite">${lot.map(carte).join('')}</div></div>`).join('');
+    armerRails();
   };
   ['fq', 'fc', 'fn'].forEach((i) => { document.getElementById(i).onchange = dessiner; });
   document.getElementById('chercher').onclick = () => { dessiner(); document.getElementById('titre-rangee').scrollIntoView({ block: 'start', behavior: 'smooth' }); };
