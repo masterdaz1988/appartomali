@@ -5,6 +5,30 @@
   var lire = function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } };
   var connecte = function () { return !!lire('aom_session'); };
   var panneau = null;
+  var nonLues = 0;
+  var URL_SB = 'https://facfdjfnonlebwasoedo.supabase.co';
+  var CLE = 'sb_publishable_tBKk8vgHrZzG8lJlTdubAQ_RQXVm70i';
+  function pastilleIcone() {
+    var p = lien.querySelector('.pico');
+    if (!p) return;
+    var b = p.querySelector('.notif-pt');
+    if (nonLues > 0) {
+      if (!b) { b = document.createElement('span'); b.className = 'notif-pt'; p.appendChild(b); }
+      b.textContent = nonLues > 9 ? '9+' : String(nonLues);
+      lien.setAttribute('aria-label', 'Mon profil, ' + nonLues + ' notification' + (nonLues > 1 ? 's' : '') + ' non lue' + (nonLues > 1 ? 's' : ''));
+    } else if (b) { b.remove(); lien.setAttribute('aria-label', 'Mon profil'); }
+  }
+  function compter() {
+    if (!connecte()) return;
+    var s; try { s = JSON.parse(lire('aom_session')); } catch (e) { return; }
+    if (!s || !s.access) return;
+    fetch(URL_SB + '/rest/v1/notifications?lu=eq.false&select=id&limit=100', { headers: { apikey: CLE, Authorization: 'Bearer ' + s.access } })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (l) { if (Array.isArray(l)) { nonLues = l.length; pastilleIcone(); } })
+      .catch(function () {});
+  }
+  compter();
+  setInterval(compter, 60000);
   var NS = 'http://www.w3.org/2000/svg';
   var ICONES = {
     profil: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4.5 4.5-6 8-6s7 1.5 8 6"/>',
@@ -67,7 +91,7 @@
     if (role === 'gerant') ul.appendChild(item('Mon espace gérant', 'admin', 'gerant.html'));
     if (role !== 'proprietaire' && role !== 'gerant') ul.appendChild(item('Les appartements', 'maison', './'));
     if (role !== 'gerant' && role !== 'proprietaire' && role !== 'agent') ul.appendChild(item('Mes réservations', 'calendrier', 'reservations.html'));
-    ul.appendChild(item('Notifications', 'cloche', null, 'Bientôt'));
+    ul.appendChild(item('Notifications', 'cloche', 'notifications.html', nonLues > 0 ? String(nonLues) : null));
     if (role === 'agent') ul.appendChild(item('Tous les reçus', 'recu', 'tous-recus.html'));
     else ul.appendChild(item('Mes reçus', 'recu', null, 'Bientôt'));
     if (role !== 'agent') {

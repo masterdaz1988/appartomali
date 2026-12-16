@@ -123,3 +123,13 @@ main.esp h1 { font-size: clamp(26px, 4.5vw, 36px); margin: 0 0 6px; }
 .li-act { display: flex; flex-direction: column; gap: 8px; min-width: 150px; padding-right: 8px; }
 .li-act .btn { width: 100%; }
 @media (max-width: 720px) { .ligne-ap { grid-template-columns: 110px 1fr; } .ligne-ap img { height: 110px; } .li-act { grid-column: 1 / -1; flex-direction: row; padding: 0; } }
+
+.entete a.profil .pico { position: relative; }
+.entete a.profil .notif-pt { position: absolute; top: -5px; right: -6px; min-width: 18px; height: 18px; padding: 0 5px; box-sizing: border-box; border-radius: 9px; background: #B3261E; color: #fff; font: 700 11px/18px system-ui, sans-serif; text-align: center; border: 2px solid #1B1B1B; }
+.menu-profil small { font-size: 12px; }
+.notif { display: grid; grid-template-columns: 12px 1fr auto; gap: 12px; align-items: start; background: #fff; border: 1px solid #E4DDCB; border-radius: 12px; padding: 14px 16px; margin-bottom: 10px; }
+.notif .pt { width: 10px; height: 10px; border-radius: 50%; background: #EE9C24; margin-top: 6px; }
+.notif.lue .pt { background: transparent; }
+.notif h3 { margin: 0 0 2px; font: 600 16px Georgia, serif; }
+.notif p { margin: 2px 0; }
+.notif time { font-size: 13px; color: #8A8372; white-space: nowrap; }
