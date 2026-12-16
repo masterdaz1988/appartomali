@@ -1,0 +1,28 @@
+/* Appart'O Mali – styles communs (en-tête, pied de page, pages légales) */
+:root { --noir: #1B1B1B; --or: #EE9C24; --ivoire: #F5F1E8; --prix: #12804F; --gris: #6B6457; --bord: #E4DCCB; }
+* { box-sizing: border-box; }
+body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--ivoire); color: var(--noir); }
+.entete { position: sticky; top: 0; z-index: 20; background: var(--noir); border-bottom: 2px solid var(--or); }
+.entete .in { max-width: 980px; margin: 0 auto; padding: 10px 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.entete a.marque { display: flex; align-items: center; gap: 10px; text-decoration: none; }
+.entete img { width: 32px; height: 32px; }
+.entete .nom { color: var(--ivoire); font-family: Georgia, serif; font-weight: 700; font-size: 19px; }
+.entete nav a { color: var(--ivoire); text-decoration: none; font-size: 14px; font-weight: 600; opacity: .9; }
+.entete nav a:hover { color: var(--or); }
+.pied { background: var(--noir); color: #CFC8B8; margin-top: 40px; padding: 26px 16px 30px; font-size: 14px; }
+.pied .in { max-width: 980px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
+.pied .liens { display: flex; flex-wrap: wrap; gap: 8px 20px; }
+.pied a { color: var(--ivoire); text-decoration: none; }
+.pied a:hover { color: var(--or); text-decoration: underline; }
+.pied small { color: #968F7F; }
+body.fiche .pied { padding-bottom: 210px; }
+
+/* pages légales */
+.legal { max-width: 760px; margin: 0 auto; padding: 28px 18px 10px; }
+.legal h1 { font-family: Georgia, serif; font-size: 28px; margin: 0 0 6px; }
+.legal .maj { color: var(--gris); font-size: 13px; margin: 0 0 22px; }
+.legal h2 { font-family: Georgia, serif; font-size: 19px; margin: 26px 0 6px; }
+.legal p, .legal li { font-size: 15.5px; line-height: 1.6; color: #3A362F; }
+.legal ul { padding-left: 20px; }
+.legal a { color: #9A5B00; }
+.legal .encart { background: #fff; border: 1px solid var(--bord); border-left: 4px solid var(--or); border-radius: 10px; padding: 12px 14px; margin: 14px 0; }

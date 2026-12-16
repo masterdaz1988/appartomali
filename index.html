@@ -11,14 +11,9 @@
 <meta property="og:description" content="Voir les photos, les prix et réserver dans l'application.">
 <meta property="og:image" content="https://masterdaz1988.github.io/appartomali/icone.png">
 <link rel="icon" href="marque.png">
+<link rel="stylesheet" href="site.css">
 <style>
-  :root { --noir: #1B1B1B; --or: #EE9C24; --ivoire: #F5F1E8; --prix: #12804F; }
-  * { box-sizing: border-box; }
-  body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--ivoire); color: var(--noir); }
-  header { background: var(--noir); padding: 12px 16px; display: flex; align-items: center; gap: 10px; }
-  header img { width: 30px; height: 30px; }
-  header span { color: #F5F1E8; font-family: Georgia, serif; font-weight: 700; font-size: 18px; }
-  main { max-width: 560px; margin: 0 auto; padding-bottom: 170px; }
+  main { max-width: 560px; margin: 0 auto; }
   .galerie { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; background: #E7E0D2; }
   .galerie img { width: 100%; flex: 0 0 100%; aspect-ratio: 1/1; object-fit: cover; scroll-snap-align: start; }
   .corps { padding: 16px 18px; display: flex; flex-direction: column; gap: 12px; }
@@ -46,7 +41,7 @@
   .ligne .btn { flex: 1; height: 44px; font-size: 14px; border: 1.5px solid var(--noir); background: #fff; }
   .note { text-align: center; font-size: 12px; color: #6B6457; margin: 0; }
   .vide { padding: 60px 24px; text-align: center; color: #6B6457; }
-  main.large { max-width: 980px; padding: 0 16px 40px; }
+  main.large { max-width: none; padding: 0; }
   .intro { padding: 24px 2px 8px; } .intro h1 { font-size: 26px; } .intro p { margin: 6px 0 0; color: #6B6457; }
   .filtres { display: flex; gap: 12px; flex-wrap: wrap; padding: 10px 0; }
   .filtres label { flex: 1 1 200px; font-size: 13px; font-weight: 700; color: #6B6457; display: flex; flex-direction: column; gap: 4px; }
@@ -59,12 +54,40 @@
   .cc h2 { margin: 0; font-family: Georgia, serif; font-size: 18px; }
   .eqp { margin: 0; font-size: 13px; color: #6B6457; }
   .pp { margin: 2px 0 0; font-size: 14px; color: #3A362F; } .pp b { color: var(--prix); font-size: 16px; }
+  .hero { background: linear-gradient(135deg, #1B1B1B 0%, #2B2418 100%); color: var(--ivoire); padding: 34px 16px 56px; }
+  .hero .in { max-width: 980px; margin: 0 auto; }
+  .hero h1 { font-size: 30px; color: var(--ivoire); max-width: 640px; }
+  .hero h1 em { color: var(--or); font-style: normal; }
+  .hero p { margin: 10px 0 0; color: #CFC8B8; font-size: 16px; max-width: 560px; line-height: 1.5; }
+  .puces { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+  .puces span { border: 1px solid #5A4E36; color: #EADFC6; border-radius: 20px; padding: 5px 12px; font-size: 13px; }
+  .zone { max-width: 980px; margin: -34px auto 0; padding: 0 16px; }
+  .filtres { background: #fff; border: 1px solid var(--bord); border-radius: 16px; padding: 14px; box-shadow: 0 6px 20px rgba(0,0,0,.08); margin-bottom: 8px; }
+  .carte { transition: transform .15s ease, box-shadow .15s ease; }
+  .carte:hover { transform: translateY(-3px); box-shadow: 0 10px 24px rgba(0,0,0,.12); }
+  .bloc { max-width: 980px; margin: 34px auto 0; padding: 0 16px; }
+  .bloc h2 { font-family: Georgia, serif; font-size: 22px; margin: 0 0 14px; }
+  .etapes { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
+  .etape { background: #fff; border: 1px solid var(--bord); border-radius: 14px; padding: 14px 16px; }
+  .etape b { display: inline-flex; width: 28px; height: 28px; align-items: center; justify-content: center; border-radius: 14px; background: var(--or); color: var(--noir); font-size: 14px; }
+  .etape h3 { margin: 10px 0 4px; font-size: 16px; }
+  .etape p { margin: 0; font-size: 14px; color: var(--gris); line-height: 1.5; }
+  .fgrille { display: block; }
+  .compteur { position: absolute; right: 12px; bottom: 12px; background: rgba(0,0,0,.6); color: #fff; font-size: 12px; padding: 3px 9px; border-radius: 12px; }
+  .gal { position: relative; }
+  @media (min-width: 860px) {
+    main.fiche { max-width: 1000px; padding: 20px 16px 0; }
+    .fgrille { display: grid; grid-template-columns: 1.1fr 1fr; gap: 28px; align-items: start; }
+    .fgrille .galerie { border-radius: 16px; }
+    .fgrille .corps { padding: 4px 0; }
+  }
   .retour { display: inline-block; font-size: 14px; font-weight: 700; color: var(--noir); text-decoration: none; }
 </style>
 </head>
 <body>
-<header><img src="marque.png" alt=""><span>Appart'O Mali</span></header>
+<header class="entete"><div class="in"><a class="marque" href="./"><img src="marque.png" alt=""><span class="nom">Appart'O Mali</span></a><nav><a href="./">Appartements</a></nav></div></header>
 <main id="page"><p class="vide">Chargement…</p></main>
+<footer class="pied"><div class="in"><div class="liens"><a href="mentions-legales.html">Mentions légales</a><a href="conditions.html">Conditions d'utilisation</a><a href="confidentialite.html">Confidentialité</a></div><small>© 2026 Appart'O Mali · Appartements meublés à Bamako</small></div></footer>
 <div class="barre" id="barre" hidden>
   <a class="btn or" id="ouvrir" href="#">Ouvrir cet appartement dans l'application</a>
   <div class="ligne">
@@ -99,13 +122,24 @@ async function liste(page) {
   const uniques = (k) => [...new Set(tous.map((a) => a[k]).filter(Boolean))].sort((x, y) => x.localeCompare(y, 'fr'));
   const opts = (l) => '<option value="">Tous</option>' + l.map((v) => `<option>${esc(v)}</option>`).join('');
   page.innerHTML = `
-    <div class="intro"><h1>Appartements meublés à Bamako</h1><p>À la journée, au passage de 6 h ou au mois.</p></div>
-    <div class="filtres">
-      <label>Quartier<select id="fq">${opts(uniques('quartier'))}</select></label>
-      <label>Commune<select id="fc">${opts(uniques('commune'))}</select></label>
+    <section class="hero"><div class="in">
+      <h1>Appartements meublés à <em>Bamako</em></h1>
+      <p>À la journée, au passage de 6 h ou au mois. Photos, prix et disponibilité en direct.</p>
+      <div class="puces"><span>Meublés</span><span>Clim et panneau solaire</span><span>24 h · 6 h · mois</span></div>
+    </div></section>
+    <div class="zone">
+      <div class="filtres">
+        <label>Quartier<select id="fq">${opts(uniques('quartier'))}</select></label>
+        <label>Commune<select id="fc">${opts(uniques('commune'))}</select></label>
+      </div>
+      <p class="compte" id="compte"></p>
+      <div class="grille" id="grille"></div>
     </div>
-    <p class="compte" id="compte"></p>
-    <div class="grille" id="grille"></div>`;
+    <section class="bloc"><h2>Comment ça marche</h2><div class="etapes">
+      <div class="etape"><b>1</b><h3>Choisis</h3><p>Filtre par quartier ou par commune et compare les photos et les prix.</p></div>
+      <div class="etape"><b>2</b><h3>Vérifie</h3><p>Le statut est mis à jour en direct : disponible, réservé ou occupé.</p></div>
+      <div class="etape"><b>3</b><h3>Réserve</h3><p>La réservation et le paiement en ligne arrivent bientôt.</p></div>
+    </div></section>`;
   const dessiner = () => {
     const q = document.getElementById('fq').value, c = document.getElementById('fc').value;
     const sel = tous.filter((a) => (!q || a.quartier === q) && (!c || a.commune === c));
@@ -144,7 +178,8 @@ async function charger() {
   document.title = `${a.titre} – Appart'O Mali`;
   const prix = [[a.prix, 'les 24 heures'], [a.prix_6h, 'le passage de 6 h'], [a.prix_mois, 'le mois']].filter((p) => p[0] != null);
   const eq = [`${a.chambres} chambre${a.chambres > 1 ? 's' : ''}`, a.meuble && 'Meublé', a.clim && 'Clim', a.panneau_solaire && 'Panneau solaire'].filter(Boolean);
-  page.innerHTML = `
+  document.querySelector('main').classList.add('fiche'); document.body.classList.add('fiche');
+  page.innerHTML = `<div class="fgrille">
     <div class="galerie">${(a.photos || []).filter((p) => String(p).startsWith(URL_SB + '/storage/')).map((p) => `<img src="${esc(p)}" alt="">`).join('') || '<img src="logo.png" alt="">'}</div>
     <div class="corps">
       <a class="retour" href="./">← Tous les appartements</a>
@@ -154,7 +189,7 @@ async function charger() {
       <div class="prix">${prix.map((p) => `<div><b>${f(p[0])} F</b><small>${p[1]}</small></div>`).join('')}</div>
       <div class="equip">${eq.map((e) => `<span>${esc(e)}</span>`).join('')}</div>
       ${a.description ? `<p class="desc">${esc(a.description)}</p>` : ''}
-    </div>`;
+    </div></div>`;
   const android = /android/i.test(navigator.userAgent);
   document.getElementById('ouvrir').href = android
     ? `intent://client/${a.id}#Intent;scheme=appartomali;package=com.masterdazdev.appartomali;${LIEN_APP ? 'S.browser_fallback_url=' + encodeURIComponent(LIEN_APP) + ';' : ''}end`
