@@ -64,9 +64,6 @@
   .equip { display: flex; gap: 8px; flex-wrap: wrap; }
   .equip span { background: #fff; border: 1px solid #E4DCCB; border-radius: 10px; padding: 6px 10px; font-size: 14px; }
   .desc { font-size: 15px; line-height: 1.5; color: #3A362F; margin: 0; }
-  .barre { position: fixed; left: 0; right: 0; bottom: 0; background: #fff; border-top: 1px solid #E4DCCB; padding: 12px 16px 22px; display: flex; flex-direction: column; gap: 10px; }
-  .barre[hidden] { display: none; }
-  .barre > * { max-width: 528px; width: 100%; margin: 0 auto; }
   .btn { display: flex; align-items: center; justify-content: center; height: 50px; border-radius: 12px; font-weight: 700; font-size: 16px; text-decoration: none; color: var(--noir); border: none; cursor: pointer; }
   .or { background: var(--or); }
   .ligne { display: flex; gap: 10px; }
@@ -104,7 +101,6 @@
   .etape h3 { margin: 10px 0 4px; font-size: 16px; }
   .etape p { margin: 0; font-size: 14px; color: var(--gris); line-height: 1.5; }
   .popapp { position: fixed; right: 12px; bottom: 14px; z-index: 40; width: min(290px, calc(100vw - 24px)); background: var(--noir); color: var(--ivoire); border: 1.5px solid var(--or); border-radius: 16px; padding: 14px 14px 14px; box-shadow: 0 12px 30px rgba(0,0,0,.35); animation: popmonte .35s ease both; }
-  body.fiche .popapp { bottom: 200px; }
   .popapp p { margin: 0 28px 10px 0; font-size: 14.5px; line-height: 1.4; }
   .popapp .btn { width: 100%; height: 44px; }
   .popapp .btn[aria-disabled="true"] { opacity: .75; }
@@ -204,14 +200,6 @@
 <header class="entete"><div class="in"><a class="marque" href="./"><img src="marque.png" alt=""><span class="nom">Appart'O Mali</span></a><a class="profil" href="compte.html" aria-label="Mon profil"><span class="pico"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#1B1B1B" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4.5 4.5-6 8-6s7 1.5 8 6"/></svg></span></a></div></header>
 <main id="page"><p class="vide">Chargement…</p></main>
 <footer class="pied"><div class="in"><div class="liens"><a href="mentions-legales.html">Mentions légales</a><a href="conditions.html">Conditions d'utilisation</a><a href="confidentialite.html">Confidentialité</a></div><small>© 2026 Appart'O Mali · Appartements meublés à Bamako</small></div></footer>
-<div class="barre" id="barre" hidden>
-  <a class="btn or" id="ouvrir" href="#">Ouvrir cet appartement dans l'application</a>
-  <div class="ligne">
-    <a class="btn" id="appeler" href="#">Appeler le gérant</a>
-    <a class="btn" id="telecharger" href="#">Télécharger l'app</a>
-  </div>
-  <p class="note">Si l'application est installée, elle s'ouvre directement sur la fiche de cet appartement.</p>
-</div>
 <script>
 const URL_SB = 'https://facfdjfnonlebwasoedo.supabase.co';
 const CLE = 'sb_publishable_tBKk8vgHrZzG8lJlTdubAQ_RQXVm70i';
@@ -485,28 +473,13 @@ async function charger() {
       document.body.appendChild(fond); montrer(); fond.querySelector('.lb-x').focus();
     });
   })();
-  const android = /android/i.test(navigator.userAgent);
-  document.getElementById('ouvrir').href = android
-    ? `intent://client/${a.id}#Intent;scheme=appartomali;package=com.masterdazdev.appartomali;${LIEN_APP ? 'S.browser_fallback_url=' + encodeURIComponent(LIEN_APP) + ';' : ''}end`
-    : `appartomali://client/${a.id}`;
-  const tel = document.getElementById('telecharger');
-  if (LIEN_APP) tel.href = LIEN_APP; else { tel.textContent = 'Bientôt sur le Play Store'; tel.removeAttribute('href'); }
-  document.getElementById('appeler').onclick = async (e) => {
-    e.preventDefault();
-    if (!entU()) { location.href = 'compte.html'; return; }
-    const t = await fetch(`${URL_SB}/rest/v1/rpc/appeler_gerant`, { method: 'POST', headers: entU(), body: JSON.stringify({ p_appart: a.id }) });
-    const num = t.ok ? await t.json() : null;
-    if (num) location.href = 'tel:+' + String(num).replace(/\D/g, '').replace(/^(\d{8})$/, '223$1');
-    else document.querySelector('.note').textContent = "Le gérant n'est pas joignable pour l'instant.";
-  };
-  document.getElementById('barre').hidden = false;
 }
 charger();
 
 // Petite fenêtre « Télécharger l'application » : 5 secondes après l'arrivée, sur téléphone seulement.
 (() => {
   let vu = false; try { vu = sessionStorage.getItem('aom_pop') === '1'; } catch (e) {}
-  if (vu || !matchMedia('(max-width: 600px)').matches) return;
+  if (vu || !(matchMedia('(max-width: 600px)').matches || new URLSearchParams(location.search).has('a'))) return;
   setTimeout(() => {
     if (document.querySelector('.popapp')) return;
     const p = document.createElement('aside');
