@@ -314,16 +314,29 @@ document.addEventListener('keydown', (e) => { if (e.key !== 'Enter' && e.key !==
 async function liste(page) {
   document.querySelector('main').classList.add('large');
   page.innerHTML = '<p class="vide">Chargement…</p>';
-  const [r, rr, ro] = await Promise.all([
+  const reqs = Promise.all([
     fetch(`${URL_SB}/rest/v1/appartements?publie=eq.true&select=${COLS}&order=commune,quartier`, { headers: ent }),
     entU() ? fetch(`${URL_SB}/rest/v1/rpc/apparts_reserves`, { method: 'POST', headers: entU(), body: '{}' }) : Promise.resolve({ ok: false }),
     fetch(`${URL_SB}/rest/v1/rpc/apparts_ordre`, { method: 'POST', headers: ent, body: '{}' }).catch(() => ({ ok: false })),
+    chargerCoeurs(),
   ]);
-  if (!r.ok) { page.innerHTML = '<p class="vide">Impossible de charger les appartements pour le moment. Réessaie dans un instant.</p>'; return; }
-  const tous = await r.json();
-  try { if (ro.ok) { const ordre = (await ro.json()).map(String); const rang = (id) => { const i = ordre.indexOf(String(id)); return i < 0 ? 1e9 : i; }; tous.sort((x, y) => rang(x.id) - rang(y.id)); } } catch (e) {}
-  await chargerCoeurs();
-  const reserves = rr.ok ? (await rr.json()).map(String) : [];
+  // Lit les réponses : renvoie { tous (déjà triés), reserves } ou null si l'appartement n'a pas pu être chargé.
+  const lireFrais = async ([r, rr, ro]) => {
+    if (!r.ok) return null;
+    const liste = await r.json();
+    try { if (ro.ok) { const ordre = (await ro.json()).map(String); const rang = (id) => { const i = ordre.indexOf(String(id)); return i < 0 ? 1e9 : i; }; liste.sort((x, y) => rang(x.id) - rang(y.id)); } } catch (e) {}
+    return { tous: liste, reserves: rr.ok ? (await rr.json()).map(String) : [] };
+  };
+  // Visiteur non connecté : la dernière liste gardée dans le téléphone s'affiche tout de suite, puis se met à jour.
+  let cache = null;
+  if (!entU()) { try { const c = JSON.parse(localStorage.getItem('aom_cache_liste')); if (c && Array.isArray(c.tous) && c.tous.length) cache = c; } catch (e) {} }
+  let tous, reserves = [];
+  if (cache) { tous = cache.tous; } else {
+    const f = await lireFrais(await reqs);
+    if (!f) { page.innerHTML = '<p class="vide">Impossible de charger les appartements pour le moment. Réessaie dans un instant.</p>'; return; }
+    tous = f.tous; reserves = f.reserves;
+    try { localStorage.setItem('aom_cache_liste', JSON.stringify({ tous })); } catch (e) {}
+  }
   const uniques = (k) => [...new Set(tous.map((a) => a[k]).filter((v) => v != null && v !== ''))].sort((x, y) => String(x).localeCompare(String(y), 'fr', { numeric: true }));
   const opts = (l, tout, suf = '') => `<option value="">${tout}</option>` + l.map((v) => `<option value="${esc(v)}">${esc(v)}${suf}</option>`).join('');
   const ico = (d) => `<span class="ico"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#1B1B1B" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg></span>`;
@@ -405,6 +418,14 @@ async function liste(page) {
     rail.scrollBy({ left: Number(bt.dataset.d) * Math.max(260, Math.round(rail.clientWidth * 0.8)), behavior: 'smooth' });
   };
   dessiner();
+  if (cache) {
+    reqs.then(lireFrais).then((f) => {
+      if (!f) return;
+      reserves = f.reserves;
+      try { localStorage.setItem('aom_cache_liste', JSON.stringify({ tous: f.tous })); } catch (e) {}
+      if (JSON.stringify(f.tous) !== JSON.stringify(tous)) { tous.splice(0, tous.length, ...f.tous); dessiner(); }
+    }).catch(() => {});
+  }
   (() => {
     const sl = [...document.querySelectorAll('.bslide')], pts = [...document.querySelectorAll('#bpts button')];
     if (!sl.length) return;
