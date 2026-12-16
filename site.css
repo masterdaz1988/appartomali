@@ -187,3 +187,6 @@ main.esp > .role-card { margin-bottom: 16px; }
 .notif:not(.lue) { border: 1.5px solid var(--or); }
 .notif:not(.lue) h3 { font-weight: 800; }
 main.esp > h1, main > h1 { font: 800 clamp(26px, 5vw, 32px)/1.15 'Avenir Next', 'Segoe UI', system-ui, sans-serif; letter-spacing: -.02em; }
+.cap.recu-cap { background: var(--noir); border-color: var(--or); color: #fff; }
+.recu-cap h3 { color: #fff; } .recu-cap .l { color: #D9D2C0; }
+.recu-cap .pp2 b { color: #3DDC84; font: 800 26px/1.1 'Avenir Next', 'Segoe UI', system-ui, sans-serif; letter-spacing: -.02em; }

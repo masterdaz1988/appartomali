@@ -9,7 +9,7 @@
 <title>Mon profil – Appart'O Mali</title>
 <meta name="robots" content="noindex">
 <link rel="icon" href="marque.png">
-<link rel="stylesheet" href="site.css?v=19">
+<link rel="stylesheet" href="site.css?v=20">
 <style>
   body { background: var(--ivoire); }
   main.cpt { max-width: 960px; margin: 0 auto; padding: 34px 16px 56px; }
@@ -18,6 +18,14 @@
   @media (min-width: 860px) { .mise.deux { grid-template-columns: 1fr 320px; align-items: start; } }
   main.cpt { min-height: 60vh; }
   .mise > .boite:only-child { margin: 0 auto; width: 100%; }
+
+  .bandeau-photo { position: relative; display: flex; align-items: flex-end; min-height: 150px; margin: 0 auto 16px; max-width: 1000px; padding: 18px; border-radius: 22px; background: #2B2418 center/cover no-repeat; color: #fff; overflow: hidden; }
+  .bandeau-photo h2 { margin: 0; font: 800 clamp(22px, 5vw, 28px)/1.15 'Avenir Next', 'Segoe UI', system-ui, sans-serif; letter-spacing: -.02em; }
+  .bandeau-photo p { margin: 4px 0 0; font-size: 14px; color: #F3F1E8; }
+  .raccourcis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; max-width: 1000px; margin: 0 auto 16px; }
+  .raccourcis a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; min-height: 84px; padding: 10px 6px; background: #fff; border: 1px solid var(--bord); border-radius: 18px; color: var(--noir); font-size: 13px; font-weight: 700; text-align: center; text-decoration: none; }
+  .raccourcis a span { font-size: 22px; }
+  .raccourcis a:focus-visible { outline: 3px solid var(--or); outline-offset: 2px; }
   .boite { background: #fff; border: 1px solid var(--bord); border-radius: 18px; padding: 20px; }
   .boite .carte-id { background: var(--noir); border: 1.5px solid var(--or); border-radius: 22px; padding: 18px; color: #fff; }
   .boite .carte-id span { color: #D9D2C0; }
@@ -90,6 +98,23 @@ async function sessionValide() {
   ecrire(null); return null;
 }
 
+
+async function photoAccueil() {
+  try { const c = sessionStorage.getItem('aom_photo_acc'); if (c) return c; } catch (e) {}
+  const r = await appel('/rest/v1/appartements?publie=eq.true&select=photos&limit=10', { method: 'GET' });
+  if (!r.ok || !Array.isArray(r.corps)) return '';
+  for (const a of r.corps) { const p = (a.photos || []).find((x) => String(x).startsWith(URL_SB + '/storage/')); if (p) { try { sessionStorage.setItem('aom_photo_acc', p); } catch (e) {} return p; } }
+  return '';
+}
+async function bandeauPhoto(titre, sous, raccourcis) {
+  const u = await photoAccueil(); if (!u) return;
+  const mise = page.querySelector('.mise'); if (!mise) return;
+  const d = document.createElement('div'); d.className = 'bandeau-photo'; d.style.backgroundImage = "linear-gradient(180deg, rgba(27,27,27,.15) 0%, rgba(27,27,27,.78) 100%), url('" + u.replace(/'/g, '%27') + "')";
+  d.innerHTML = '<div><h2>' + titre + '</h2><p>' + sous + '</p></div>';
+  mise.parentNode.insertBefore(d, mise);
+  if (raccourcis) { const r = document.createElement('nav'); r.className = 'raccourcis'; r.setAttribute('aria-label', 'Raccourcis'); r.innerHTML = '<a href="favoris.html"><span aria-hidden="true">♥</span>Mes favoris</a><a href="reservations.html"><span aria-hidden="true">📅</span>Mes réservations</a><a href="notifications.html"><span aria-hidden="true">🔔</span>Notifications</a>'; mise.parentNode.insertBefore(r, mise); }
+}
+
 function vueAcces(mode, message) {
   const ins = mode === 'inscription';
   page.innerHTML = `
@@ -111,6 +136,7 @@ function vueAcces(mode, message) {
       </form>
       <p class="aide" style="margin:14px 0 0">Les comptes propriétaire et gérant se créent dans l'application.</p>
     </div></div>`;
+  bandeauPhoto('Connecte-toi pour réserver', 'Appartements meublés à Bamako', false);
   document.getElementById('t-con').onclick = () => vueAcces('connexion');
   document.getElementById('t-ins').onclick = () => vueAcces('inscription');
   const erreur = (t) => { document.getElementById('msg').innerHTML = `<div class="erreur">${esc(t)}</div>`; };
@@ -183,6 +209,7 @@ async function vueProfil(s, message) {
       </aside>
     </div>`;
   document.getElementById('sortir').onclick = () => sortir(s);
+  if (!pro) bandeauPhoto('Bonjour ' + esc(p.prenom || '') + ' 👋', 'Prêt pour ton prochain séjour ?', true);
   document.getElementById('f').onsubmit = async (e) => {
     e.preventDefault();
     const b = document.getElementById('ok'); b.disabled = true;

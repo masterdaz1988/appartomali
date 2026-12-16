@@ -9,7 +9,7 @@
 <title>Mes réservations – Appart'O Mali</title>
 <meta name="robots" content="noindex">
 <link rel="icon" href="marque.png">
-<link rel="stylesheet" href="site.css?v=19">
+<link rel="stylesheet" href="site.css?v=20">
 <style>
   body { background: var(--ivoire); }
   main.adm { max-width: 1280px; margin: 0 auto; padding: 28px 16px 56px; }
@@ -32,6 +32,16 @@
   .refuse { max-width: 520px; margin: 40px auto; text-align: center; background: #fff; border: 1px solid var(--bord); border-radius: 16px; padding: 26px; }
   .lien-retour { display: inline-block; margin-bottom: 14px; color: var(--noir); font-weight: 600; }
   .liste-r { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; }
+  .onglets-r { display: flex; gap: 6px; overflow-x: auto; margin: 4px 0 14px; }
+  .onglets-r button { flex: none; min-height: 44px; padding: 0 16px; border-radius: 22px; border: 1px solid var(--bord); background: #fff; color: var(--noir); font-size: 14px; font-weight: 700; cursor: pointer; }
+  .onglets-r button[aria-selected="true"] { background: var(--or); border-color: var(--or); }
+  .onglets-r button:focus-visible, .btn-recu:focus-visible { outline: 3px solid var(--or); outline-offset: 2px; }
+  .resa-haut { display: flex; gap: 12px; } .resa-haut img { width: 76px; height: 76px; border-radius: 14px; object-fit: cover; flex: none; background: #E7E0D2; } .resa-txt { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+  .resa-bas { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  .btn-recu { min-height: 44px; padding: 0 16px; border-radius: 12px; border: 1.5px solid var(--noir); background: transparent; color: var(--noir); font-weight: 700; font-size: 14px; cursor: pointer; }
+  .recu-noir { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 22px 18px; border-radius: 22px; background: var(--noir); color: #D9D2C0; text-align: center; }
+  .recu-noir b { font: 800 40px/1.1 'Avenir Next', 'Segoe UI', system-ui, sans-serif; color: #3DDC84; letter-spacing: -.02em; }
+  .ligne-r { display: flex; justify-content: space-between; gap: 12px; font-size: 14px; } .ligne-r span { color: var(--gris); }
   .resa { background: #fff; border: 1px solid var(--bord); border-radius: 18px; padding: 16px; display: flex; flex-direction: column; gap: 6px; }
   .resa h3 { margin: 0; font-family: 'Avenir Next', 'Segoe UI', 'Helvetica Neue', system-ui, sans-serif; font-size: 18px; }
   .resa .l { color: var(--gris); font-size: 14px; margin: 0; }
@@ -77,21 +87,45 @@ async function demarrer() {
   const ids = [...new Set(resas.map((x) => x.appartement_id))];
   let titre = {};
   if (ids.length) {
-    const ap = await appel('/rest/v1/appartements?id=in.(' + ids.join(',') + ')&select=id,titre,quartier,commune', { method: 'GET' }, s.access);
+    const ap = await appel('/rest/v1/appartements?id=in.(' + ids.join(',') + ')&select=id,titre,quartier,commune,photos', { method: 'GET' }, s.access);
     if (ap.ok && Array.isArray(ap.corps)) titre = Object.fromEntries(ap.corps.map((a) => [a.id, a]));
   }
-  const corps = resas.length ? `<div class="liste-r">${resas.map((x) => {
-    const st = STAT[x.statut] || ['', esc(x.statut)]; const a = titre[x.appartement_id];
-    return `<article class="resa">
-      <span class="pastille ${st[0]}" style="align-self:flex-start">${st[1]}</span>
-      <h3>${esc(a ? a.titre : 'Appartement')}</h3>
+  const maintenant = Date.now();
+  const etat = (x) => (x.statut !== 'payee' ? 'fin' : (x.fin && new Date(x.fin).getTime() < maintenant ? 'fin' : (x.debut && new Date(x.debut).getTime() > maintenant ? 'venir' : 'cours')));
+  const photoDe = (a) => ((a && a.photos) || []).find((p) => String(p).startsWith(URL_SB + '/storage/'));
+  const carte = (x) => {
+    const st = STAT[x.statut] || ['', esc(x.statut)]; const a = titre[x.appartement_id]; const ph = photoDe(a);
+    return `<article class="resa"><div class="resa-haut">${ph ? `<img src="${esc(ph)}" alt="" loading="lazy" decoding="async">` : ''}<div class="resa-txt"><h3>${esc(a ? a.titre : 'Appartement')}</h3>
       <p class="l">${esc(a ? [a.quartier, a.commune].filter(Boolean).join(', ') : '')}</p>
       <p class="l">${esc(FORMULE[x.formule] || x.formule)}${x.quantite > 1 ? ' × ' + x.quantite : ''}</p>
+      <span class="pastille ${st[0]}" style="align-self:flex-start">${st[1]}</span></div></div>
       <p class="l">Du ${x.debut ? date(x.debut) : '—'}<br>Au ${x.fin ? date(x.fin) : '—'}</p>
-      <p class="m">${f(x.montant)} F</p>
-      <p class="l">Réservation AOM-R-${String(x.numero).padStart(6, '0')}</p>
-    </article>`; }).join('')}</div>` : '<div class="bloc-t"><p class="vide2">Tu n\'as pas encore de réservation. La réservation en ligne ouvrira bientôt ; en attendant, tu peux voir les appartements et appeler le service client.</p><a class="btn or" href="./">Voir les appartements</a></div>';
-  page.innerHTML = `<a class="lien-retour" href="compte.html">← Mon profil</a><h1>Mes réservations</h1><p class="sous">Tes réservations passées dans l'application ou par le service client.</p>${corps}`;
+      <div class="resa-bas"><p class="m">${f(x.montant)} F</p>${x.statut === 'payee' ? `<button type="button" class="btn-recu" data-recu="${esc(x.id)}">Voir le reçu</button>` : ''}</div>
+      <p class="l">Réservation AOM-R-${String(x.numero).padStart(6, '0')}</p></article>`; };
+  const ONG = [['venir', 'À venir'], ['cours', 'En cours'], ['fin', 'Terminées']];
+  let actif = resas.some((x) => etat(x) === 'cours') ? 'cours' : (resas.some((x) => etat(x) === 'venir') ? 'venir' : 'fin');
+  const vide = '<div class="bloc-t"><p class="vide2">Tu n\'as pas encore de réservation. La réservation en ligne ouvrira bientôt ; en attendant, tu peux voir les appartements et appeler le service client.</p><a class="btn or" href="./">Voir les appartements</a></div>';
+  const dessiner = () => {
+    const l = resas.filter((x) => etat(x) === actif);
+    document.getElementById('zone-r').innerHTML = l.length ? `<div class="liste-r">${l.map(carte).join('')}</div>` : '<p class="vide2">Rien dans cette liste pour le moment.</p>';
+    document.querySelectorAll('.onglets-r button').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.o === actif)));
+    document.querySelectorAll('button[data-recu]').forEach((b) => { b.onclick = () => recu(resas.find((x) => String(x.id) === b.dataset.recu)); });
+  };
+  const recu = (x) => {
+    const a = titre[x.appartement_id];
+    page.innerHTML = `<a class="lien-retour" href="#" id="retour-r">← Mes réservations</a><h1>Ton reçu</h1><p class="sous">À présenter au gérant</p>
+      <div class="recu-noir"><span>Réservation payée</span><b>${f(x.montant)} F</b><small>Le code QR d'arrivée se trouve dans l'application.</small></div>
+      <div class="resa" style="margin-top:14px"><div class="ligne-r"><span>Appartement</span><b>${esc(a ? a.titre : 'Appartement')}</b></div><div class="ligne-r"><span>Arrivée</span><b>${x.debut ? date(x.debut) : '—'}</b></div><div class="ligne-r"><span>Départ</span><b>${x.fin ? date(x.fin) : '—'}</b></div><div class="ligne-r"><span>Réservation</span><b>AOM-R-${String(x.numero).padStart(6, '0')}</b></div></div>
+      <p style="margin-top:14px"><button type="button" class="btn or" style="width:100%" onclick="window.print()">Imprimer ou enregistrer le reçu</button></p>`;
+    document.getElementById('retour-r').onclick = (e) => { e.preventDefault(); ecran(); };
+  };
+  const ecran = () => {
+    page.innerHTML = `<a class="lien-retour" href="compte.html">← Mon profil</a><h1>Mes réservations</h1><p class="sous">${resas.length} réservation${resas.length > 1 ? 's' : ''}</p>` + (resas.length ? `<div class="onglets-r" role="tablist">${ONG.map((o) => `<button type="button" role="tab" data-o="${o[0]}" aria-selected="false">${o[1]}</button>`).join('')}</div><div id="zone-r"></div>` : vide);
+    if (!resas.length) return;
+    document.querySelectorAll('.onglets-r button').forEach((b) => { b.onclick = () => { actif = b.dataset.o; dessiner(); }; });
+    dessiner();
+  };
+  ecran();
 }
 demarrer();
 </script>
