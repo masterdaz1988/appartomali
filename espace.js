@@ -76,6 +76,29 @@
       fond.querySelector('input').focus();
     });
   };
+  A.solde = function (calc) {
+    var z = document.getElementById('solde-mois'); if (!z) return;
+    var b = z.querySelector('b'), plus = z.querySelector('.plus'), courant = null;
+    var reduit = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    function fmt(n) { return A.f(n) + ' F CFA'; }
+    function anime(de, vers) {
+      if (reduit) { b.textContent = fmt(vers); return; }
+      var t0 = performance.now(), d = 1100;
+      (function pas(t) { var k = Math.min(1, (t - t0) / d), e = 1 - Math.pow(1 - k, 3); b.textContent = fmt(Math.round(de + (vers - de) * e)); if (k < 1) requestAnimationFrame(pas); })(t0);
+    }
+    function maj() {
+      calc().then(function (n) {
+        if (n == null) return;
+        if (courant === null) anime(0, n);
+        else if (n !== courant) {
+          anime(courant, n);
+          if (n > courant && plus) { plus.textContent = '+' + A.f(n - courant) + ' F'; z.classList.remove('monte'); void z.offsetWidth; z.classList.add('monte'); }
+        }
+        courant = n;
+      }).catch(function () { if (courant === null) b.textContent = '—'; });
+    }
+    maj(); setInterval(maj, 60000);
+  };
   A.message = function (zone, texte, erreur) {
     var e = zone.querySelector('.msg-zone');
     if (!e) { e = document.createElement('div'); e.className = 'msg-zone'; e.setAttribute('role', 'status'); zone.prepend(e); }

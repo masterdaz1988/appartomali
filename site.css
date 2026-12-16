@@ -148,3 +148,12 @@ main.esp h1 { font-size: clamp(26px, 4.5vw, 36px); margin: 0 0 6px; }
 .barre-tri .sel { flex: 1 1 260px; max-width: 360px; min-height: 40px; }
 .barre-tri .btn { min-height: 40px; }
 .aide-tri { margin: 0 0 18px; }
+.solde-mois { position: relative; text-align: right; margin-left: auto; padding: 12px 18px 12px 20px; border-radius: 16px; border: 1.5px solid var(--or); background: linear-gradient(135deg, #1B1B1B 0%, #2B2418 100%); box-shadow: 0 6px 18px rgba(0,0,0,.18); min-width: 220px; }
+.solde-mois span { display: block; font: 600 13px 'Avenir Next', 'Segoe UI', system-ui, sans-serif; color: #CFC8B8; letter-spacing: .01em; }
+.solde-mois b { display: block; margin-top: 2px; font: 800 clamp(26px, 5vw, 36px)/1.1 'Avenir Next', 'Segoe UI', system-ui, sans-serif; color: var(--or); letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.solde-mois .plus { position: absolute; top: -12px; right: 14px; padding: 3px 10px; border-radius: 12px; background: #12804F; color: #fff; font: 700 13px 'Avenir Next', 'Segoe UI', system-ui, sans-serif; font-style: normal; opacity: 0; pointer-events: none; }
+.solde-mois.monte { animation: solde-pulse 1.2s ease; }
+.solde-mois.monte .plus { animation: solde-plus 3s ease forwards; }
+@keyframes solde-pulse { 0%, 100% { box-shadow: 0 6px 18px rgba(0,0,0,.18); } 30% { box-shadow: 0 0 0 6px rgba(18,128,79,.35), 0 6px 18px rgba(0,0,0,.18); } }
+@keyframes solde-plus { 0% { opacity: 0; transform: translateY(8px); } 12%, 75% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateY(-6px); } }
+@media (prefers-reduced-motion: reduce) { .solde-mois.monte, .solde-mois.monte .plus { animation: none; } .solde-mois.monte .plus { opacity: 1; } }
