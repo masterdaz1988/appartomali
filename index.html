@@ -402,16 +402,22 @@ async function charger() {
     const fond = document.createElement('div'); fond.className = 'mini-fond';
     fond.innerHTML = `<div class="mini" role="dialog" aria-modal="true" aria-label="Choisir une option"><h2>${esc(a.titre)}</h2><p class="lg">${f(p[0])} F · ${esc(p[1])}</p>
       <a class="btn wa" id="mini-wa" href="#">Contacter le gérant sur WhatsApp</a>
-      <a class="btn or" id="mini-resa" href="#">Réserver</a><p class="nota">La réservation se fait dans l'application Appart'O Mali. Le paiement Orange Money et Wave y sera disponible bientôt.</p>
+      <a class="btn or" id="mini-resa" href="#">Réserver</a><p class="nota">La réservation et le paiement se font dans l'application Appart'O Mali.</p>
       <p class="nota" id="mini-err" role="status"></p><button type="button" class="fermer2">Fermer</button></div>`;
     const fin = () => { fond.remove(); document.removeEventListener('keydown', echap); };
     const echap = (e) => { if (e.key === 'Escape') fin(); };
     document.addEventListener('keydown', echap);
     fond.addEventListener('click', (e) => { if (e.target === fond || e.target.closest('.fermer2')) fin(); });
     const droid = /android/i.test(navigator.userAgent);
-    fond.querySelector('#mini-resa').href = droid
+    const ouvrirApp = droid
       ? `intent://client/${a.id}#Intent;scheme=appartomali;package=com.masterdazdev.appartomali;${LIEN_APP ? 'S.browser_fallback_url=' + encodeURIComponent(LIEN_APP) + ';' : ''}end`
       : `appartomali://client/${a.id}`;
+    fond.querySelector('#mini-resa').onclick = (e) => {
+      e.preventDefault();
+      fond.querySelector('.mini').innerHTML = `<h2>Réserver dans l'application</h2><p class="lg">Pour réserver « ${esc(a.titre)} », installe l'application Appart'O Mali.</p>
+        ${LIEN_APP ? `<a class="btn or" href="${esc(LIEN_APP)}">Télécharger l'application</a>` : `<span class="btn or" role="note" aria-disabled="true" style="opacity:.7">Application bientôt disponible</span>`}
+        <a class="btn contour" href="${esc(ouvrirApp)}">J'ai déjà l'application : l'ouvrir</a><button type="button" class="fermer2">Fermer</button>`;
+    };
     fond.querySelector('#mini-wa').onclick = async (e) => {
       e.preventDefault();
       const t = await fetch(`${URL_SB}/rest/v1/rpc/appeler_gerant`, { method: 'POST', headers: ent, body: JSON.stringify({ p_appart: a.id }) });
