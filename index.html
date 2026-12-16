@@ -203,6 +203,7 @@
 <script>
 const URL_SB = 'https://facfdjfnonlebwasoedo.supabase.co';
 const CLE = 'sb_publishable_tBKk8vgHrZzG8lJlTdubAQ_RQXVm70i';
+const LIEN_APPLE = ''; // lien App Store à mettre ici quand l'application sera publiée sur iPhone
 const LIEN_APP = ''; // lien Play Store (ou APK) à mettre ici quand l'application sera publiée
 const ent = { apikey: CLE, Authorization: 'Bearer ' + CLE, 'Content-Type': 'application/json' };
 const f = (n) => new Intl.NumberFormat('fr-FR').format(n).replace(/ /g, ' ');
@@ -484,8 +485,9 @@ charger();
     if (document.querySelector('.popapp')) return;
     const p = document.createElement('aside');
     p.className = 'popapp'; p.setAttribute('aria-label', "Télécharger l'application");
-    p.innerHTML = `<button type="button" class="fermer" aria-label="Fermer">×</button><p>Réserve plus vite avec l'application Appart'O Mali.</p>` +
-      (LIEN_APP ? `<a class="btn or" href="${LIEN_APP}">Télécharger l'application</a>` : `<span class="btn or" aria-disabled="true" role="note">Application bientôt disponible</span>`);
+    const store = (href, nom) => href ? `<a class="btn or" href="${href}" rel="noopener">${nom}</a>` : `<span class="btn or" aria-disabled="true" role="note" style="opacity:.7">${nom} : bientôt</span>`;
+    p.innerHTML = `<button type="button" class="fermer" aria-label="Fermer">×</button><p>Réserve plus vite avec l'application Appart'O Mali.</p><button type="button" class="btn or" id="pop-tel">Télécharger l'application mobile</button><div id="pop-stores" hidden style="display:grid;gap:8px;margin-top:8px">${store(LIEN_APPLE, 'App Store (iPhone)')}${store(LIEN_APP, 'Google Play (Android)')}</div>`;
+    p.querySelector('#pop-tel').onclick = (e) => { const z = p.querySelector('#pop-stores'); z.hidden = !z.hidden; z.style.display = z.hidden ? 'none' : 'grid'; e.currentTarget.setAttribute('aria-expanded', String(!z.hidden)); };
     p.querySelector('.fermer').onclick = () => { p.remove(); try { sessionStorage.setItem('aom_pop', '1'); } catch (e) {} };
     document.body.appendChild(p);
   }, 5000);
