@@ -159,7 +159,8 @@ async function vueProfil(s, message) {
           <li><button type="button" aria-disabled="true" tabindex="-1">Mes favoris <span class="bientot">Bientôt</span></button></li>
           ${p.role === 'admin' ? '<li><a href="admin.html">Tableau de bord admin</a></li>' : ''}
           ${p.role === 'proprietaire' ? '<li><a href="proprietaire.html">Mon espace propriétaire</a></li>' : ''}
-          ${pro && p.role !== 'admin' && p.role !== 'proprietaire' ? '<li><button type="button" aria-disabled="true" tabindex="-1">Mon espace ' + esc((ROLES[p.role] || '').toLowerCase()) + ' <span class="bientot">Dans l\'application</span></button></li>' : ''}
+          ${p.role === 'gerant' ? '<li><a href="gerant.html">Mon espace gérant</a></li>' : ''}
+          ${pro && p.role !== 'admin' && p.role !== 'proprietaire' && p.role !== 'gerant' ? '<li><button type="button" aria-disabled="true" tabindex="-1">Mon espace ' + esc((ROLES[p.role] || '').toLowerCase()) + ' <span class="bientot">Dans l\'application</span></button></li>' : ''}
           <li><button type="button" id="sortir">Me déconnecter</button></li>
         </ul>
       </aside>
@@ -187,7 +188,7 @@ async function apresConnexion() {
   const p = r.ok && Array.isArray(r.corps) ? r.corps[0] : null;
   if (p) { memo('aom_role', p.role); memo('aom_nom', [p.prenom, p.nom].filter(Boolean).join(' ')); }
   const role = p && p.role;
-  location.href = role === 'proprietaire' ? 'proprietaire.html' : role === 'admin' ? 'admin.html' : role === 'client' || !role ? './' : 'compte.html';
+  location.href = role === 'proprietaire' ? 'proprietaire.html' : role === 'gerant' ? 'gerant.html' : role === 'admin' ? 'admin.html' : role === 'client' || !role ? './' : 'compte.html';
 }
 async function demarrer() {
   const s = await sessionValide();
@@ -196,6 +197,6 @@ async function demarrer() {
 }
 demarrer();
 </script>
-<script src="profil-menu.js?v=4"></script>
+<script src="profil-menu.js?v=5"></script>
 </body>
 </html>

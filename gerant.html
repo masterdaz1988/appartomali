@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src https://facfdjfnonlebwasoedo.supabase.co; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Espace gérant – Appart'O Mali</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="marque.png">
+<link rel="stylesheet" href="site.css?v=3">
+<style>
+  body { background: var(--ivoire); }
+  main.adm { max-width: 1280px; margin: 0 auto; padding: 28px 16px 56px; }
+  main.adm h1 { font-size: clamp(26px, 5vw, 36px); margin: 0 0 6px; }
+  .sous { color: var(--gris); margin: 0 0 22px; font-size: 15px; }
+  .chiffres { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-bottom: 22px; }
+  .chiffre { background: #fff; border: 1px solid var(--bord); border-radius: 14px; padding: 14px 16px; }
+  .chiffre b { display: block; font-size: 28px; font-family: Georgia, serif; }
+  .chiffre span { font-size: 13px; color: var(--gris); }
+  .bloc-t { background: #fff; border: 1px solid var(--bord); border-radius: 16px; padding: 18px; margin-bottom: 18px; }
+  .bloc-t h2 { margin: 0 0 12px; font-size: 19px; }
+  .tw { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; min-width: 560px; }
+  th { text-align: left; font-size: 13px; color: var(--gris); font-weight: 700; padding: 8px 10px; border-bottom: 1px solid var(--bord); white-space: nowrap; }
+  td { padding: 9px 10px; border-bottom: 1px solid #F0EADB; vertical-align: top; }
+  tr:last-child td { border-bottom: 0; }
+  .pastille { display: inline-block; padding: 2px 9px; border-radius: 9px; font-size: 12.5px; font-weight: 700; background: #EFE8D6; }
+  .pastille.v { background: #E4F3EA; color: #0C5A38; } .pastille.r { background: #FBE9E7; color: #8A1F11; } .pastille.o { background: #FCEFD3; color: #7A4B00; }
+  .vide2 { color: var(--gris); margin: 4px 0; }
+  .refuse { max-width: 520px; margin: 40px auto; text-align: center; background: #fff; border: 1px solid var(--bord); border-radius: 16px; padding: 26px; }
+  .lien-retour { display: inline-block; margin-bottom: 14px; color: var(--noir); font-weight: 600; }
+</style>
+</head>
+<body>
+<header class="entete"><div class="in"><a class="marque" href="./"><img src="marque.png" alt=""><span class="nom">Appart'O Mali</span></a><a class="profil" href="compte.html" aria-label="Mon profil"><span class="pico"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#1B1B1B" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4.5 4.5-6 8-6s7 1.5 8 6"/></svg></span></a></div></header>
+<main class="adm" id="page"><p class="vide">Chargement…</p></main>
+<footer class="pied"><div class="in"><div class="liens"><a href="mentions-legales.html">Mentions légales</a><a href="conditions.html">Conditions d'utilisation</a><a href="confidentialite.html">Confidentialité</a></div><small>© 2026 Appart'O Mali · Appartements meublés à Bamako</small></div></footer>
+<script>
+const URL_SB = 'https://facfdjfnonlebwasoedo.supabase.co';
+const CLE = 'sb_publishable_tBKk8vgHrZzG8lJlTdubAQ_RQXVm70i';
+const page = document.getElementById('page');
+const esc = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const f = (n) => Number(n || 0).toLocaleString('fr-FR');
+const lire = () => { try { return JSON.parse(localStorage.getItem('aom_session') || 'null'); } catch (e) { return null; } };
+const ecrire = (s) => { try { s ? localStorage.setItem('aom_session', JSON.stringify(s)) : localStorage.removeItem('aom_session'); } catch (e) {} };
+const hdr = (j) => ({ apikey: CLE, Authorization: 'Bearer ' + (j || CLE), 'Content-Type': 'application/json' });
+async function appel(ch, opts, j) {
+  const r = await fetch(URL_SB + ch, { ...opts, headers: { ...hdr(j), ...(opts && opts.headers) } });
+  let c = null; try { c = await r.json(); } catch (e) {}
+  return { ok: r.ok, corps: c };
+}
+async function sessionValide() {
+  const s = lire(); if (!s) return null;
+  if ((await appel('/auth/v1/user', { method: 'GET' }, s.access)).ok) return s;
+  const rr = await appel('/auth/v1/token?grant_type=refresh_token', { method: 'POST', body: JSON.stringify({ refresh_token: s.refresh }) });
+  if (rr.ok && rr.corps && rr.corps.access_token) { const n = { access: rr.corps.access_token, refresh: rr.corps.refresh_token, id: rr.corps.user.id }; ecrire(n); return n; }
+  ecrire(null); return null;
+}
+const refus = (t, lien) => { page.innerHTML = `<div class="refuse"><h1 style="font-size:24px">Espace gérant</h1><p>${esc(t)}</p>${lien ? '<a class="btn or" href="compte.html">Aller à mon profil</a>' : ''}</div>`; };
+const date = (iso) => { const d = new Date(iso); return d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' }) + ' ' + d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }); };
+const STAT = { payee: ['v', 'Payée'], en_attente: ['o', 'En attente'], annulee: ['r', 'Annulée'], expiree: ['', 'Expirée'] };
+const OCC = { libre: ['v', 'Disponible'], occupe: ['r', 'Occupé'] };
+const tableau = (cols, lignes) => lignes.length ? `<div class="tw"><table><thead><tr>${cols.map((c) => `<th>${c}</th>`).join('')}</tr></thead><tbody>${lignes.map((l) => `<tr>${l.map((x) => `<td>${x}</td>`).join('')}</tr>`).join('')}</tbody></table></div>` : '<p class="vide2">Rien pour le moment.</p>';
+
+async function demarrer() {
+  const s = await sessionValide();
+  if (!s) return refus('Connecte-toi avec ton compte gérant pour voir cette page.', true);
+  const moi = await appel('/rest/v1/profiles?id=eq.' + encodeURIComponent(s.id) + '&select=role,nom,prenom', { method: 'GET' }, s.access);
+  const p = moi.ok && moi.corps && moi.corps[0];
+  if (!p || (p.role !== 'gerant' && p.role !== 'admin')) return refus('Cette page est réservée aux gérants.', true);
+  const g = (ch) => appel(ch, { method: 'GET' }, s.access).then((r) => (r.ok && Array.isArray(r.corps) ? r.corps : null));
+  const [direct, co] = await Promise.all([
+    g('/rest/v1/appartements?gerant_id=eq.' + encodeURIComponent(s.id) + '&select=id,titre,quartier,commune,prix,prix_6h,prix_mois,publie,statut_occupation&order=created_at.desc'),
+    g('/rest/v1/appartement_gerants?gerant_id=eq.' + encodeURIComponent(s.id) + '&select=appartement_id'),
+  ]);
+  if (!direct || !co) return refus('Impossible de charger tes appartements pour le moment. Réessaie dans un instant.');
+  const idsCo = co.map((x) => x.appartement_id).filter((id) => !direct.some((a) => a.id === id));
+  const supp = idsCo.length ? await g('/rest/v1/appartements?id=in.(' + idsCo.join(',') + ')&select=id,titre,quartier,commune,prix,prix_6h,prix_mois,publie,statut_occupation') : [];
+  const apparts = direct.concat(supp || []);
+  const ids = apparts.map((a) => a.id);
+  const resas = ids.length ? await g('/rest/v1/reservations?appartement_id=in.(' + ids.join(',') + ')&select=id,numero,appartement_id,formule,quantite,montant,statut,debut,fin,arrivee_at,created_at&order=created_at.desc&limit=500') : [];
+  if (!resas) return refus('Impossible de charger tes réservations pour le moment. Réessaie dans un instant.');
+  const titre = Object.fromEntries(apparts.map((a) => [a.id, a.titre]));
+  const payees = resas.filter((r) => r.statut === 'payee');
+  const maintenant = Date.now();
+  const aVenir = payees.filter((r) => !r.arrivee_at && r.fin && new Date(r.fin).getTime() > maintenant);
+  const debutMois = new Date(); debutMois.setDate(1); debutMois.setHours(0, 0, 0, 0);
+  const duMois = payees.filter((r) => new Date(r.created_at) >= debutMois);
+  const nomAff = [p.prenom, p.nom].filter(Boolean).join(' ');
+  const parAppart = apparts.map((a) => { const l = payees.filter((r) => r.appartement_id === a.id); return [esc(a.titre), f(l.length), f(l.reduce((t, r) => t + Number(r.montant || 0), 0)) + ' F']; });
+  page.innerHTML = `
+    <a class="lien-retour" href="compte.html">← Mon profil</a>
+    <h1>Espace gérant</h1>
+    <p class="sous">${nomAff ? esc(nomAff) + ' · ' : ''}Consultation seulement. Pour changer Disponible ou Occupé et scanner un reçu à l'arrivée du client, utilise l'application.</p>
+    <div class="chiffres">
+      <div class="chiffre"><b>${f(apparts.length)}</b><span>Appartements que tu gères</span></div>
+      <div class="chiffre"><b>${f(apparts.filter((a) => a.statut_occupation === 'occupe').length)}</b><span>Occupés en ce moment</span></div>
+      <div class="chiffre"><b>${f(aVenir.length)}</b><span>Réservations payées à venir</span></div>
+      <div class="chiffre"><b>${f(duMois.length)}</b><span>Réservations payées ce mois-ci</span></div>
+    </div>
+    <section class="bloc-t"><h2>Mes appartements</h2>${tableau(['Titre', 'Lieu', 'Prix 24 h', 'Occupation'], apparts.map((a) => { const o = OCC[a.statut_occupation] || ['', esc(a.statut_occupation || '—')]; return [esc(a.titre), esc([a.quartier, a.commune].filter(Boolean).join(', ')), a.prix != null ? f(a.prix) + ' F' : '—', `<span class="pastille ${o[0]}">${o[1]}</span>`]; }))}</section>
+    <section class="bloc-t"><h2>Réservations payées faites dans l'application</h2><p class="vide2" style="margin-bottom:10px">Seules ces réservations comptent pour ta paie. Une occupation en espèces n'y figure pas.</p>${tableau(['Appartement', 'Réservations', 'Montant payé'], parAppart)}</section>
+    <section class="bloc-t"><h2>Dernières réservations</h2>${tableau(['N°', 'Appartement', 'Formule', 'Statut', 'Du', 'Au', 'Arrivée'], resas.slice(0, 25).map((r) => { const st = STAT[r.statut] || ['', esc(r.statut)]; return ['AOM-R-' + String(r.numero).padStart(6, '0'), esc(titre[r.appartement_id] || '—'), esc(r.quantite > 1 ? r.quantite + ' × ' + r.formule : r.formule), `<span class="pastille ${st[0]}">${st[1]}</span>`, r.debut ? date(r.debut) : '—', r.fin ? date(r.fin) : '—', r.arrivee_at ? '<span class="pastille v">Confirmée</span>' : '—']; }))}</section>`;
+}
+demarrer();
+</script>
+<script src="profil-menu.js?v=5"></script>
+</body>
+</html>
