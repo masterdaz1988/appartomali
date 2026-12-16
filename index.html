@@ -11,7 +11,7 @@
 <meta property="og:description" content="Voir les photos, les prix et réserver dans l'application.">
 <meta property="og:image" content="https://masterdaz1988.github.io/appartomali/icone.png">
 <link rel="icon" href="marque.png">
-<link rel="stylesheet" href="site.css?v=16">
+<link rel="stylesheet" href="site.css?v=17">
 <style>
   main { max-width: 560px; margin: 0 auto; }
   .galerie { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; background: #E7E0D2; }
@@ -206,6 +206,19 @@
     .fgrille .corps { padding: 0; }
   }
   .retour { display: inline-block; font-size: 14px; font-weight: 700; color: var(--noir); text-decoration: none; }
+  /* Zones tactiles d'au moins 44 px, sans changer l'apparence */
+  .bcmd > button, .fleches button { width: 44px; height: 44px; border-radius: 22px; }
+  .bpts button, .points button { position: relative; }
+  .bpts button::after, .points button::after { content: ""; position: absolute; inset: -17px -8px; }
+  .bpts { gap: 10px; } .points { gap: 14px; }
+  /* Recherche compacte sur téléphone : les annonces apparaissent plus vite */
+  @media (max-width: 720px) {
+    .accueil { padding-top: 6px; } .accueil h1 { font-size: 26px; margin-bottom: 4px; } .accueil > p { display: none; }
+    .recherche { grid-template-columns: 1fr 1fr; gap: 10px; padding: 12px; }
+    .recherche label:first-child { grid-column: auto; }
+    .recherche .btn { grid-column: auto; padding: 0 12px; }
+    .recherche select { font-size: 15px; padding: 0 8px; }
+  }
 </style>
 </head>
 <body>
@@ -307,8 +320,8 @@ async function liste(page) {
       <h1>Choisis ton appartement à Bamako et en région</h1>
       <p>Meublés, à la journée, au passage de 6 h ou au mois.</p>
       <form class="recherche" id="rech" onsubmit="return false">
-        <label>Quartier<select id="fq">${opts(uniques('quartier'), 'Tous les quartiers')}</select></label>
-        <label>Commune<select id="fc">${opts(uniques('commune'), 'Toutes les communes')}</select></label>
+        <label>Quartier<select id="fq">${opts(uniques('quartier'), 'Tous')}</select></label>
+        <label>Commune<select id="fc">${opts(uniques('commune'), 'Toutes')}</select></label>
         <label>Chambres<select id="fn">${opts(uniques('chambres'), 'Peu importe', ' chambre(s)')}</select></label>
         <button class="btn or" id="chercher" type="submit">Rechercher</button>
       </form>
@@ -407,7 +420,7 @@ async function charger() {
   document.querySelector('main').classList.add('fiche'); document.body.classList.add('fiche');
   page.innerHTML = `<div class="fgrille">
     <div class="hautfiche"><a class="retour" href="./">← Tous les appartements</a></div>
-    <div class="gal-zone"><div class="galerie" id="galerie">${(a.photos || []).filter((p) => String(p).startsWith(URL_SB + '/storage/')).map((p, i) => `<img src="${esc(p)}" alt="" decoding="async"${i ? ' loading="lazy"' : ' fetchpriority="high"'}>`).join('') || '<img src="logo.png" alt="">'}</div><div class="points" id="points"></div></div>
+    <div class="gal-zone"><div class="galerie" id="galerie">${(a.photos || []).filter((p) => String(p).startsWith(URL_SB + '/storage/')).map((p, i) => `<img src="${esc(p)}" alt="${esc(a.titre)} : photo ${i + 1}" decoding="async"${i ? ' loading="lazy"' : ' fetchpriority="high"'}>`).join('') || '<img src="logo.png" alt="">'}</div><div class="points" id="points"></div></div>
     <div class="corps">
       <div class="ligne-fiche"><span class="statut ${st[0]}"><span class="point"></span>${st[1]}</span>${coeurHtml(a.id)}<span data-etoiles="${a.id}">${etoilesHtml(LIKES[a.id] || 0)}</span></div>
       <h1>${esc(a.titre)}</h1>
