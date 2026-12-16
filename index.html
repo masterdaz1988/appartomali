@@ -254,7 +254,7 @@ const CONNECTE = (() => { try { return !!localStorage.getItem('aom_session'); } 
 const BANNIERES_VUES = CONNECTE ? BANNIERES.filter((b) => !b.visiteur).map((b) => ({ ...b, lien: '', bouton: '' })) : BANNIERES;
 
 // Cœurs et étoiles : une personne connectée aime un appartement ; le nombre de cœurs donne 1 à 5 étoiles.
-let LIKES = {}, MES = new Set();
+let LIKES = {}, MES = new Set(), SEUL_FAV = false;
 const SEUILS = [1, 10, 30, 60, 100];
 const notePour = (nb) => SEUILS.filter((s) => nb >= s).length;
 const etoilesHtml = (nb) => { if (!entU()) return ''; const n = notePour(nb); return `<span class="etoiles" role="img" aria-label="${nb > 0 ? 'Note : ' + n + ' étoile' + (n > 1 ? 's' : '') + ' sur 5, ' + nb + ' cœur' + (nb > 1 ? 's' : '') : 'Pas encore noté'}">${[1, 2, 3, 4, 5].map((i) => `<span class="${i <= n ? 'p' : ''}">★</span>`).join('')}</span>`; };
@@ -327,7 +327,7 @@ async function liste(page) {
         <label>Quartier<select id="fq">${opts(uniques('quartier'), 'Tous')}</select></label>
         <label>Commune<select id="fc">${opts(uniques('commune'), 'Toutes')}</select></label>
         <label>Chambres<select id="fn">${opts(uniques('chambres'), 'Peu importe', ' chambre(s)')}</select></label>
-        <button class="btn or" id="chercher" type="submit">Rechercher</button>
+        <button class="btn or" id="chercher" type="button" aria-pressed="false">♥ Mes favoris</button>
       </form>
     </section>
     <h2 class="titre-liste" id="titre-rangee">Appartements</h2>
@@ -360,8 +360,8 @@ async function liste(page) {
   };
   const dessiner = () => {
     const q = document.getElementById('fq').value, c = document.getElementById('fc').value, n = document.getElementById('fn').value;
-    const sel = tous.filter((a) => (!q || a.quartier === q) && (!c || a.commune === c) && (!n || String(a.chambres) === n));
-    document.getElementById('titre-rangee').textContent = sel.length === 0 ? 'Appartements' : `${sel.length} appartement${sel.length > 1 ? 's' : ''}`;
+    const sel = tous.filter((a) => (!q || a.quartier === q) && (!c || a.commune === c) && (!n || String(a.chambres) === n) && (!SEUL_FAV || MES.has(a.id)));
+    document.getElementById('titre-rangee').textContent = SEUL_FAV ? (sel.length === 0 ? 'Mes favoris' : `${sel.length} favori${sel.length > 1 ? 's' : ''}`) : (sel.length === 0 ? 'Appartements' : `${sel.length} appartement${sel.length > 1 ? 's' : ''}`);
     const carte = (a) => {
           const st = statutDe(a, reserves);
           const ph = photoDe(a);
@@ -379,12 +379,13 @@ async function liste(page) {
             </div></a>`;
         };
     rangees.innerHTML = sel.length === 0
-      ? '<p class="vide">Aucun appartement ne correspond. Change le quartier, la commune ou le nombre de chambres.</p>'
+      ? (SEUL_FAV ? (entU() ? '<p class="vide">Tu n\'as pas encore de favori. Touche le cœur d\'un appartement pour l\'ajouter ici.</p>' : '<p class="vide">Connecte-toi pour retrouver tes favoris. <a href="compte.html">Se connecter</a></p>') : '<p class="vide">Aucun appartement ne correspond. Change le quartier, la commune ou le nombre de chambres.</p>')
       : Array.from({ length: Math.ceil(sel.length / 8) }, (_, i) => sel.slice(i * 8, i * 8 + 8)).map((lot) => `<div class="rangee"><div class="rangee-tete"><span></span><div class="fleches"><button type="button" data-d="-1" aria-label="Voir les appartements précédents">‹</button><button type="button" data-d="1" aria-label="Voir les appartements suivants">›</button></div></div><div class="rail" tabindex="0" aria-label="Appartements, défile de gauche à droite">${lot.map(carte).join('')}</div></div>`).join('');
     armerRails();
   };
   ['fq', 'fc', 'fn'].forEach((i) => { document.getElementById(i).onchange = dessiner; });
-  document.getElementById('chercher').onclick = () => { dessiner(); document.getElementById('titre-rangee').scrollIntoView({ block: 'start', behavior: 'smooth' }); };
+  const bfav = document.getElementById('chercher');
+  bfav.onclick = () => { SEUL_FAV = !SEUL_FAV; bfav.setAttribute('aria-pressed', String(SEUL_FAV)); bfav.textContent = SEUL_FAV ? '♥ Tous les appartements' : '♥ Mes favoris'; dessiner(); document.getElementById('titre-rangee').scrollIntoView({ block: 'start', behavior: 'smooth' }); };
   rangees.onclick = (e) => {
     const bt = e.target.closest('button[data-d]');
     if (!bt) return;
