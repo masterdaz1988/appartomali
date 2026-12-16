@@ -281,12 +281,14 @@ document.addEventListener('keydown', (e) => { if (e.key !== 'Enter' && e.key !==
 async function liste(page) {
   document.querySelector('main').classList.add('large');
   page.innerHTML = '<p class="vide">Chargement…</p>';
-  const [r, rr] = await Promise.all([
+  const [r, rr, ro] = await Promise.all([
     fetch(`${URL_SB}/rest/v1/appartements?publie=eq.true&select=${COLS}&order=commune,quartier`, { headers: ent }),
     entU() ? fetch(`${URL_SB}/rest/v1/rpc/apparts_reserves`, { method: 'POST', headers: entU(), body: '{}' }) : Promise.resolve({ ok: false }),
+    fetch(`${URL_SB}/rest/v1/rpc/apparts_ordre`, { method: 'POST', headers: ent, body: '{}' }).catch(() => ({ ok: false })),
   ]);
   if (!r.ok) { page.innerHTML = '<p class="vide">Impossible de charger les appartements pour le moment. Réessaie dans un instant.</p>'; return; }
   const tous = await r.json();
+  try { if (ro.ok) { const ordre = (await ro.json()).map(String); const rang = (id) => { const i = ordre.indexOf(String(id)); return i < 0 ? 1e9 : i; }; tous.sort((x, y) => rang(x.id) - rang(y.id)); } } catch (e) {}
   await chargerCoeurs();
   const reserves = rr.ok ? (await rr.json()).map(String) : [];
   const uniques = (k) => [...new Set(tous.map((a) => a[k]).filter((v) => v != null && v !== ''))].sort((x, y) => String(x).localeCompare(String(y), 'fr', { numeric: true }));

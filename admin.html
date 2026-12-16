@@ -18,7 +18,7 @@
 <script>
 const { esc, f, date, tableau, pastille, STAT, numResa } = AOM;
 
-const COLS_AP = 'id,titre,description,quartier,commune,prix,prix_6h,prix_mois,chambres,meuble,clim,panneau_solaire,photos,publie,statut_occupation,proprietaire_id,gerant_id';
+const COLS_AP = 'created_at,id,titre,description,quartier,commune,prix,prix_6h,prix_mois,chambres,meuble,clim,panneau_solaire,photos,publie,statut_occupation,proprietaire_id,gerant_id';
 const eq = (a) => [a.chambres != null ? a.chambres + ' chambre' + (a.chambres > 1 ? 's' : '') : null, a.meuble && 'meublé', a.clim && 'clim', a.panneau_solaire && 'panneau solaire'].filter(Boolean).join(', ');
 const prixTxt = (a) => [[a.prix, '/ 24 h'], [a.prix_6h, '/ 6 h'], [a.prix_mois, '/ mois']].filter((p) => p[0] != null).map((p) => '<b>' + f(p[0]) + ' F</b> ' + p[1]).join('<br>');
 const carteAp = (a, reserves, actions) => {
@@ -77,7 +77,11 @@ AOM.demarrer('Administration', ['admin'], async (moi) => {
       const nbL = {}; if (lk && lk.ok && Array.isArray(lk.corps)) lk.corps.forEach((x) => { nbL[x.appartement_id] = x.nb; });
       const gerantsDe = (a) => [...new Set([a.gerant_id, ...(liensG || []).filter((l) => l.appartement_id === a.id).map((l) => l.gerant_id)].filter(Boolean))];
       apparts.forEach((a) => { const c = nbL[a.id] || 0; a._x = { proprio: nomP(pf[a.proprietaire_id]), gerants: gerantsDe(a).length, coeurs: c, etoiles: SEUILS.filter((s) => c >= s).length }; });
-      zone.innerHTML = '<div class="msg-zone"></div>' + (apparts.length ? `<div class="grille-ap">${apparts.map((a) => carteAp(a, reserves, boutonsAdmin)).join('')}</div>` : '<p class="vide2">Aucun appartement.</p>');
+      let tri = 'coeurs';
+      const trier = () => [...apparts].sort((x, y) => tri === 'nouveaute' ? String(y.created_at).localeCompare(String(x.created_at)) : tri === 'prix' ? (x.prix == null) - (y.prix == null) || x.prix - y.prix : tri === 'prix_desc' ? (x.prix == null) - (y.prix == null) || y.prix - x.prix : (y._x.coeurs - x._x.coeurs) || String(y.created_at).localeCompare(String(x.created_at)));
+      const grille = () => { document.getElementById('grille-ap-c').innerHTML = apparts.length ? `<div class="grille-ap">${trier().map((a) => carteAp(a, reserves, boutonsAdmin)).join('')}</div>` : '<p class="vide2">Aucun appartement.</p>'; };
+      zone.innerHTML = '<div class="msg-zone"></div><label class="ch" style="max-width:320px">Trier par<select id="tri-ap" class="sel"><option value="coeurs">Nombre de cœurs (le plus aimé d\'abord)</option><option value="nouveaute">Nouveauté (date de création)</option><option value="prix">Prix 24 h : du moins cher</option><option value="prix_desc">Prix 24 h : du plus cher</option></select></label><div id="grille-ap-c"></div>';
+      grille(); document.getElementById('tri-ap').onchange = (e) => { tri = e.target.value; grille(); };
       zone.onclick = async (e) => {
         const b = e.target.closest('button[data-act]'); if (!b) return;
         const a = apparts.find((x) => x.id === b.dataset.id); const act = b.dataset.act;
