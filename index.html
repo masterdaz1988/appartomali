@@ -141,7 +141,7 @@
   .bslide p:not(.btitre) { color: #EDE7D6; font-size: 15px; }
   .bslide .btn { height: 50px; padding: 0 26px; font-size: 16px; font-weight: 800; width: 100%; max-width: 360px; }
   .bpastille { position: absolute; top: 18px; left: 18px; padding: 7px 12px; border-radius: 20px; background: rgba(27,27,27,.72); border: 1px solid var(--or); color: var(--or); font-size: 12px; font-weight: 700; }
-  @media (min-width: 720px) { .bpiste { min-height: 400px; } .bslide.actif { min-height: 400px; } .bslide { padding: 32px 40px 70px; } .bslide .btn { width: auto; } .bpastille { top: 24px; left: 40px; font-size: 13px; } }
+  @media (min-width: 720px) { .bpiste { min-height: 320px; } .bslide.actif { min-height: 320px; } .bslide { padding: 32px 40px 70px; } .bslide .btn { width: auto; } .bpastille { top: 24px; left: 40px; font-size: 13px; } }
   @media (prefers-reduced-motion: reduce) { .bslide { transition: none; } }
   .dsc { margin: 4px 0 0; font-size: 13.5px; color: var(--gris); line-height: 1.45; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
   .accueil { max-width: 1600px; margin: 0 auto; padding: 30px 16px 6px; }
@@ -255,8 +255,8 @@ const photoDe = (a) => (a.photos || []).find((p) => String(p).startsWith(URL_SB 
 
 // Informations de la bannière : modifie cette liste pour changer ce qui défile (ajoute une promo ici).
 const BANNIERES = [
-  { titre: 'Bienvenue, crée ton compte client', texte: 'Retrouve ton profil et prépare tes futures réservations.', lien: 'compte.html', bouton: 'Créer mon compte', visiteur: true },
   { titre: 'Votre appartement meublé, prêt à vivre.', texte: 'Clim, panneau solaire, tarifs à l\'heure, au jour, à la semaine ou au mois.', lien: '#titre-rangee', bouton: 'Voir les appartements', pastille: 'Appartements meublés à Bamako', garde: true },
+  { titre: 'Bienvenue, crée ton compte client', texte: 'Retrouve ton profil et prépare tes futures réservations.', lien: 'compte.html', bouton: 'Créer mon compte', visiteur: true },
   { titre: 'Un forfait pour chaque séjour', texte: 'Selon l\'appartement : 6 heures, 24 heures, une semaine ou un mois.', lien: '', bouton: '' },
   { titre: 'Photos, prix et disponibilité en direct', texte: 'Chaque fiche indique le tarif, l\'équipement et l\'état de l\'appartement.', lien: '', bouton: '' },
 ];
