@@ -481,7 +481,8 @@ charger();
 // Petite fenêtre « Télécharger l'application » : 5 secondes après l'arrivée, sur téléphone seulement.
 (() => {
   let vu = false; try { vu = sessionStorage.getItem('aom_pop') === '1'; } catch (e) {}
-  if (vu || !(matchMedia('(max-width: 600px)').matches || new URLSearchParams(location.search).has('a'))) return;
+  const ua0 = navigator.userAgent; const mobile = /iPhone|iPad|iPod|Android/i.test(ua0) || (/Macintosh/i.test(ua0) && navigator.maxTouchPoints > 1);
+  if (vu || !mobile) return;
   setTimeout(() => {
     if (document.querySelector('.popapp')) return;
     const p = document.createElement('aside');
