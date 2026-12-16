@@ -132,6 +132,15 @@
   .bpts button { width: 10px; height: 10px; padding: 0; border-radius: 5px; border: 0; background: #6B6350; cursor: pointer; }
   .bpts button[aria-current="true"] { background: var(--or); width: 24px; }
   .bpts button:focus-visible { outline: 2px solid var(--or); outline-offset: 2px; }
+  /* Bannière « luxe » : photo d'un vrai appartement, dégradé sombre, texte en bas */
+  .bpiste { border-radius: 24px; min-height: 420px; }
+  .bslide { align-items: flex-end; padding: 24px 22px 66px; background-size: cover; background-position: center; }
+  .bslide .btexte { max-width: 640px; }
+  .bslide .btitre { color: #fff; font-weight: 800; letter-spacing: -0.02em; font-size: clamp(27px, 7.4vw, 44px); line-height: 1.12; text-shadow: 0 2px 14px rgba(0,0,0,.45); }
+  .bslide p:not(.btitre) { color: #EDE7D6; font-size: 15px; }
+  .bslide .btn { height: 50px; padding: 0 26px; font-size: 16px; font-weight: 800; width: 100%; max-width: 360px; }
+  .bpastille { position: absolute; top: 18px; left: 18px; padding: 7px 12px; border-radius: 20px; background: rgba(27,27,27,.72); border: 1px solid var(--or); color: var(--or); font-size: 12px; font-weight: 700; }
+  @media (min-width: 720px) { .bpiste { min-height: 400px; } .bslide { padding: 32px 40px 70px; } .bslide .btn { width: auto; } .bpastille { top: 24px; left: 40px; font-size: 13px; } }
   @media (prefers-reduced-motion: reduce) { .bslide { transition: none; } }
   .dsc { margin: 4px 0 0; font-size: 13.5px; color: var(--gris); line-height: 1.45; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
   .accueil { max-width: 1600px; margin: 0 auto; padding: 30px 16px 6px; }
@@ -246,12 +255,13 @@ const photoDe = (a) => (a.photos || []).find((p) => String(p).startsWith(URL_SB 
 // Informations de la bannière : modifie cette liste pour changer ce qui défile (ajoute une promo ici).
 const BANNIERES = [
   { titre: 'Bienvenue, crée ton compte client', texte: 'Retrouve ton profil et prépare tes futures réservations.', lien: 'compte.html', bouton: 'Créer mon compte', visiteur: true },
+  { titre: 'Votre appartement meublé, prêt à vivre.', texte: 'Clim, panneau solaire, tarifs à l\'heure, au jour, à la semaine ou au mois.', lien: '#titre-rangee', bouton: 'Voir les appartements', pastille: 'Appartements meublés à Bamako', garde: true },
   { titre: 'Un forfait pour chaque séjour', texte: 'Selon l\'appartement : 6 heures, 24 heures, une semaine ou un mois.', lien: '', bouton: '' },
   { titre: 'Photos, prix et disponibilité en direct', texte: 'Chaque fiche indique le tarif, l\'équipement et l\'état de l\'appartement.', lien: '', bouton: '' },
 ];
 const CONNECTE = (() => { try { return !!localStorage.getItem('aom_session'); } catch (e) { return false; } })();
 // Connecté : plus de bouton « Créer mon compte » ni de diapositive d'inscription.
-const BANNIERES_VUES = CONNECTE ? BANNIERES.filter((b) => !b.visiteur).map((b) => ({ ...b, lien: '', bouton: '' })) : BANNIERES;
+const BANNIERES_VUES = CONNECTE ? BANNIERES.filter((b) => !b.visiteur).map((b) => (b.garde ? b : { ...b, lien: '', bouton: '' })) : BANNIERES;
 
 // Cœurs et étoiles : une personne connectée aime un appartement ; le nombre de cœurs donne 1 à 5 étoiles.
 let LIKES = {}, MES = new Set(), SEUL_FAV = false;
@@ -317,7 +327,7 @@ async function liste(page) {
   const ico = (d) => `<span class="ico"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#1B1B1B" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg></span>`;
   page.innerHTML = `
     <section class="banniere" aria-roledescription="carrousel" aria-label="Informations">
-      <div class="bpiste" id="bpiste">${BANNIERES_VUES.map((b, i) => `<div class="bslide${i === 0 ? ' actif' : ''}" role="group" aria-label="${i + 1} sur ${BANNIERES_VUES.length}"><div class="btexte"><p class="btitre">${esc(b.titre)}</p><p>${esc(b.texte)}</p>${b.lien ? `<a class="btn or" href="${esc(b.lien)}">${esc(b.bouton)}</a>` : ''}</div></div>`).join('')}</div>
+      <div class="bpiste" id="bpiste">${BANNIERES_VUES.map((b, i) => { const phs = tous.map(photoDe).filter(Boolean), ph = phs.length ? phs[i % phs.length] : ''; return `<div class="bslide${i === 0 ? ' actif' : ''}" role="group" aria-label="${i + 1} sur ${BANNIERES_VUES.length}"${ph ? ` style="background-image:linear-gradient(180deg,rgba(27,27,27,.05) 0%,rgba(27,27,27,.35) 45%,rgba(18,15,12,.94) 100%),url('${esc(ph)}')"` : ''}>${b.pastille ? `<span class="bpastille">${esc(b.pastille)}</span>` : ''}<div class="btexte"><p class="btitre">${esc(b.titre)}</p><p>${esc(b.texte)}</p>${b.lien ? `<a class="btn or" href="${esc(b.lien)}">${esc(b.bouton)}</a>` : ''}</div></div>`; }).join('')}</div>
       <div class="bcmd"><button type="button" id="bprec" aria-label="Information précédente">‹</button><div class="bpts" id="bpts">${BANNIERES_VUES.map((_, i) => `<button type="button" data-i="${i}" aria-label="Aller à l'information ${i + 1}"${i === 0 ? ' aria-current="true"' : ''}></button>`).join('')}</div><button type="button" id="bsuiv" aria-label="Information suivante">›</button></div>
     </section>
     <section class="accueil">
