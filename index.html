@@ -27,6 +27,19 @@
   @keyframes clignote { 0%, 100% { opacity: 1 } 50% { opacity: .3 } }
   .prix { display: flex; gap: 10px; flex-wrap: wrap; }
   .prix div { flex: 1 1 140px; background: #fff; border: 1px solid #E4DCCB; border-radius: 12px; padding: 10px 12px; }
+  .prix button.choix { flex: 1 1 140px; text-align: left; font: inherit; cursor: pointer; background: #fff; border: 1px solid #E4DCCB; border-radius: 12px; padding: 10px 12px; transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease; }
+  .prix button.choix:hover, .prix button.choix:focus-visible { transform: translateY(-5px); box-shadow: 0 10px 22px rgba(0,0,0,.14); border-color: var(--or); }
+  .prix button.choix:focus-visible { outline: 3px solid var(--or); outline-offset: 2px; }
+  .prix-aide { margin: 6px 0 0; font-size: 13px; color: #6B6457; }
+  @media (prefers-reduced-motion: reduce) { .prix button.choix { transition: none; } .prix button.choix:hover { transform: none; } }
+  .mini-fond { position: fixed; inset: 0; z-index: 60; background: rgba(27,27,27,.55); display: flex; align-items: center; justify-content: center; padding: 16px; }
+  .mini { width: min(380px, 100%); background: #fff; border-radius: 18px; padding: 20px 18px 18px; box-shadow: 0 20px 50px rgba(0,0,0,.35); border-top: 5px solid var(--or); }
+  .mini h2 { margin: 0 0 2px; font: 700 20px Georgia, serif; }
+  .mini .lg { margin: 0 0 14px; color: #6B6457; font-size: 14px; }
+  .mini .btn { display: flex; width: 100%; justify-content: center; margin-top: 10px; }
+  .mini .wa { background: #1FA855; color: #fff; border-color: #1FA855; }
+  .mini .nota { margin: 10px 0 0; font-size: 13px; color: #6B6457; text-align: center; }
+  .mini .fermer2 { background: none; border: 0; color: #6B6457; font: inherit; text-decoration: underline; cursor: pointer; margin: 12px auto 0; display: block; }
   .prix b { display: block; font-size: 20px; color: var(--prix); }
   .prix small { color: #6B6457; }
   .equip { display: flex; gap: 8px; flex-wrap: wrap; }
@@ -373,10 +386,38 @@ async function charger() {
       <div class="ligne-fiche"><span class="statut ${st[0]}"><span class="point"></span>${st[1]}</span>${coeurHtml(a.id)}<span data-etoiles="${a.id}">${etoilesHtml(LIKES[a.id] || 0)}</span></div>
       <h1>${esc(a.titre)}</h1>
       <p class="lieu">${esc([a.quartier, a.commune, 'Bamako'].filter(Boolean).join(', '))}</p>
-      <div class="prix">${prix.map((p) => `<div><b>${f(p[0])} F</b><small>${p[1]}</small></div>`).join('')}</div>
+      <div class="prix">${prix.map((p, i) => `<button type="button" class="choix" data-i="${i}"><b>${f(p[0])} F</b><small>${p[1]}</small></button>`).join('')}</div><p class="prix-aide">Touche un tarif pour contacter le gérant ou réserver.</p>
       <div class="equip">${eq.map((e) => `<span>${esc(e)}</span>`).join('')}</div>
       ${a.description ? `<p class="desc">${esc(a.description)}</p>` : ''}
     </div></div>`;
+
+  document.querySelectorAll('.prix button.choix').forEach((b) => { b.onclick = () => {
+    const p = prix[Number(b.dataset.i)];
+    const fond = document.createElement('div'); fond.className = 'mini-fond';
+    fond.innerHTML = `<div class="mini" role="dialog" aria-modal="true" aria-label="Choisir une option"><h2>${esc(a.titre)}</h2><p class="lg">${f(p[0])} F · ${esc(p[1])}</p>
+      <a class="btn wa" id="mini-wa" href="#">Contacter le gérant sur WhatsApp</a>
+      <a class="btn or" id="mini-resa" href="#">Réserver</a><p class="nota">La réservation se fait dans l'application Appart'O Mali. Le paiement Orange Money et Wave y sera disponible bientôt.</p>
+      <p class="nota" id="mini-err" role="status"></p><button type="button" class="fermer2">Fermer</button></div>`;
+    const fin = () => { fond.remove(); document.removeEventListener('keydown', echap); };
+    const echap = (e) => { if (e.key === 'Escape') fin(); };
+    document.addEventListener('keydown', echap);
+    fond.addEventListener('click', (e) => { if (e.target === fond || e.target.closest('.fermer2')) fin(); });
+    const droid = /android/i.test(navigator.userAgent);
+    fond.querySelector('#mini-resa').href = droid
+      ? `intent://client/${a.id}#Intent;scheme=appartomali;package=com.masterdazdev.appartomali;${LIEN_APP ? 'S.browser_fallback_url=' + encodeURIComponent(LIEN_APP) + ';' : ''}end`
+      : `appartomali://client/${a.id}`;
+    fond.querySelector('#mini-wa').onclick = async (e) => {
+      e.preventDefault();
+      const t = await fetch(`${URL_SB}/rest/v1/rpc/appeler_gerant`, { method: 'POST', headers: ent, body: JSON.stringify({ p_appart: a.id }) });
+      const num = t.ok ? await t.json() : null;
+      if (!num) { fond.querySelector('#mini-err').textContent = "Le gérant n'est pas joignable pour l'instant."; return; }
+      const n = String(num).replace(/\D/g, '').replace(/^(\d{8})$/, '223$1');
+      const msg = `Bonjour, je suis intéressé par « ${a.titre} » (${f(p[0])} F, ${p[1]}). Est-il disponible ?`;
+      window.open(`https://wa.me/${n}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener');
+    };
+    document.body.appendChild(fond);
+    fond.querySelector('#mini-wa').focus();
+  }; });
   const android = /android/i.test(navigator.userAgent);
   document.getElementById('ouvrir').href = android
     ? `intent://client/${a.id}#Intent;scheme=appartomali;package=com.masterdazdev.appartomali;${LIEN_APP ? 'S.browser_fallback_url=' + encodeURIComponent(LIEN_APP) + ';' : ''}end`
