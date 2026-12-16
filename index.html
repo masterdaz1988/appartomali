@@ -57,14 +57,13 @@
   .hero { background: linear-gradient(135deg, #1B1B1B 0%, #2B2418 100%); color: var(--ivoire); padding: 34px 16px 56px; }
   .hero .in { max-width: 980px; margin: 0 auto; }
   .hero h1 { font-size: 30px; color: var(--ivoire); max-width: 640px; }
-  .hero h1 em { color: var(--or); font-style: normal; }
   .hero p { margin: 10px 0 0; color: #CFC8B8; font-size: 16px; max-width: 560px; line-height: 1.5; }
   .puces { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
   .puces span { border: 1px solid #5A4E36; color: #EADFC6; border-radius: 20px; padding: 5px 12px; font-size: 13px; }
   .zone { max-width: 980px; margin: -34px auto 0; padding: 0 16px; }
   .filtres { background: #fff; border: 1px solid var(--bord); border-radius: 16px; padding: 14px; box-shadow: 0 6px 20px rgba(0,0,0,.08); margin-bottom: 8px; }
-  .carte { transition: transform .15s ease, box-shadow .15s ease; }
-  .carte:hover { transform: translateY(-3px); box-shadow: 0 10px 24px rgba(0,0,0,.12); }
+  .carte:hover h2 { text-decoration: underline; }
+  .carte:focus-visible, .btn:focus-visible, select:focus-visible { outline: 3px solid var(--or); outline-offset: 2px; }
   .bloc { max-width: 980px; margin: 34px auto 0; padding: 0 16px; }
   .bloc h2 { font-family: Georgia, serif; font-size: 22px; margin: 0 0 14px; }
   .etapes { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
@@ -127,9 +126,9 @@ async function liste(page) {
   const opts = (l) => '<option value="">Tous</option>' + l.map((v) => `<option>${esc(v)}</option>`).join('');
   page.innerHTML = `
     <section class="hero"><div class="in">
-      <h1>Appartements meublés à <em>Bamako</em></h1>
+      <h1>Appartements meublés à Bamako</h1>
       <p>À la journée, au passage de 6 h ou au mois. Photos, prix et disponibilité en direct.</p>
-      <div class="puces"><span>Meublés</span><span>Clim et panneau solaire</span><span>24 h · 6 h · mois</span></div>
+      <div class="puces"><span>Meublés</span><span>Clim et panneau solaire</span><span>À la journée, 6 h ou au mois</span></div>
     </div></section>
     <div class="zone">
       <div class="filtres">
@@ -153,15 +152,15 @@ async function liste(page) {
       : sel.map((a) => {
           const st = statutDe(a, reserves);
           const ph = photoDe(a);
-          const eq = [`${a.chambres} ch.`, a.meuble && 'Meublé', a.clim && 'Clim', a.panneau_solaire && 'Solaire'].filter(Boolean).join(' · ');
+          const eq = [`${a.chambres} chambre${a.chambres > 1 ? 's' : ''}`, a.meuble && 'meublé', a.clim && 'clim', a.panneau_solaire && 'panneau solaire'].filter(Boolean).join(', ');
           return `<a class="carte" href="?a=${a.id}">
             ${ph ? `<img src="${esc(ph)}" alt="" loading="lazy">` : '<img src="logo.png" alt="">'}
             <div class="cc">
               <span class="statut ${st[0]}"><span class="point"></span>${st[1]}</span>
               <h2>${esc(a.titre)}</h2>
-              <p class="lieu">${esc([a.quartier, a.commune].filter(Boolean).join(' · '))}</p>
+              <p class="lieu">${esc([a.quartier, a.commune].filter(Boolean).join(', '))}</p>
               <p class="eqp">${esc(eq)}</p>
-              <p class="pp">${[[a.prix, '/ 24 h'], [a.prix_6h, '/ 6 h'], [a.prix_mois, '/ mois']].filter((p) => p[0] != null).map((p) => `<b>${f(p[0])} F</b> ${p[1]}`).join(' &nbsp;·&nbsp; ')}</p>
+              <p class="pp">${[[a.prix, '/ 24 h'], [a.prix_6h, '/ 6 h'], [a.prix_mois, '/ mois']].filter((p) => p[0] != null).map((p) => `<b>${f(p[0])} F</b> ${p[1]}`).join('<br>')}</p>
             </div></a>`;
         }).join('');
   };
@@ -189,7 +188,7 @@ async function charger() {
     <div class="corps">
       <span class="statut ${st[0]}"><span class="point"></span>${st[1]}</span>
       <h1>${esc(a.titre)}</h1>
-      <p class="lieu">${esc([a.quartier, a.commune, 'Bamako'].filter(Boolean).join(' · '))}</p>
+      <p class="lieu">${esc([a.quartier, a.commune, 'Bamako'].filter(Boolean).join(', '))}</p>
       <div class="prix">${prix.map((p) => `<div><b>${f(p[0])} F</b><small>${p[1]}</small></div>`).join('')}</div>
       <div class="equip">${eq.map((e) => `<span>${esc(e)}</span>`).join('')}</div>
       ${a.description ? `<p class="desc">${esc(a.description)}</p>` : ''}
