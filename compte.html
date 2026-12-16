@@ -129,8 +129,8 @@ function vueAcces(mode, message) {
       <form id="f" novalidate>
         ${ins ? '<label class="ch">Nom complet<input id="nom" autocomplete="name"></label>' : ''}
         <label class="ch">Numéro de téléphone<input id="tel" type="tel" inputmode="tel" autocomplete="tel" placeholder="Ex. 70 00 00 00"></label>
-        <label class="ch">Mot de passe<input id="mdp" type="password" autocomplete="${ins ? 'new-password' : 'current-password'}"></label>
         ${ins ? '<label class="ch">Adresse e-mail (facultatif)<input id="mail" type="email" inputmode="email" autocomplete="email" placeholder="Ex. nom@exemple.com"></label>' : ''}
+        <label class="ch">Mot de passe<input id="mdp" type="password" autocomplete="${ins ? 'new-password' : 'current-password'}"></label>
         ${ins ? '<p class="aide">8 caractères minimum, avec des lettres et des chiffres.</p><label class="ch">Confirme le mot de passe<input id="mdp2" type="password" autocomplete="new-password"></label>' : ''}
         <button class="btn or plein" id="ok" type="submit">${ins ? 'Créer mon compte' : 'Me connecter'}</button>
       </form>
