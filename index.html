@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="fr">
 <head>
+<link rel="preconnect" href="https://facfdjfnonlebwasoedo.supabase.co" crossorigin>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' https://facfdjfnonlebwasoedo.supabase.co data:; connect-src https://facfdjfnonlebwasoedo.supabase.co; frame-src https://www.google.com; base-uri 'none'; form-action 'none'; object-src 'none'">
@@ -378,7 +379,7 @@ async function liste(page) {
           const ph = photoDe(a);
           const eq = [`${a.chambres} chambre${a.chambres > 1 ? 's' : ''}`, a.meuble && 'meublé', a.clim && 'clim', a.panneau_solaire && 'panneau solaire'].filter(Boolean).join(', ');
           return `<a class="carte" href="?a=${a.id}">
-            ${ph ? `<img src="${esc(ph)}" alt="" loading="lazy">` : '<img src="logo.png" alt="">'}
+            ${ph ? `<img src="${esc(ph)}" alt="" loading="lazy" decoding="async">` : '<img src="logo.png" alt="">'}
             <div class="cc">
               <div class="ligne-st"><span class="statut ${st[0]}"><span class="point"></span>${st[1]}</span>${coeurHtml(a.id)}</div>
               <h3>${esc(a.titre)}</h3>
