@@ -79,20 +79,27 @@
   .recherche select { height: 48px; border-radius: 12px; border: 1px solid #D9CFBA; background: #fff; font-size: 16px; padding: 0 10px; color: var(--noir); width: 100%; }
   .recherche .btn { height: 48px; padding: 0 26px; }
   @media (max-width: 720px) { .recherche { grid-template-columns: 1fr 1fr; } .recherche label:first-child { grid-column: 1 / -1; } .recherche .btn { grid-column: 1 / -1; } }
-  .rangee { max-width: 1040px; margin: 26px auto 0; }
+  .titre-liste { max-width: 1040px; margin: 26px auto 0; padding: 0 16px; font-family: Georgia, serif; font-size: 22px; scroll-margin-top: 72px; }
+  .rangee { max-width: 1040px; margin: 8px auto 0; }
   .rangee-tete { display: flex; align-items: center; justify-content: space-between; padding: 0 16px; }
   .rangee-tete h2 { font-family: Georgia, serif; font-size: 22px; margin: 0; scroll-margin-top: 72px; }
   .fleches { display: flex; gap: 8px; }
   .fleches button { width: 40px; height: 40px; border-radius: 20px; border: 1.5px solid var(--noir); background: #fff; font-size: 22px; line-height: 1; cursor: pointer; color: var(--noir); }
   .fleches button:hover { background: var(--or); border-color: var(--or); }
   .fleches button:focus-visible, .rail:focus-visible { outline: 3px solid var(--or); outline-offset: 2px; }
-  @media (max-width: 600px) { .fleches { display: none; } }
+  @media (max-width: 600px) {
+    .fleches, .rangee-tete { display: none; }
+    .rail { flex-direction: column; overflow: visible; gap: 16px; padding: 14px 16px 0; }
+    .rail .carte { flex: none; width: 100%; }
+    .rail .carte:hover, .rail .carte:focus-visible { transform: none; }
+    .rangee { margin: 0 auto; }
+    .titre-liste { margin-top: 22px; }
+  }
   .rail { display: flex; gap: 18px; overflow-x: auto; scroll-snap-type: x proximity; padding: 22px 16px 34px; scrollbar-width: thin; scrollbar-color: #C9BFA8 transparent; }
   .rail > .vide { padding: 30px 8px; }
   .rail .carte { flex: 0 0 272px; scroll-snap-align: start; position: relative; background: #fff; border: 1px solid var(--bord); border-radius: 16px; text-decoration: none; color: inherit; transition: transform .2s ease, box-shadow .2s ease, outline-color .2s ease; outline: 3px solid transparent; outline-offset: -1px; }
   .rail .carte > img { border-radius: 16px 16px 0 0; }
   .rail .carte:hover, .rail .carte:focus-visible { transform: translateY(-8px) scale(1.04); box-shadow: 0 16px 34px rgba(0,0,0,.16); outline-color: var(--or); z-index: 2; }
-  @media (max-width: 600px) { .rail .carte { flex-basis: 78vw; } }
   @media (prefers-reduced-motion: reduce) { .rail .carte { transition: none; } .rail .carte:hover, .rail .carte:focus-visible { transform: none; } }
   .voir { margin-top: 6px; align-self: flex-start; border: 1.5px solid var(--noir); border-radius: 10px; padding: 8px 14px; font-size: 14px; font-weight: 700; }
   .rail .carte:hover .voir { background: var(--or); border-color: var(--or); }
@@ -166,30 +173,19 @@ async function liste(page) {
         <button class="btn or" id="chercher" type="submit">Rechercher</button>
       </form>
     </section>
-    <section class="rangee">
-      <div class="rangee-tete">
-        <h2 id="titre-rangee">Appartements</h2>
-        <div class="fleches">
-          <button type="button" id="gauche" aria-label="Voir les appartements précédents">‹</button>
-          <button type="button" id="droite" aria-label="Voir les appartements suivants">›</button>
-        </div>
-      </div>
-      <div class="rail" id="rail" tabindex="0" aria-label="Liste des appartements, défile de gauche à droite"></div>
-    </section>
+    <h2 class="titre-liste" id="titre-rangee">Appartements</h2>
+    <div id="rangees"></div>
     <section class="bloc"><h2>Pourquoi Appart'O Mali</h2><div class="avantages">
       <div class="avantage">${ico('<path d="M3 12l9-9 9 9"/><path d="M5 10v10h14V10"/>')}<h3>Meublés et équipés</h3><p>Clim, panneau solaire, nombre de chambres : tout est indiqué sur chaque fiche.</p></div>
       <div class="avantage">${ico('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>')}<h3>Statut en direct</h3><p>Disponible, réservé ou occupé : tu vois l'état de l'appartement avant d'appeler.</p></div>
       <div class="avantage">${ico('<path d="M3 7h18v10H3z"/><circle cx="12" cy="12" r="2.5"/>')}<h3>Prix affichés</h3><p>Le tarif pour 24 heures, pour 6 heures et au mois est écrit sur la fiche.</p></div>
     </div></section>`;
-  const rail = document.getElementById('rail');
+  const rangees = document.getElementById('rangees');
   const dessiner = () => {
     const q = document.getElementById('fq').value, c = document.getElementById('fc').value, n = document.getElementById('fn').value;
     const sel = tous.filter((a) => (!q || a.quartier === q) && (!c || a.commune === c) && (!n || String(a.chambres) === n));
     document.getElementById('titre-rangee').textContent = sel.length === 0 ? 'Appartements' : `${sel.length} appartement${sel.length > 1 ? 's' : ''}`;
-    rail.scrollLeft = 0;
-    rail.innerHTML = sel.length === 0
-      ? '<p class="vide">Aucun appartement ne correspond. Change le quartier, la commune ou le nombre de chambres.</p>'
-      : sel.map((a) => {
+    const carte = (a) => {
           const st = statutDe(a, reserves);
           const ph = photoDe(a);
           const eq = [`${a.chambres} chambre${a.chambres > 1 ? 's' : ''}`, a.meuble && 'meublé', a.clim && 'clim', a.panneau_solaire && 'panneau solaire'].filter(Boolean).join(', ');
@@ -203,13 +199,19 @@ async function liste(page) {
               <p class="pp">${[[a.prix, '/ 24 h'], [a.prix_6h, '/ 6 h'], [a.prix_mois, '/ mois']].filter((p) => p[0] != null).map((p) => `<b>${f(p[0])} F</b> ${p[1]}`).join('<br>')}</p>
               <span class="voir">Voir l'appartement</span>
             </div></a>`;
-        }).join('');
+        };
+    rangees.innerHTML = sel.length === 0
+      ? '<p class="vide">Aucun appartement ne correspond. Change le quartier, la commune ou le nombre de chambres.</p>'
+      : Array.from({ length: Math.ceil(sel.length / 10) }, (_, i) => sel.slice(i * 10, i * 10 + 10)).map((lot) => `<div class="rangee"><div class="rangee-tete"><span></span><div class="fleches"><button type="button" data-d="-1" aria-label="Voir les appartements précédents">‹</button><button type="button" data-d="1" aria-label="Voir les appartements suivants">›</button></div></div><div class="rail" tabindex="0" aria-label="Appartements, défile de gauche à droite">${lot.map(carte).join('')}</div></div>`).join('');
   };
   ['fq', 'fc', 'fn'].forEach((i) => { document.getElementById(i).onchange = dessiner; });
   document.getElementById('chercher').onclick = () => { dessiner(); document.getElementById('titre-rangee').scrollIntoView({ block: 'start', behavior: 'smooth' }); };
-  const pas = () => Math.max(260, Math.round(rail.clientWidth * 0.8));
-  document.getElementById('gauche').onclick = () => rail.scrollBy({ left: -pas(), behavior: 'smooth' });
-  document.getElementById('droite').onclick = () => rail.scrollBy({ left: pas(), behavior: 'smooth' });
+  rangees.onclick = (e) => {
+    const bt = e.target.closest('button[data-d]');
+    if (!bt) return;
+    const rail = bt.closest('.rangee').querySelector('.rail');
+    rail.scrollBy({ left: Number(bt.dataset.d) * Math.max(260, Math.round(rail.clientWidth * 0.8)), behavior: 'smooth' });
+  };
   dessiner();
 }
 
