@@ -91,10 +91,29 @@
       actif = id;
       history.replaceState(null, '', '#' + id);
       defs.forEach(function (d) { var b = conteneur.querySelector('#tab-' + d.id); b.setAttribute('aria-selected', String(d.id === id)); });
+      if (id === 'reservations') { marquerVu(); }
       zone.innerHTML = '<p class="vide">Chargement…</p>';
       var d = defs.filter(function (x) { return x.id === id; })[0];
       Promise.resolve(d.rendu(zone)).catch(function () { zone.innerHTML = '<p class="vide">Impossible de charger cette section pour le moment.</p>'; });
     };
+    // Pastille « nouvelles réservations » : celles arrivées depuis la dernière ouverture de l'onglet.
+    var cleVu = 'aom_vu_resa_' + (A.s && A.s.id);
+    var lireVu = function () { try { return localStorage.getItem(cleVu); } catch (x) { return null; } };
+    var marquerVu = function () { try { localStorage.setItem(cleVu, new Date().toISOString()); } catch (x) {} poser(0); };
+    var poser = function (n) {
+      var b = conteneur.querySelector('#tab-reservations'); if (!b) return;
+      var p = b.querySelector('.nb');
+      if (n > 0) { if (!p) { p = document.createElement('span'); p.className = 'nb'; b.appendChild(p); } p.textContent = n > 9 ? '9+' : String(n); b.setAttribute('aria-label', 'Réservations, ' + n + ' nouvelle' + (n > 1 ? 's' : '')); }
+      else if (p) { p.remove(); b.removeAttribute('aria-label'); }
+    };
+    var compterResa = function () {
+      if (!conteneur.querySelector('#tab-reservations') || actif === 'reservations') return;
+      var vu = lireVu();
+      if (!vu) { try { localStorage.setItem(cleVu, new Date().toISOString()); } catch (x) {} return; }
+      A.get('/rest/v1/reservations?created_at=gt.' + encodeURIComponent(vu) + '&statut=in.(en_attente,payee)&select=id&limit=100').then(function (l) { if (l) poser(l.length); });
+    };
+    compterResa();
+    setInterval(compterResa, 60000);
     A.recharger = function () { montrer(actif); };
     conteneur.querySelector('.onglets-esp').addEventListener('click', function (e) { var b = e.target.closest('button[data-id]'); if (b) montrer(b.dataset.id); });
     montrer(actif);
