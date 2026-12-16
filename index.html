@@ -357,7 +357,7 @@ async function liste(page) {
               <p class="lieu">${esc([a.quartier, a.commune].filter(Boolean).join(', '))}</p>
               <p class="eqp">${esc(eq)}</p>
               ${a.description ? `<p class="dsc">${esc(a.description)}</p>` : ''}
-              <p class="pp">${[[a.prix, '/ 24 h'], [a.prix_6h, '/ 6 h'], [a.prix_semaine, '/ semaine'], [a.prix_mois, '/ mois']].filter((p) => p[0] != null).map((p) => `<b>${f(p[0])} F</b> ${p[1]}`).join('<br>')}</p>
+              <p class="pp">${[[a.prix_6h, '/ 6 h'], [a.prix, '/ 24 h'], [a.prix_semaine, '/ semaine'], [a.prix_mois, '/ mois']].filter((p) => p[0] != null).map((p) => `<b>${f(p[0])} F</b> ${p[1]}`).join('<br>')}</p>
               <div class="bas-c"><span class="voir">Voir l'appartement</span><span data-etoiles="${a.id}">${etoilesHtml(LIKES[a.id] || 0)}</span></div>
             </div></a>`;
         };
@@ -402,7 +402,7 @@ async function charger() {
   await chargerCoeurs();
   const st = a.statut_occupation === 'occupe' ? ['occupe', 'Occupé en ce moment'] : reserves.includes(a.id) ? ['resa', 'Réservé'] : ['dispo', 'Disponible maintenant'];
   document.title = `${a.titre} – Appart'O Mali`;
-  const prix = [[a.prix, 'les 24 heures'], [a.prix_6h, 'le passage de 6 h'], [a.prix_semaine, 'la semaine'], [a.prix_mois, 'le mois']].filter((p) => p[0] != null);
+  const prix = [[a.prix_6h, 'le passage de 6 h'], [a.prix, 'les 24 heures'], [a.prix_semaine, 'la semaine'], [a.prix_mois, 'le mois']].filter((p) => p[0] != null);
   const eq = [`${a.chambres} chambre${a.chambres > 1 ? 's' : ''}`, a.meuble && 'Meublé', a.clim && 'Clim', a.panneau_solaire && 'Panneau solaire'].filter(Boolean);
   document.querySelector('main').classList.add('fiche'); document.body.classList.add('fiche');
   page.innerHTML = `<div class="fgrille">

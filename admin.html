@@ -20,7 +20,7 @@ const { esc, f, date, tableau, pastille, STAT, numResa } = AOM;
 
 const COLS_AP = 'created_at,id,titre,description,quartier,commune,prix,prix_6h,prix_semaine,prix_mois,chambres,meuble,clim,panneau_solaire,photos,publie,statut_occupation,proprietaire_id,gerant_id';
 const eq = (a) => [a.chambres != null ? a.chambres + ' chambre' + (a.chambres > 1 ? 's' : '') : null, a.meuble && 'meublé', a.clim && 'clim', a.panneau_solaire && 'panneau solaire'].filter(Boolean).join(', ');
-const prixTxt = (a) => [[a.prix, '/ 24 h'], [a.prix_6h, '/ 6 h'], [a.prix_semaine, '/ semaine'], [a.prix_mois, '/ mois']].filter((p) => p[0] != null).map((p) => '<b>' + f(p[0]) + ' F</b> ' + p[1]).join('<br>');
+const prixTxt = (a) => [[a.prix_6h, '/ 6 h'], [a.prix, '/ 24 h'], [a.prix_semaine, '/ semaine'], [a.prix_mois, '/ mois']].filter((p) => p[0] != null).map((p) => '<b>' + f(p[0]) + ' F</b> ' + p[1]).join('<br>');
 const carteAp = (a, reserves, actions) => {
   const st = AOM.statutDe(a, reserves); const ph = AOM.photo(a);
   return `<article class="cap">${ph ? `<img src="${esc(ph)}" alt="" loading="lazy">` : '<img src="logo.png" alt="">'}<div class="cc2">
@@ -102,7 +102,7 @@ AOM.demarrer('Administration', ['admin'], async (moi) => {
           return r.ok ? AOM.recharger() : AOM.message(zone, AOM.erreurTexte(r), true);
         }
         if (act === 'modifier') {
-          const v = await AOM.formulaire('Modifier l\'appartement', [{ id: 'titre', label: 'Titre', valeur: a.titre }, { id: 'prix', label: 'Prix 24 h (F)', valeur: a.prix, type: 'number' }, { id: 'prix_6h', label: 'Prix 6 h (F)', valeur: a.prix_6h, type: 'number' }, { id: 'prix_semaine', label: 'Prix à la semaine (F), vide si non proposé', valeur: a.prix_semaine, type: 'number' }, { id: 'prix_mois', label: 'Prix au mois (F), vide si non proposé', valeur: a.prix_mois, type: 'number' }]);
+          const v = await AOM.formulaire('Modifier l\'appartement', [{ id: 'titre', label: 'Titre', valeur: a.titre }, { id: 'prix_6h', label: 'Prix 6 h (F)', valeur: a.prix_6h, type: 'number' }, { id: 'prix', label: 'Prix 24 h (F)', valeur: a.prix, type: 'number' }, { id: 'prix_semaine', label: 'Prix à la semaine (F), vide si non proposé', valeur: a.prix_semaine, type: 'number' }, { id: 'prix_mois', label: 'Prix au mois (F), vide si non proposé', valeur: a.prix_mois, type: 'number' }]);
           if (!v) return;
           const champs = { titre: v.titre, prix: numOuNull(v.prix), prix_6h: numOuNull(v.prix_6h), prix_semaine: numOuNull(v.prix_semaine), prix_mois: numOuNull(v.prix_mois) };
           if (!champs.titre || Object.values(champs).some((x) => typeof x === 'number' && isNaN(x))) return AOM.message(zone, 'Titre ou prix invalide.', true);
