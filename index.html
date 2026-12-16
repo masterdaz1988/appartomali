@@ -45,6 +45,20 @@
   .ligne .btn { flex: 1; height: 44px; font-size: 14px; border: 1.5px solid var(--noir); background: #fff; }
   .note { text-align: center; font-size: 12px; color: #6B6457; margin: 0; }
   .vide { padding: 60px 24px; text-align: center; color: #6B6457; }
+  main.large { max-width: 980px; padding: 0 16px 40px; }
+  .intro { padding: 24px 2px 8px; } .intro h1 { font-size: 26px; } .intro p { margin: 6px 0 0; color: #6B6457; }
+  .filtres { display: flex; gap: 12px; flex-wrap: wrap; padding: 10px 0; }
+  .filtres label { flex: 1 1 200px; font-size: 13px; font-weight: 700; color: #6B6457; display: flex; flex-direction: column; gap: 4px; }
+  .filtres select { height: 46px; border-radius: 12px; border: 1px solid #D9CFBA; background: #fff; font-size: 16px; padding: 0 12px; color: var(--noir); }
+  .compte { margin: 4px 2px 10px; font-size: 14px; color: #6B6457; }
+  .grille { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
+  .carte { display: block; background: #fff; border: 1px solid #E4DCCB; border-radius: 16px; overflow: hidden; text-decoration: none; color: inherit; }
+  .carte > img { width: 100%; aspect-ratio: 4/3; object-fit: cover; display: block; background: #E7E0D2; }
+  .cc { padding: 12px 14px 14px; display: flex; flex-direction: column; gap: 6px; }
+  .cc h2 { margin: 0; font-family: Georgia, serif; font-size: 18px; }
+  .eqp { margin: 0; font-size: 13px; color: #6B6457; }
+  .pp { margin: 2px 0 0; font-size: 14px; color: #3A362F; } .pp b { color: var(--prix); font-size: 16px; }
+  .retour { display: inline-block; font-size: 14px; font-weight: 700; color: var(--noir); text-decoration: none; }
 </style>
 </head>
 <body>
@@ -67,12 +81,59 @@ const f = (n) => new Intl.NumberFormat('fr-FR').format(n).replace(/ /g, ' ');
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const id = new URLSearchParams(location.search).get('a');
 
+const COLS = 'id,titre,quartier,commune,prix,prix_6h,prix_mois,chambres,meuble,clim,panneau_solaire,photos,statut_occupation';
+const statutDe = (a, reserves) => a.statut_occupation === 'occupe' ? ['occupe', 'Occupé en ce moment'] : reserves.includes(a.id) ? ['resa', 'Réservé'] : ['dispo', 'Disponible maintenant'];
+const photoDe = (a) => (a.photos || []).find((p) => String(p).startsWith(URL_SB + '/storage/'));
+
+async function liste(page) {
+  document.querySelector('main').classList.add('large');
+  page.innerHTML = '<p class="vide">Chargement…</p>';
+  const [r, rr] = await Promise.all([
+    fetch(`${URL_SB}/rest/v1/appartements?publie=eq.true&select=${COLS}&order=commune,quartier`, { headers: ent }),
+    fetch(`${URL_SB}/rest/v1/rpc/apparts_reserves`, { method: 'POST', headers: ent, body: '{}' }),
+  ]);
+  if (!r.ok) { page.innerHTML = '<p class="vide">Impossible de charger les appartements pour le moment. Réessaie dans un instant.</p>'; return; }
+  const tous = await r.json();
+  const reserves = rr.ok ? (await rr.json()).map(String) : [];
+  const uniques = (k) => [...new Set(tous.map((a) => a[k]).filter(Boolean))].sort((x, y) => x.localeCompare(y, 'fr'));
+  const opts = (l) => '<option value="">Tous</option>' + l.map((v) => `<option>${esc(v)}</option>`).join('');
+  page.innerHTML = `
+    <div class="intro"><h1>Appartements meublés à Bamako</h1><p>À la journée, au passage de 6 h ou au mois.</p></div>
+    <div class="filtres">
+      <label>Quartier<select id="fq">${opts(uniques('quartier'))}</select></label>
+      <label>Commune<select id="fc">${opts(uniques('commune'))}</select></label>
+    </div>
+    <p class="compte" id="compte"></p>
+    <div class="grille" id="grille"></div>`;
+  const dessiner = () => {
+    const q = document.getElementById('fq').value, c = document.getElementById('fc').value;
+    const sel = tous.filter((a) => (!q || a.quartier === q) && (!c || a.commune === c));
+    document.getElementById('compte').textContent = sel.length === 0 ? '' : `${sel.length} appartement${sel.length > 1 ? 's' : ''}`;
+    document.getElementById('grille').innerHTML = sel.length === 0
+      ? '<p class="vide">Aucun appartement ne correspond à ta recherche.</p>'
+      : sel.map((a) => {
+          const st = statutDe(a, reserves);
+          const ph = photoDe(a);
+          const eq = [`${a.chambres} ch.`, a.meuble && 'Meublé', a.clim && 'Clim', a.panneau_solaire && 'Solaire'].filter(Boolean).join(' · ');
+          return `<a class="carte" href="?a=${a.id}">
+            ${ph ? `<img src="${esc(ph)}" alt="" loading="lazy">` : '<img src="logo.png" alt="">'}
+            <div class="cc">
+              <span class="statut ${st[0]}"><span class="point"></span>${st[1]}</span>
+              <h2>${esc(a.titre)}</h2>
+              <p class="lieu">${esc([a.quartier, a.commune].filter(Boolean).join(' · '))}</p>
+              <p class="eqp">${esc(eq)}</p>
+              <p class="pp">${[[a.prix, '/ 24 h'], [a.prix_6h, '/ 6 h'], [a.prix_mois, '/ mois']].filter((p) => p[0] != null).map((p) => `<b>${f(p[0])} F</b> ${p[1]}`).join(' &nbsp;·&nbsp; ')}</p>
+            </div></a>`;
+        }).join('');
+  };
+  document.getElementById('fq').onchange = dessiner;
+  document.getElementById('fc').onchange = dessiner;
+  dessiner();
+}
+
 async function charger() {
   const page = document.getElementById('page');
-  if (!id || !/^[0-9a-f-]{36}$/i.test(id)) {
-    page.innerHTML = '<div class="vide"><img src="logo.png" alt="Appart\'O Mali" style="width:240px"><p>Appartements meublés à Bamako : à la journée, au passage de 6 h ou au mois.</p></div>';
-    return;
-  }
+  if (!id || !/^[0-9a-f-]{36}$/i.test(id)) { await liste(page); return; }
   const r = await fetch(`${URL_SB}/rest/v1/appartements?id=eq.${id}&publie=eq.true&select=id,titre,description,quartier,commune,prix,prix_6h,prix_mois,chambres,meuble,clim,panneau_solaire,photos,statut_occupation`, { headers: ent });
   const [a] = r.ok ? await r.json() : [];
   if (!a) { page.innerHTML = '<p class="vide">Cet appartement n\'est plus disponible.</p>'; return; }
@@ -85,6 +146,7 @@ async function charger() {
   page.innerHTML = `
     <div class="galerie">${(a.photos || []).filter((p) => String(p).startsWith(URL_SB + '/storage/')).map((p) => `<img src="${esc(p)}" alt="">`).join('') || '<img src="logo.png" alt="">'}</div>
     <div class="corps">
+      <a class="retour" href="./">← Tous les appartements</a>
       <span class="statut ${st[0]}"><span class="point"></span>${st[1]}</span>
       <h1>${esc(a.titre)}</h1>
       <p class="lieu">${esc([a.quartier, a.commune, 'Bamako'].filter(Boolean).join(' · '))}</p>
