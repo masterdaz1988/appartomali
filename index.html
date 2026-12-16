@@ -182,8 +182,11 @@ const photoDe = (a) => (a.photos || []).find((p) => String(p).startsWith(URL_SB 
 const BANNIERES = [
   { titre: 'Bienvenue chez Appart\'O Mali', texte: 'Des appartements meublés à Bamako, à la journée, au passage de 6 h ou au mois.', lien: 'compte.html', bouton: 'Créer mon compte' },
   { titre: 'Photos, prix et disponibilité en direct', texte: 'Chaque fiche indique le tarif, l\'équipement et l\'état de l\'appartement.', lien: '', bouton: '' },
-  { titre: 'Crée ton compte client', texte: 'Retrouve ton profil et prépare tes futures réservations.', lien: 'compte.html', bouton: 'Créer mon compte' },
+  { titre: 'Crée ton compte client', texte: 'Retrouve ton profil et prépare tes futures réservations.', lien: 'compte.html', bouton: 'Créer mon compte', visiteur: true },
 ];
+const CONNECTE = (() => { try { return !!localStorage.getItem('aom_session'); } catch (e) { return false; } })();
+// Connecté : plus de bouton « Créer mon compte » ni de diapositive d'inscription.
+const BANNIERES_VUES = CONNECTE ? BANNIERES.filter((b) => !b.visiteur).map((b) => ({ ...b, lien: '', bouton: '' })) : BANNIERES;
 async function liste(page) {
   document.querySelector('main').classList.add('large');
   page.innerHTML = '<p class="vide">Chargement…</p>';
@@ -199,8 +202,8 @@ async function liste(page) {
   const ico = (d) => `<span class="ico"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#1B1B1B" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg></span>`;
   page.innerHTML = `
     <section class="banniere" aria-roledescription="carrousel" aria-label="Informations">
-      <div class="bpiste" id="bpiste">${BANNIERES.map((b, i) => `<div class="bslide${i === 0 ? ' actif' : ''}" role="group" aria-label="${i + 1} sur ${BANNIERES.length}"><div class="btexte"><h2>${esc(b.titre)}</h2><p>${esc(b.texte)}</p>${b.lien ? `<a class="btn or" href="${esc(b.lien)}">${esc(b.bouton)}</a>` : ''}</div></div>`).join('')}</div>
-      <div class="bcmd"><button type="button" id="bprec" aria-label="Information précédente">‹</button><div class="bpts" id="bpts">${BANNIERES.map((_, i) => `<button type="button" data-i="${i}" aria-label="Aller à l'information ${i + 1}"${i === 0 ? ' aria-current="true"' : ''}></button>`).join('')}</div><button type="button" id="bsuiv" aria-label="Information suivante">›</button></div>
+      <div class="bpiste" id="bpiste">${BANNIERES_VUES.map((b, i) => `<div class="bslide${i === 0 ? ' actif' : ''}" role="group" aria-label="${i + 1} sur ${BANNIERES_VUES.length}"><div class="btexte"><h2>${esc(b.titre)}</h2><p>${esc(b.texte)}</p>${b.lien ? `<a class="btn or" href="${esc(b.lien)}">${esc(b.bouton)}</a>` : ''}</div></div>`).join('')}</div>
+      <div class="bcmd"><button type="button" id="bprec" aria-label="Information précédente">‹</button><div class="bpts" id="bpts">${BANNIERES_VUES.map((_, i) => `<button type="button" data-i="${i}" aria-label="Aller à l'information ${i + 1}"${i === 0 ? ' aria-current="true"' : ''}></button>`).join('')}</div><button type="button" id="bsuiv" aria-label="Information suivante">›</button></div>
     </section>
     <section class="accueil">
       <h1>Choisis ton appartement à Bamako et en région</h1>
