@@ -204,7 +204,7 @@ const BANNIERES_VUES = CONNECTE ? BANNIERES.filter((b) => !b.visiteur).map((b) =
 
 // Cœurs et étoiles : une personne connectée aime un appartement ; le nombre de cœurs donne 1 à 5 étoiles.
 let LIKES = {}, MES = new Set();
-const SEUILS = [1, 3, 6, 11, 21];
+const SEUILS = [1, 10, 30, 60, 100];
 const notePour = (nb) => SEUILS.filter((s) => nb >= s).length;
 const etoilesHtml = (nb) => { const n = notePour(nb); return `<span class="etoiles" role="img" aria-label="${nb > 0 ? 'Note : ' + n + ' étoile' + (n > 1 ? 's' : '') + ' sur 5, ' + nb + ' cœur' + (nb > 1 ? 's' : '') : 'Pas encore noté'}">${[1, 2, 3, 4, 5].map((i) => `<span class="${i <= n ? 'p' : ''}">★</span>`).join('')}</span>`; };
 const coeurHtml = (id) => `<span class="coeur" role="button" tabindex="0" data-coeur="${id}" aria-pressed="${MES.has(id)}" aria-label="${MES.has(id) ? 'Retirer des appartements aimés' : 'Aimer cet appartement'}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-4.6-9.5-9C.8 8.6 2.6 4.5 6.5 4.5c2.2 0 3.800 1.200 5.500 3.200 1.700-2 3.300-3.200 5.500-3.200 3.900 0 5.700 4.100 4 7.500C19 16.400 12 21 12 21z"/></svg></span>`;
