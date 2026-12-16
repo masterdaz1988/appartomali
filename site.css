@@ -113,3 +113,13 @@ main.esp h1 { font-size: clamp(26px, 4.5vw, 36px); margin: 0 0 6px; }
 .chips-p button[aria-pressed="true"] { background: var(--noir); color: var(--or); border-color: var(--noir); }
 
 .menu-profil .mp-num { margin: 0; font-size: 13px; color: #8A8372; letter-spacing: .04em; font-variant-numeric: tabular-nums; }
+
+.lignes-ap { display: flex; flex-direction: column; gap: 14px; }
+.ligne-ap { display: grid; grid-template-columns: 240px 1fr auto; gap: 20px; align-items: center; background: #fff; border: 1px solid #E4DDCB; border-radius: 14px; padding: 12px; }
+.ligne-ap img { width: 100%; height: 150px; object-fit: cover; border-radius: 10px; background: #EFE9D8; }
+.ligne-ap img.sans { object-fit: contain; padding: 24px; }
+.ligne-ap h3 { margin: 0 0 4px; font: 600 18px Georgia, serif; }
+.ligne-ap .l, .ligne-ap p { margin: 2px 0; }
+.li-act { display: flex; flex-direction: column; gap: 8px; min-width: 150px; padding-right: 8px; }
+.li-act .btn { width: 100%; }
+@media (max-width: 720px) { .ligne-ap { grid-template-columns: 110px 1fr; } .ligne-ap img { height: 110px; } .li-act { grid-column: 1 / -1; flex-direction: row; padding: 0; } }

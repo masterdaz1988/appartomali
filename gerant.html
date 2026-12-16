@@ -8,7 +8,7 @@
 <title>Espace gérant – Appart'O Mali</title>
 <meta name="robots" content="noindex">
 <link rel="icon" href="marque.png">
-<link rel="stylesheet" href="site.css?v=6">
+<link rel="stylesheet" href="site.css?v=7">
 </head>
 <body style="background:var(--ivoire)">
 <header class="entete"><div class="in"><a class="marque" href="./"><img src="marque.png" alt=""><span class="nom">Appart'O Mali</span></a><a class="profil" href="compte.html" aria-label="Mon profil"><span class="pico"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#1B1B1B" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4.5 4.5-6 8-6s7 1.5 8 6"/></svg></span></a></div></header>
@@ -59,9 +59,17 @@ AOM.demarrer('Espace gérant', ['gerant', 'admin'], async (moi) => {
     { id: 'appartements', label: 'Appartements', rendu: async (zone) => {
       const [apparts, reserves] = await Promise.all([charger(), AOM.reserves()]);
       const dispo = apparts.filter((a) => AOM.statutDe(a, reserves)[1] === 'Disponible').length;
-      zone.innerHTML = `<div class="chiffres"><div class="chiffre"><b>${f(apparts.length)}</b><span>Appartements</span></div><div class="chiffre"><b>${f(dispo)}</b><span>Disponibles</span></div><div class="chiffre"><b>${f(apparts.filter((a) => a.statut_occupation === 'occupe').length)}</b><span>Occupés</span></div></div>` +
-        (apparts.length ? `<div class="grille-ap">${apparts.map((a) => carteAp(a, reserves, boutonsOccupation)).join('')}</div>` : '<p class="vide2">Aucun appartement ne t\'est attribué pour le moment.</p>');
-      zone.onclick = (e) => { const b = e.target.closest('button[data-act]'); if (b) changerOccupation(zone, apparts.find((x) => x.id === b.dataset.id), b.dataset.act); };
+      const ligne = (a) => {
+        const st = AOM.statutDe(a, reserves); const ph = AOM.photo(a); const occ = a.statut_occupation === 'occupe';
+        return `<article class="ligne-ap">${ph ? `<img src="${esc(ph)}" alt="" loading="lazy">` : '<img src="logo.png" alt="" class="sans">'}
+          <div class="li-info"><h3>${esc(a.titre)}</h3><p class="l">${esc([a.quartier, a.commune].filter(Boolean).join(', '))}</p><p class="l">${esc(eq(a))}</p><p class="pp2">${prixTxt(a)}</p><p>${pastille(st[0], st[1])}</p></div>
+          <div class="li-act" role="group" aria-label="Statut de ${esc(a.titre)}">
+            <button type="button" class="btn petit ${occ ? 'contour' : 'plein-vert'}" data-act="libre" data-id="${a.id}" aria-pressed="${!occ}">Disponible</button>
+            <button type="button" class="btn petit ${occ ? 'danger' : 'contour'}" data-act="occupe" data-id="${a.id}" aria-pressed="${occ}">Occupé</button></div></article>`;
+      };
+      zone.innerHTML = `<div class="chiffres"><div class="chiffre"><b>${f(apparts.length)}</b><span>Appartements</span></div><div class="chiffre"><b>${f(dispo)}</b><span>Disponibles</span></div><div class="chiffre"><b>${f(apparts.filter((a) => a.statut_occupation === 'occupe').length)}</b><span>Occupés</span></div></div><div class="msg-zone"></div>` +
+        (apparts.length ? `<div class="lignes-ap">${apparts.map(ligne).join('')}</div>` : '<p class="vide2">Aucun appartement ne t\'est attribué pour le moment.</p>');
+      zone.onclick = (e) => { const b = e.target.closest('button[data-act]'); if (!b) return; const a = apparts.find((x) => x.id === b.dataset.id); if ((b.dataset.act === 'occupe') === (a.statut_occupation === 'occupe')) return; changerOccupation(zone, a, b.dataset.act); };
     } },
     { id: 'reservations', label: 'Réservations', rendu: async (zone) => {
       const [apparts, resas] = await Promise.all([charger(), ids.length ? AOM.get('/rest/v1/reservations?appartement_id=in.(' + ids.join(',') + ')&select=' + RESA_COLS + '&order=created_at.desc&limit=300') : []]);
