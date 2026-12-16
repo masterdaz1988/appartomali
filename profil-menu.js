@@ -90,7 +90,7 @@
     if (role === 'agent') ul.appendChild(item('Mon espace service client', 'admin', 'agent.html'));
     if (role === 'gerant') ul.appendChild(item('Mon espace gérant', 'admin', 'gerant.html'));
     if (role !== 'proprietaire' && role !== 'gerant') ul.appendChild(item('Les appartements', 'maison', './'));
-    if (role !== 'gerant' && role !== 'proprietaire' && role !== 'agent') ul.appendChild(item('Mes réservations', 'calendrier', 'reservations.html'));
+    if (role !== 'gerant' && role !== 'proprietaire' && role !== 'agent' && role !== 'admin') ul.appendChild(item('Mes réservations', 'calendrier', 'reservations.html'));
     ul.appendChild(item('Notifications', 'cloche', 'notifications.html', nonLues > 0 ? String(nonLues) : null));
     if (role === 'agent' || role === 'admin') ul.appendChild(item('Tous les reçus', 'recu', 'tous-recus.html'));
     else ul.appendChild(item('Mes reçus', 'recu', null, 'Bientôt'));

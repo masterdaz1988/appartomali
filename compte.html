@@ -161,7 +161,7 @@ async function vueProfil(s, message) {
         <h2>Options</h2>
         <ul class="menu">
           ${p.role !== 'proprietaire' && p.role !== 'gerant' ? '<li><a href="./">Voir les appartements</a></li>' : ''}
-          ${p.role !== 'proprietaire' && p.role !== 'gerant' ? '<li><a href="reservations.html">Mes réservations</a></li>' : ''}
+          ${['client', undefined].includes(p.role) ? '<li><a href="reservations.html">Mes réservations</a></li>' : ''}
           <li><button type="button" aria-disabled="true" tabindex="-1">Mes favoris <span class="bientot">Bientôt</span></button></li>
           ${p.role === 'admin' ? '<li><a href="admin.html">Tableau de bord admin</a></li>' : ''}
           ${p.role === 'proprietaire' ? '<li><a href="proprietaire.html">Mon espace propriétaire</a></li>' : ''}
@@ -204,6 +204,6 @@ async function demarrer() {
 }
 demarrer();
 </script>
-<script src="profil-menu.js?v=17"></script>
+<script src="profil-menu.js?v=18"></script>
 </body>
 </html>
