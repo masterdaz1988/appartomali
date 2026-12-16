@@ -189,8 +189,8 @@
   @media (min-width: 860px) {
     main.fiche { max-width: 1400px; padding: 20px 20px 0; }
     .fgrille .hautfiche { grid-column: 1 / -1; padding-bottom: 0; }
-    .fgrille { display: grid; grid-template-columns: 1.7fr 1fr; gap: 32px; align-items: start; }
-    .fgrille .galerie img { max-height: 80vh; aspect-ratio: 4/3; }
+    .fgrille { display: grid; grid-template-columns: 1.3fr 1fr; gap: 32px; align-items: start; }
+    .fgrille .galerie img { max-height: 72vh; aspect-ratio: 4/3; }
     .fgrille .galerie { border-radius: 16px; }
     .fgrille .corps { padding: 4px 0; }
   }
@@ -394,7 +394,7 @@ async function charger() {
   document.querySelector('main').classList.add('fiche'); document.body.classList.add('fiche');
   page.innerHTML = `<div class="fgrille">
     <div class="hautfiche"><a class="retour" href="./">← Tous les appartements</a></div>
-    <div class="gal-zone"><div class="galerie" id="galerie">${(a.photos || []).filter((p) => String(p).startsWith(URL_SB + '/storage/')).map((p) => `<img src="${esc(p)}" alt="">`).join('') || '<img src="logo.png" alt="">'}</div><div class="points" id="points"></div></div>
+    <div class="gal-zone"><div class="galerie" id="galerie">${(a.photos || []).filter((p) => String(p).startsWith(URL_SB + '/storage/')).map((p, i) => `<img src="${esc(p)}" alt="" decoding="async"${i ? ' loading="lazy"' : ' fetchpriority="high"'}>`).join('') || '<img src="logo.png" alt="">'}</div><div class="points" id="points"></div></div>
     <div class="corps">
       <div class="ligne-fiche"><span class="statut ${st[0]}"><span class="point"></span>${st[1]}</span>${coeurHtml(a.id)}<span data-etoiles="${a.id}">${etoilesHtml(LIKES[a.id] || 0)}</span></div>
       <h1>${esc(a.titre)}</h1>
