@@ -165,3 +165,25 @@ main.esp h1 { font-size: clamp(26px, 4.5vw, 36px); margin: 0 0 6px; }
 /* Liens du pied de page : zone tactile confortable */
 .pied .liens { gap: 0 14px; }
 .pied .liens a { display: inline-block; padding: 13px 4px; }
+
+/* ===== Design validé (maquettes Figma) : cartes de rôle, onglets or, cartes arrondies ===== */
+.role-card { display: flex; align-items: center; gap: 14px; padding: 18px; border-radius: 22px; background: var(--noir); color: #fff; border: 1.5px solid var(--or); flex: 1 1 320px; max-width: 560px; }
+.role-card h1 { margin: 0; color: #fff; font: 800 clamp(22px, 5vw, 28px)/1.15 'Avenir Next', 'Segoe UI', system-ui, sans-serif; letter-spacing: -.02em; }
+.role-card .sous { margin: 3px 0 0; color: #D9D2C0; font-size: 13.5px; }
+.role-pastille { flex: none; display: inline-flex; width: 56px; height: 56px; align-items: center; justify-content: center; border-radius: 28px; background: var(--or); color: var(--noir); }
+.role-admin { border-color: var(--or); } .role-admin .role-pastille { background: var(--or); color: var(--noir); }
+.role-proprietaire { border-color: #2F7D46; } .role-proprietaire .role-pastille { background: #2F7D46; color: #fff; }
+.role-gerant { border-color: #2F6FB5; } .role-gerant .role-pastille { background: #2F6FB5; color: #fff; }
+.role-agent { border-color: #8A3A4A; } .role-agent .role-pastille { background: #8A3A4A; color: #fff; }
+main.esp > .role-card { margin-bottom: 16px; }
+.tete-sp { align-items: stretch; margin-bottom: 14px; }
+.tete-sp .solde-mois { align-self: center; }
+.onglets-esp button { border-width: 1px; border-color: var(--bord); border-radius: 21px; }
+.onglets-esp button[aria-selected="true"] { background: var(--or); border-color: var(--or); color: var(--noir); }
+.esp .chiffre { border-radius: 16px; text-align: center; }
+.cap { border-radius: 18px; }
+.esp h1:not(.role-card h1), .refuse h1, main h1 { letter-spacing: -.02em; }
+.notif { border-radius: 18px; border-color: var(--bord); padding: 14px 16px; }
+.notif:not(.lue) { border: 1.5px solid var(--or); }
+.notif:not(.lue) h3 { font-weight: 800; }
+main.esp > h1, main > h1 { font: 800 clamp(26px, 5vw, 32px)/1.15 'Avenir Next', 'Segoe UI', system-ui, sans-serif; letter-spacing: -.02em; }

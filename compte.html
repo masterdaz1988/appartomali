@@ -9,7 +9,7 @@
 <title>Mon profil – Appart'O Mali</title>
 <meta name="robots" content="noindex">
 <link rel="icon" href="marque.png">
-<link rel="stylesheet" href="site.css?v=18">
+<link rel="stylesheet" href="site.css?v=19">
 <style>
   body { background: var(--ivoire); }
   main.cpt { max-width: 960px; margin: 0 auto; padding: 34px 16px 56px; }
@@ -18,7 +18,9 @@
   @media (min-width: 860px) { .mise.deux { grid-template-columns: 1fr 320px; align-items: start; } }
   main.cpt { min-height: 60vh; }
   .mise > .boite:only-child { margin: 0 auto; width: 100%; }
-  .boite { background: #fff; border: 1px solid var(--bord); border-radius: 16px; padding: 20px; }
+  .boite { background: #fff; border: 1px solid var(--bord); border-radius: 18px; padding: 20px; }
+  .boite .carte-id { background: var(--noir); border: 1.5px solid var(--or); border-radius: 22px; padding: 18px; color: #fff; }
+  .boite .carte-id span { color: #D9D2C0; }
   .boite h2 { margin: 0 0 14px; font-size: 19px; }
   .onglets { display: flex; gap: 8px; margin-bottom: 16px; }
   .onglets button { flex: 1; height: 44px; border-radius: 12px; border: 1.5px solid var(--noir); background: #fff; font-size: 15px; font-weight: 700; cursor: pointer; color: var(--noir); }
@@ -37,7 +39,7 @@
   .btn.contour { background: #fff; border: 1.5px solid var(--noir); color: var(--noir); }
   .carte-id { display: flex; align-items: center; gap: 14px; margin-bottom: 16px; }
   .avatar { width: 60px; height: 60px; border-radius: 30px; background: var(--noir); border: 2px solid var(--or); color: var(--or); display: flex; align-items: center; justify-content: center; font-family: 'Avenir Next', 'Segoe UI', 'Helvetica Neue', system-ui, sans-serif; font-weight: 700; font-size: 26px; flex: none; }
-  .carte-id { gap: 16px; padding-bottom: 16px; border-bottom: 1px solid var(--bord); }
+  .carte-id { gap: 16px; padding-bottom: 16px; }
   .carte-id > div:last-child { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
   .carte-id b { font-family: 'Avenir Next', 'Segoe UI', 'Helvetica Neue', system-ui, sans-serif; font-size: 22px; line-height: 1.25; letter-spacing: .01em; display: block; overflow-wrap: anywhere; }
   .carte-id span { font-size: 14px; color: var(--gris); }
