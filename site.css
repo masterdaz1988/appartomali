@@ -41,14 +41,22 @@ body.fiche .pied { padding-bottom: 210px; }
 
 /* Menu déroulant du profil */
 .entete .in { position: relative; }
-.menu-profil { position: absolute; right: 16px; top: calc(100% + 8px); z-index: 30; width: min(280px, calc(100vw - 32px)); background: #fff; color: var(--noir); border: 1px solid var(--bord); border-radius: 14px; box-shadow: 0 14px 34px rgba(0,0,0,.22); padding: 8px; animation: mpbas .15s ease both; }
-.menu-profil .mp-nom { margin: 6px 10px 6px; font-weight: 700; font-size: 15px; }
-.menu-profil ul { list-style: none; margin: 0; padding: 0; }
-.menu-profil li a, .menu-profil li span { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 11px 10px; border-radius: 10px; font-size: 15px; font-weight: 600; color: var(--noir); text-decoration: none; }
-.menu-profil li a:hover, .menu-profil li a:focus-visible { background: #F5F1E8; outline: none; }
-.menu-profil li span { color: var(--gris); font-weight: 500; }
-.menu-profil small { font-size: 12px; font-weight: 500; color: var(--gris); }
-.menu-profil .mp-sortir { border-top: 1px solid var(--bord); margin-top: 6px; padding-top: 6px; }
-.menu-profil .mp-sortir a { color: #8A1F11; }
-@keyframes mpbas { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+.menu-profil { position: absolute; right: 12px; top: calc(100% + 10px); z-index: 30; width: min(300px, calc(100vw - 24px)); background: var(--noir); color: var(--ivoire); border: 1.5px solid var(--or); border-radius: 18px; box-shadow: 0 18px 44px rgba(0,0,0,.45); padding: 0 0 8px; transform-origin: top right; animation: mpderoule .22s cubic-bezier(.2,.8,.2,1) both; }
+.menu-profil::before { content: ""; position: absolute; top: -8px; right: 17px; width: 14px; height: 14px; background: var(--noir); border-left: 1.5px solid var(--or); border-top: 1.5px solid var(--or); transform: rotate(45deg); border-top-left-radius: 3px; }
+.mp-tete { position: relative; display: flex; align-items: center; gap: 12px; padding: 16px 16px 14px; border-bottom: 1px solid #3A3629; margin-bottom: 6px; }
+.mp-av { flex: none; width: 44px; height: 44px; border-radius: 22px; background: var(--or); color: var(--noir); display: flex; align-items: center; justify-content: center; font-family: Georgia, serif; font-weight: 700; font-size: 20px; }
+.mp-nom { margin: 0; font-weight: 700; font-size: 16px; line-height: 1.2; overflow-wrap: anywhere; }
+.mp-role { margin: 2px 0 0; font-size: 13px; color: #BDB7AC; }
+.menu-profil ul { list-style: none; margin: 0; padding: 0 8px; }
+.menu-profil li a, .menu-profil li span { display: flex; align-items: center; gap: 12px; padding: 11px 10px; border-radius: 10px; font-size: 15px; font-weight: 600; color: var(--ivoire); text-decoration: none; }
+.menu-profil li svg { flex: none; width: 20px; height: 20px; stroke: var(--or); fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.menu-profil li a:hover, .menu-profil li a:focus-visible { background: #2B2820; outline: none; }
+.menu-profil li a:focus-visible { box-shadow: inset 0 0 0 2px var(--or); }
+.menu-profil li span { color: #8F897A; font-weight: 500; }
+.menu-profil li span svg { stroke: #6B6350; }
+.menu-profil small { margin-left: auto; font-size: 12px; font-weight: 600; color: #BDB7AC; background: #2B2820; border-radius: 8px; padding: 2px 8px; }
+.menu-profil .mp-sortir { border-top: 1px solid #3A3629; margin-top: 6px; padding-top: 6px; }
+.menu-profil .mp-sortir a { color: #F2B8A8; }
+.menu-profil .mp-sortir svg { stroke: #F2B8A8; }
+@keyframes mpderoule { from { opacity: 0; transform: translateY(-8px) scaleY(.92); clip-path: inset(0 0 100% 0 round 18px); } to { opacity: 1; transform: none; clip-path: inset(-12px -12px -40px -12px); } }
 @media (prefers-reduced-motion: reduce) { .menu-profil { animation: none; } }
