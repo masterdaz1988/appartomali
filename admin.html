@@ -8,13 +8,13 @@
 <title>Administration – Appart'O Mali</title>
 <meta name="robots" content="noindex">
 <link rel="icon" href="marque.png">
-<link rel="stylesheet" href="site.css?v=9">
+<link rel="stylesheet" href="site.css?v=10">
 </head>
 <body style="background:var(--ivoire)">
 <header class="entete"><div class="in"><a class="marque" href="./"><img src="marque.png" alt=""><span class="nom">Appart'O Mali</span></a><a class="profil" href="compte.html" aria-label="Mon profil"><span class="pico"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#1B1B1B" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4.5 4.5-6 8-6s7 1.5 8 6"/></svg></span></a></div></header>
 <main class="esp" id="page"><p class="vide">Chargement…</p></main>
 <footer class="pied"><div class="in"><div class="liens"><a href="mentions-legales.html">Mentions légales</a><a href="conditions.html">Conditions d'utilisation</a><a href="confidentialite.html">Confidentialité</a></div><small>© 2026 Appart'O Mali · Appartements meublés à Bamako</small></div></footer>
-<script src="espace.js?v=5"></script>
+<script src="espace.js?v=6"></script>
 <script>
 const { esc, f, date, tableau, pastille, STAT, numResa } = AOM;
 
@@ -163,6 +163,47 @@ AOM.demarrer('Administration', ['admin'], async (moi) => {
         if (!ok) { sel.value = u.role; return; }
         const r = await AOM.patch('profiles', 'id=eq.' + u.id, { role: nouveau });
         if (r.ok) { u.role = nouveau; AOM.message(zone, 'Rôle modifié.'); dessiner(); } else { sel.value = u.role; AOM.message(zone, AOM.erreurTexte(r), true); }
+      };
+    } },
+    { id: 'equipes', label: 'Équipes', rendu: async (zone) => {
+      const [users, apparts, liens] = await Promise.all([AOM.get('/rest/v1/profiles?select=id,nom,prenom,telephone,role&role=in.(proprietaire,gerant)&limit=1000'), AOM.get('/rest/v1/appartements?select=id,titre,proprietaire_id,gerant_id&order=titre&limit=500'), AOM.get('/rest/v1/appartement_gerants?select=appartement_id,gerant_id&limit=2000')]);
+      if (!users || !apparts) throw new Error('x');
+      const e = AOM.esc; const nomDe = (u) => (u ? ([u.prenom, u.nom].filter(Boolean).join(' ') || u.telephone || 'Sans nom') : 'Compte inconnu');
+      const par = Object.fromEntries(users.map((u) => [u.id, u]));
+      const gerants = users.filter((u) => u.role === 'gerant'); const proprios = users.filter((u) => u.role === 'proprietaire');
+      const gerantsDe = (ap) => [...new Set([ap.gerant_id, ...(liens || []).filter((l) => l.appartement_id === ap.id).map((l) => l.gerant_id)].filter(Boolean))];
+      const dessiner = () => {
+        const sansProp = apparts.filter((a) => !a.proprietaire_id || !par[a.proprietaire_id]);
+        zone.querySelector('.corps-eq').innerHTML = proprios.map((p) => {
+          const mes = apparts.filter((a) => a.proprietaire_id === p.id); const gs = [...new Set(mes.flatMap(gerantsDe))];
+          return `<section class="bloc-t"><h2>${e(nomDe(p))}</h2><p class="vide2">${mes.length ? mes.map((a) => e(a.titre)).join(' · ') : 'Aucun appartement attribué'}</p>
+            <p>${gs.length ? gs.map((g) => `<span class="pastille">${e(nomDe(par[g]))} <button type="button" data-ret="${e(g)}" data-p="${e(p.id)}" aria-label="Retirer ${e(nomDe(par[g]))}">×</button></span>`).join(' ') : '<span class="vide2">Aucun gérant</span>'}</p>
+            ${mes.length ? `<button type="button" class="btn contour petit" data-add="${e(p.id)}">Ajouter un gérant</button>` : ''}</section>`;
+        }).join('') + (proprios.length ? '' : '<p class="vide2">Aucun propriétaire. Crée-en un dans l\'onglet Utilisateurs.</p>')
+          + (sansProp.length ? `<section class="bloc-t"><h2>Sans propriétaire</h2><p class="vide2">${sansProp.map((a) => e(a.titre)).join(' · ')}</p><p class="vide2">Attribue-leur un propriétaire dans l'onglet Appartements.</p></section>` : '');
+      };
+      zone.innerHTML = '<div class="msg-zone"></div><p class="vide2" style="margin-bottom:10px">Un gérant ajouté à un propriétaire s\'occupe de tous les appartements de ce propriétaire.</p><div class="corps-eq"></div>';
+      dessiner();
+      zone.onclick = async (ev) => {
+        const add = ev.target.closest('button[data-add]'); const ret = ev.target.closest('button[data-ret]');
+        if (add) {
+          const p = par[add.dataset.add]; const mes = apparts.filter((a) => a.proprietaire_id === p.id);
+          const libres = gerants.filter((g) => !mes.every((a) => gerantsDe(a).includes(g.id)));
+          if (!libres.length) return AOM.message(zone, 'Aucun autre gérant disponible. Crée un compte gérant dans l\'onglet Utilisateurs.', true);
+          const v = await AOM.formulaire('Ajouter un gérant à ' + nomDe(p), [{ id: 'g', label: 'Gérant', options: libres.map((g) => [g.id, nomDe(g) + (g.telephone ? ' · ' + g.telephone : '')]) }], 'Ajouter');
+          if (!v || !v.g) return; const g = par[v.g]; const cle = g.telephone || '';
+          if (!cle) return AOM.message(zone, 'Ce gérant n\'a pas de numéro de téléphone : ajoute-le dans l\'onglet Utilisateurs.', true);
+          let erreur = null;
+          for (const a of mes) { if (gerantsDe(a).includes(g.id)) continue; const r = await AOM.rpc('assigner_gerant', { p_appart: a.id, p_recherche: cle }); if (!r.ok) { erreur = (r.corps && r.corps.message) || AOM.erreurTexte(r); break; } }
+          return erreur ? AOM.message(zone, erreur, true) : (AOM.message(zone, 'Gérant ajouté.'), AOM.recharger());
+        }
+        if (ret) {
+          const p = par[ret.dataset.p]; const g = par[ret.dataset.ret];
+          if (!(await AOM.confirmer('Retirer ce gérant ?', nomDe(g) + ' ne s\'occupera plus des appartements de ' + nomDe(p) + '.', 'Retirer'))) return;
+          let erreur = null;
+          for (const a of apparts.filter((x) => x.proprietaire_id === p.id && gerantsDe(x).includes(g.id))) { const r = await AOM.rpc('retirer_gerant', { p_appart: a.id, p_gerant: g.id }); if (!r.ok) { erreur = (r.corps && r.corps.message) || AOM.erreurTexte(r); break; } }
+          return erreur ? AOM.message(zone, erreur, true) : (AOM.message(zone, 'Gérant retiré.'), AOM.recharger());
+        }
       };
     } },
     { id: 'finances', label: 'Finances', rendu: async (zone) => {

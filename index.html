@@ -11,7 +11,7 @@
 <meta property="og:description" content="Voir les photos, les prix et réserver dans l'application.">
 <meta property="og:image" content="https://masterdaz1988.github.io/appartomali/icone.png">
 <link rel="icon" href="marque.png">
-<link rel="stylesheet" href="site.css?v=9">
+<link rel="stylesheet" href="site.css?v=10">
 <style>
   main { max-width: 560px; margin: 0 auto; }
   .galerie { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; background: #E7E0D2; }
@@ -132,7 +132,7 @@
   .accueil { max-width: 1600px; margin: 0 auto; padding: 30px 16px 6px; }
   @media (min-width: 1100px) { .accueil, .banniere, .titre-liste, .bloc, .rangee-tete, .rail { padding-left: 32px; padding-right: 32px; } .rail { padding-top: 22px; } }
   .accueil h1 { font-family: 'Avenir Next', 'Segoe UI', 'Helvetica Neue', system-ui, sans-serif; font-weight: 800; letter-spacing: -0.025em; font-size: clamp(30px, 6.4vw, 50px); line-height: 1.12; max-width: 720px; }
-  @media (min-width: 720px) { .accueil h1 { max-width: none; white-space: nowrap; font-size: clamp(30px, 4.4vw, 56px); } }
+  @media (min-width: 720px) { .accueil h1 { max-width: none; white-space: nowrap; font-size: clamp(22px, 3.5vw, 56px); } }
   .accueil > p { margin: 10px 0 22px; font-size: 17px; color: var(--gris); }
   .recherche { display: grid; grid-template-columns: repeat(3, 1fr) auto; gap: 12px; align-items: end; background: #fff; border: 1px solid var(--bord); border-radius: 16px; padding: 14px; }
   .recherche label { font-size: 13px; font-weight: 700; color: var(--gris); display: flex; flex-direction: column; gap: 4px; }
@@ -238,13 +238,15 @@ const BANNIERES_VUES = CONNECTE ? BANNIERES.filter((b) => !b.visiteur).map((b) =
 let LIKES = {}, MES = new Set();
 const SEUILS = [1, 10, 30, 60, 100];
 const notePour = (nb) => SEUILS.filter((s) => nb >= s).length;
-const etoilesHtml = (nb) => { const n = notePour(nb); return `<span class="etoiles" role="img" aria-label="${nb > 0 ? 'Note : ' + n + ' étoile' + (n > 1 ? 's' : '') + ' sur 5, ' + nb + ' cœur' + (nb > 1 ? 's' : '') : 'Pas encore noté'}">${[1, 2, 3, 4, 5].map((i) => `<span class="${i <= n ? 'p' : ''}">★</span>`).join('')}</span>`; };
+const etoilesHtml = (nb) => { if (!entU()) return ''; const n = notePour(nb); return `<span class="etoiles" role="img" aria-label="${nb > 0 ? 'Note : ' + n + ' étoile' + (n > 1 ? 's' : '') + ' sur 5, ' + nb + ' cœur' + (nb > 1 ? 's' : '') : 'Pas encore noté'}">${[1, 2, 3, 4, 5].map((i) => `<span class="${i <= n ? 'p' : ''}">★</span>`).join('')}</span>`; };
 const coeurHtml = (id) => `<span class="coeur" role="button" tabindex="0" data-coeur="${id}" aria-pressed="${MES.has(id)}" aria-label="${MES.has(id) ? 'Retirer des appartements aimés' : 'Aimer cet appartement'}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-4.6-9.5-9C.8 8.6 2.6 4.5 6.5 4.5c2.2 0 3.800 1.200 5.500 3.200 1.700-2 3.300-3.200 5.500-3.200 3.900 0 5.700 4.100 4 7.500C19 16.400 12 21 12 21z"/></svg></span>`;
+const entU = () => { const s = sessionAom(); return s && s.access ? { apikey: CLE, Authorization: 'Bearer ' + s.access, 'Content-Type': 'application/json' } : null; };
 const sessionAom = () => { try { return JSON.parse(localStorage.getItem('aom_session')); } catch (e) { return null; } };
 async function chargerCoeurs() {
   LIKES = {}; MES = new Set();
   try {
-    const r = await fetch(`${URL_SB}/rest/v1/rpc/apparts_likes`, { method: 'POST', headers: ent, body: '{}' });
+    const hu = entU();
+    const r = hu ? await fetch(`${URL_SB}/rest/v1/rpc/apparts_likes`, { method: 'POST', headers: hu, body: '{}' }) : { ok: false };
     if (r.ok) (await r.json()).forEach((x) => { LIKES[x.appartement_id] = x.nb; });
     const s = sessionAom();
     if (s && s.access) {
@@ -283,7 +285,7 @@ async function liste(page) {
   page.innerHTML = '<p class="vide">Chargement…</p>';
   const [r, rr] = await Promise.all([
     fetch(`${URL_SB}/rest/v1/appartements?publie=eq.true&select=${COLS}&order=commune,quartier`, { headers: ent }),
-    fetch(`${URL_SB}/rest/v1/rpc/apparts_reserves`, { method: 'POST', headers: ent, body: '{}' }),
+    entU() ? fetch(`${URL_SB}/rest/v1/rpc/apparts_reserves`, { method: 'POST', headers: entU(), body: '{}' }) : Promise.resolve({ ok: false }),
   ]);
   if (!r.ok) { page.innerHTML = '<p class="vide">Impossible de charger les appartements pour le moment. Réessaie dans un instant.</p>'; return; }
   const tous = await r.json();
@@ -385,12 +387,13 @@ async function liste(page) {
 }
 
 async function charger() {
+  try { const r = localStorage.getItem('aom_role'); if (entU() && (r === 'proprietaire' || r === 'gerant')) { location.replace(r + '.html'); return; } } catch (e) {}
   const page = document.getElementById('page');
   if (!id || !/^[0-9a-f-]{36}$/i.test(id)) { await liste(page); return; }
   const r = await fetch(`${URL_SB}/rest/v1/appartements?id=eq.${id}&publie=eq.true&select=id,titre,description,quartier,commune,latitude,longitude,prix,prix_6h,prix_mois,chambres,meuble,clim,panneau_solaire,photos,statut_occupation`, { headers: ent });
   const [a] = r.ok ? await r.json() : [];
   if (!a) { page.innerHTML = '<p class="vide">Cet appartement n\'est plus disponible.</p>'; return; }
-  const rr = await fetch(`${URL_SB}/rest/v1/rpc/apparts_reserves`, { method: 'POST', headers: ent, body: '{}' });
+  const rr = entU() ? await fetch(`${URL_SB}/rest/v1/rpc/apparts_reserves`, { method: 'POST', headers: entU(), body: '{}' }) : { ok: false };
   const reserves = rr.ok ? (await rr.json()).map(String) : [];
   await chargerCoeurs();
   const st = a.statut_occupation === 'occupe' ? ['occupe', 'Occupé en ce moment'] : reserves.includes(a.id) ? ['resa', 'Réservé'] : ['dispo', 'Disponible maintenant'];
@@ -434,7 +437,8 @@ async function charger() {
     };
     fond.querySelector('#mini-wa').onclick = async (e) => {
       e.preventDefault();
-      const t = await fetch(`${URL_SB}/rest/v1/rpc/appeler_gerant`, { method: 'POST', headers: ent, body: JSON.stringify({ p_appart: a.id }) });
+      if (!entU()) { location.href = 'compte.html'; return; }
+      const t = await fetch(`${URL_SB}/rest/v1/rpc/appeler_gerant`, { method: 'POST', headers: entU(), body: JSON.stringify({ p_appart: a.id }) });
       const num = t.ok ? await t.json() : null;
       if (!num) { fond.querySelector('#mini-err').textContent = "Le gérant n'est pas joignable pour l'instant."; return; }
       const n = String(num).replace(/\D/g, '').replace(/^(\d{8})$/, '223$1');
@@ -488,7 +492,8 @@ async function charger() {
   if (LIEN_APP) tel.href = LIEN_APP; else { tel.textContent = 'Bientôt sur le Play Store'; tel.removeAttribute('href'); }
   document.getElementById('appeler').onclick = async (e) => {
     e.preventDefault();
-    const t = await fetch(`${URL_SB}/rest/v1/rpc/appeler_gerant`, { method: 'POST', headers: ent, body: JSON.stringify({ p_appart: a.id }) });
+    if (!entU()) { location.href = 'compte.html'; return; }
+    const t = await fetch(`${URL_SB}/rest/v1/rpc/appeler_gerant`, { method: 'POST', headers: entU(), body: JSON.stringify({ p_appart: a.id }) });
     const num = t.ok ? await t.json() : null;
     if (num) location.href = 'tel:+' + String(num).replace(/\D/g, '').replace(/^(\d{8})$/, '223$1');
     else document.querySelector('.note').textContent = "Le gérant n'est pas joignable pour l'instant.";
