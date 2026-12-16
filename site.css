@@ -158,3 +158,6 @@ main.esp h1 { font-size: clamp(26px, 4.5vw, 36px); margin: 0 0 6px; }
 @keyframes solde-plus { 0% { opacity: 0; transform: translateY(8px); } 12%, 75% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateY(-6px); } }
 @media (prefers-reduced-motion: reduce) { .solde-mois.monte, .solde-mois.monte .plus { animation: none; } .solde-mois.monte .plus { opacity: 1; } }
 .solde-mois b { color: #3DDC84; }
+.esp .chiffre.commission { border: 1.5px solid var(--or); background: linear-gradient(135deg, #1B1B1B 0%, #2B2418 100%); box-shadow: 0 6px 18px rgba(0,0,0,.18); }
+.esp .chiffre.commission b { font: 800 clamp(26px, 5vw, 36px)/1.1 'Avenir Next', 'Segoe UI', system-ui, sans-serif; color: #3DDC84; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.esp .chiffre.commission span { font: 600 13px 'Avenir Next', 'Segoe UI', system-ui, sans-serif; color: #CFC8B8; }
