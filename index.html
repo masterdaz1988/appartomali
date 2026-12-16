@@ -15,6 +15,12 @@
 <style>
   main { max-width: 560px; margin: 0 auto; }
   .galerie { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; background: #E7E0D2; }
+  .gal-zone { position: relative; }
+  .galerie { scrollbar-width: none; } .galerie::-webkit-scrollbar { display: none; }
+  .points { position: absolute; left: 0; right: 0; bottom: 10px; display: flex; justify-content: center; gap: 8px; pointer-events: none; }
+  .points button { pointer-events: auto; width: 10px; height: 10px; padding: 0; border-radius: 50%; border: 1.5px solid #fff; background: rgba(255,255,255,.35); box-shadow: 0 0 4px rgba(0,0,0,.5); cursor: pointer; }
+  .points button[aria-current="true"] { background: var(--or); border-color: var(--or); transform: scale(1.25); }
+  .points button:focus-visible { outline: 3px solid var(--or); outline-offset: 2px; }
   .galerie img { width: 100%; flex: 0 0 100%; aspect-ratio: 4/3; max-height: 58vh; object-fit: cover; scroll-snap-align: start; }
   .corps { padding: 16px 18px; display: flex; flex-direction: column; gap: 12px; }
   h1 { margin: 0; font-family: Georgia, serif; font-size: 24px; line-height: 1.25; }
@@ -381,7 +387,7 @@ async function charger() {
   document.querySelector('main').classList.add('fiche'); document.body.classList.add('fiche');
   page.innerHTML = `<div class="fgrille">
     <div class="hautfiche"><a class="retour" href="./">← Tous les appartements</a></div>
-    <div class="galerie">${(a.photos || []).filter((p) => String(p).startsWith(URL_SB + '/storage/')).map((p) => `<img src="${esc(p)}" alt="">`).join('') || '<img src="logo.png" alt="">'}</div>
+    <div class="gal-zone"><div class="galerie" id="galerie">${(a.photos || []).filter((p) => String(p).startsWith(URL_SB + '/storage/')).map((p) => `<img src="${esc(p)}" alt="">`).join('') || '<img src="logo.png" alt="">'}</div><div class="points" id="points"></div></div>
     <div class="corps">
       <div class="ligne-fiche"><span class="statut ${st[0]}"><span class="point"></span>${st[1]}</span>${coeurHtml(a.id)}<span data-etoiles="${a.id}">${etoilesHtml(LIKES[a.id] || 0)}</span></div>
       <h1>${esc(a.titre)}</h1>
@@ -418,6 +424,21 @@ async function charger() {
     document.body.appendChild(fond);
     fond.querySelector('#mini-wa').focus();
   }; });
+
+  (() => {
+    const g = document.getElementById('galerie'), pts = document.getElementById('points');
+    const n = g.children.length; if (n < 2) return;
+    let i = 0, pause = false;
+    pts.innerHTML = Array.from({ length: n }, (_, k) => `<button type="button" data-k="${k}" aria-label="Photo ${k + 1} sur ${n}"></button>`).join('');
+    const marque = () => pts.querySelectorAll('button').forEach((b, k) => b.setAttribute('aria-current', String(k === i)));
+    const aller = (k) => { i = (k + n) % n; g.scrollTo({ left: i * g.clientWidth, behavior: 'smooth' }); marque(); };
+    pts.onclick = (e) => { const b = e.target.closest('button[data-k]'); if (b) aller(Number(b.dataset.k)); };
+    g.addEventListener('scroll', () => { const k = Math.round(g.scrollLeft / g.clientWidth); if (k !== i) { i = k; marque(); } }, { passive: true });
+    ['pointerenter', 'touchstart', 'focusin'].forEach((ev) => g.parentNode.addEventListener(ev, () => { pause = true; }, { passive: true }));
+    ['pointerleave', 'touchend', 'focusout'].forEach((ev) => g.parentNode.addEventListener(ev, () => { pause = false; }, { passive: true }));
+    marque();
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) setInterval(() => { if (!pause && !document.hidden) aller(i + 1); }, 4000);
+  })();
   const android = /android/i.test(navigator.userAgent);
   document.getElementById('ouvrir').href = android
     ? `intent://client/${a.id}#Intent;scheme=appartomali;package=com.masterdazdev.appartomali;${LIEN_APP ? 'S.browser_fallback_url=' + encodeURIComponent(LIEN_APP) + ';' : ''}end`
