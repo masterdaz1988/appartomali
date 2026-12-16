@@ -69,6 +69,7 @@ async function appel(chemin, opts, jeton) {
   let corps = null; try { corps = await r.json(); } catch (e) {}
   return { ok: r.ok, status: r.status, corps };
 }
+const memo = (k, v) => { try { v ? localStorage.setItem(k, v) : localStorage.removeItem(k); } catch (e) {} };
 const garder = (c) => { const s = { access: c.access_token, refresh: c.refresh_token, id: c.user.id }; ecrire(s); return s; };
 
 async function sessionValide() {
@@ -115,12 +116,12 @@ function vueAcces(mode, message) {
       if (mdp !== document.getElementById('mdp2').value) { b.disabled = false; return erreur('Les deux mots de passe ne sont pas identiques.'); }
       const r = await appel('/auth/v1/signup', { method: 'POST', body: JSON.stringify({ email: versEmail(tel), password: mdp, data: { nom, telephone: '+' + normaliserTel(tel), role: 'client' } }) });
       if (!r.ok) { b.disabled = false; return erreur(traduire(r.corps && (r.corps.msg || r.corps.error_description || r.corps.message))); }
-      if (r.corps && r.corps.access_token) { garder(r.corps); return demarrer(); }
+      if (r.corps && r.corps.access_token) { garder(r.corps); return apresConnexion(); }
       return vueAcces('connexion', 'Compte créé. Connecte-toi pour continuer.');
     }
     const r = await appel('/auth/v1/token?grant_type=password', { method: 'POST', body: JSON.stringify({ email: versEmail(tel), password: mdp }) });
     if (!r.ok) { b.disabled = false; return erreur(traduire(r.corps && (r.corps.msg || r.corps.error_description || r.corps.message))); }
-    garder(r.corps); demarrer();
+    garder(r.corps); apresConnexion();
   };
 }
 
@@ -131,6 +132,7 @@ async function vueProfil(s, message) {
   const p = r.ok && Array.isArray(r.corps) && r.corps[0] ? r.corps[0] : null;
   if (!p) { page.innerHTML = '<h1>Mon profil</h1><div class="boite"><p class="vide">Impossible de charger ton profil pour le moment.</p><button class="btn contour plein" id="sortir">Me déconnecter</button></div>'; document.getElementById('sortir').onclick = () => sortir(s); return; }
   const nomAff = [p.prenom, p.nom].filter(Boolean).join(' ') || 'Mon compte';
+  memo('aom_role', p.role); memo('aom_nom', [p.prenom, p.nom].filter(Boolean).join(' '));
   const num = p.numero ? 'AOM-' + String(p.numero).padStart(5, '0') : '';
   const pro = p.role !== 'client';
   page.innerHTML = `
@@ -175,14 +177,25 @@ async function vueProfil(s, message) {
 
 async function sortir(s) {
   try { await appel('/auth/v1/logout', { method: 'POST' }, s.access); } catch (e) {}
-  ecrire(null); vueAcces('connexion', 'Tu es déconnecté.');
+  ecrire(null); memo('aom_role', null); memo('aom_nom', null); vueAcces('connexion', 'Tu es déconnecté.');
 }
 
+async function apresConnexion() {
+  const s = await sessionValide();
+  if (!s) return vueAcces('connexion');
+  const r = await appel('/rest/v1/profiles?id=eq.' + encodeURIComponent(s.id) + '&select=role,nom,prenom', { method: 'GET' }, s.access);
+  const p = r.ok && Array.isArray(r.corps) ? r.corps[0] : null;
+  if (p) { memo('aom_role', p.role); memo('aom_nom', [p.prenom, p.nom].filter(Boolean).join(' ')); }
+  const role = p && p.role;
+  location.href = role === 'proprietaire' ? 'proprietaire.html' : role === 'admin' ? 'admin.html' : role === 'client' || !role ? './' : 'compte.html';
+}
 async function demarrer() {
   const s = await sessionValide();
+  if (new URLSearchParams(location.search).get('sortir') === '1') { if (s) return sortir(s); memo('aom_role', null); memo('aom_nom', null); history.replaceState(null, '', 'compte.html'); return vueAcces('connexion', 'Tu es déconnecté.'); }
   if (s) vueProfil(s); else vueAcces('connexion');
 }
 demarrer();
 </script>
+<script src="profil-menu.js"></script>
 </body>
 </html>

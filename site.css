@@ -38,3 +38,17 @@ body.fiche .pied { padding-bottom: 210px; }
 .entete a.profil .pico svg { width: 22px; height: 22px; }
 .entete a.profil:hover .pico, .entete a.profil:focus-visible .pico { box-shadow: 0 0 0 3px #fff3; }
 .entete a.profil:hover, .entete a.profil:focus-visible { background: transparent; }
+
+/* Menu déroulant du profil */
+.entete .in { position: relative; }
+.menu-profil { position: absolute; right: 16px; top: calc(100% + 8px); z-index: 30; width: min(280px, calc(100vw - 32px)); background: #fff; color: var(--noir); border: 1px solid var(--bord); border-radius: 14px; box-shadow: 0 14px 34px rgba(0,0,0,.22); padding: 8px; animation: mpbas .15s ease both; }
+.menu-profil .mp-nom { margin: 6px 10px 6px; font-weight: 700; font-size: 15px; }
+.menu-profil ul { list-style: none; margin: 0; padding: 0; }
+.menu-profil li a, .menu-profil li span { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 11px 10px; border-radius: 10px; font-size: 15px; font-weight: 600; color: var(--noir); text-decoration: none; }
+.menu-profil li a:hover, .menu-profil li a:focus-visible { background: #F5F1E8; outline: none; }
+.menu-profil li span { color: var(--gris); font-weight: 500; }
+.menu-profil small { font-size: 12px; font-weight: 500; color: var(--gris); }
+.menu-profil .mp-sortir { border-top: 1px solid var(--bord); margin-top: 6px; padding-top: 6px; }
+.menu-profil .mp-sortir a { color: #8A1F11; }
+@keyframes mpbas { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .menu-profil { animation: none; } }
