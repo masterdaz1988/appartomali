@@ -207,6 +207,25 @@ AOM.demarrer('Administration', ['admin'], async (moi) => {
       zone.innerHTML = `<section class="bloc-t"><h2>Appels « Appeler le gérant »</h2><p class="vide2" style="margin-bottom:10px">Beaucoup d'appels sans réservation payée, c'est un signal à surveiller.</p>${tableau(['Appartement', 'Cette semaine', 'Au total'], Object.keys(par).sort((x, y) => par[y].s - par[x].s).map((k) => [esc(titre[k] || '—'), f(par[k].s), f(par[k].t)]))}</section>
         <section class="bloc-t"><h2>Derniers appels</h2>${tableau(['Date', 'Appartement', 'Client', 'Gérant'], a.slice(0, 50).map((x) => { const c = pers[x.client_id]; const g = pers[x.gerant_id]; return [date(x.created_at), esc(titre[x.appartement_id] || '—'), c ? nomDe(c) + (c.telephone ? '<br><small>' + esc(c.telephone) + '</small>' : '') : 'Visiteur', nomDe(g)]; }))}</section>`;
     } },
+    { id: 'messages', label: 'Messages', rendu: async (zone) => {
+      zone.innerHTML = `<section class="bloc-t"><h2>Envoyer une notification</h2><p class="vide2" style="margin-bottom:12px">Le message apparaît dans les notifications du site et de l'application.</p>
+        <form id="form-msg" style="display:grid;gap:12px;max-width:560px">
+          <label class="ch">Destinataires<select id="m-role" class="sel"><option value="">Tout le monde</option><option value="client">Tous les clients</option><option value="proprietaire">Tous les propriétaires</option><option value="gerant">Tous les gérants</option><option value="agent">Tous les agents</option></select></label>
+          <label class="ch">Titre<input id="m-titre" type="text" maxlength="120" placeholder="Ex. Nouvelle version de l'application"></label>
+          <label class="ch">Message<textarea id="m-corps" rows="4" maxlength="1000" style="width:100%;font:inherit;padding:10px;border:1.5px solid #cfc7b2;border-radius:10px"></textarea></label>
+          <div><button type="submit" class="btn or">Envoyer</button></div></form></section><div class="msg-zone"></div>`;
+      document.getElementById('form-msg').onsubmit = async (e) => {
+        e.preventDefault();
+        const role = document.getElementById('m-role').value; const titre = document.getElementById('m-titre').value.trim(); const corps = document.getElementById('m-corps').value.trim();
+        if (!titre) return AOM.message(zone, 'Écris un titre.', true);
+        const qui = role ? document.getElementById('m-role').selectedOptions[0].text.toLowerCase() : 'tous les comptes';
+        if (!(await AOM.confirmer('Envoyer ce message ?', '« ' + titre + ' »\nÀ : ' + qui + '.\nIl ne pourra pas être retiré.', 'Envoyer'))) return;
+        const r = await AOM.rpc('diffuser_notification', { p_role: role || null, p_titre: titre, p_corps: corps || null });
+        if (!r.ok) return AOM.message(zone, (r.corps && r.corps.message) || AOM.erreurTexte(r), true);
+        document.getElementById('m-titre').value = ''; document.getElementById('m-corps').value = '';
+        AOM.message(zone, 'Envoyé à ' + r.corps + ' personne' + (r.corps > 1 ? 's' : '') + '.');
+      };
+    } },
     { id: 'journal', label: 'Journal', rendu: async (zone) => {
       const j = await AOM.get('/rest/v1/journal?select=id,acteur_nom,action,details,created_at&order=created_at.desc&limit=100');
       if (!j) throw new Error('x');
@@ -216,6 +235,6 @@ AOM.demarrer('Administration', ['admin'], async (moi) => {
 });
 
 </script>
-<script src="profil-menu.js?v=16"></script>
+<script src="profil-menu.js?v=17"></script>
 </body>
 </html>

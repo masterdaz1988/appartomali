@@ -92,7 +92,7 @@
     if (role !== 'proprietaire' && role !== 'gerant') ul.appendChild(item('Les appartements', 'maison', './'));
     if (role !== 'gerant' && role !== 'proprietaire' && role !== 'agent') ul.appendChild(item('Mes réservations', 'calendrier', 'reservations.html'));
     ul.appendChild(item('Notifications', 'cloche', 'notifications.html', nonLues > 0 ? String(nonLues) : null));
-    if (role === 'agent') ul.appendChild(item('Tous les reçus', 'recu', 'tous-recus.html'));
+    if (role === 'agent' || role === 'admin') ul.appendChild(item('Tous les reçus', 'recu', 'tous-recus.html'));
     else ul.appendChild(item('Mes reçus', 'recu', null, 'Bientôt'));
     if (role !== 'agent') {
       var corps = '\n\n---\nMon compte : ' + (nom || 'sans nom') + (num ? ' (N° ' + num + ')' : '') + ' – ' + (ROLES[role] || '');
