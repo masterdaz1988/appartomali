@@ -50,10 +50,10 @@ AOM.demarrer('Administration', ['admin'], async (moi) => {
   const boutonsAdmin = (a) => (a.statut_occupation === 'occupe'
     ? `<button type="button" class="btn plein-vert petit" data-act="libre" data-id="${a.id}">Marquer Disponible</button>`
     : `<button type="button" class="btn danger petit" data-act="occupe" data-id="${a.id}">Marquer Occupé</button>`) +
-    `<button type="button" class="btn contour petit" data-act="modifier" data-id="${a.id}">Modifier</button>` +
-    `<button type="button" class="btn contour petit" data-act="publier" data-id="${a.id}">${a.publie ? 'Masquer' : 'Publier'}</button>` +
-    `<button type="button" class="btn contour petit" data-act="gerant" data-id="${a.id}">Ajouter un gérant</button>` +
-    `<button type="button" class="btn contour petit" data-act="proprio" data-id="${a.id}">${a.proprietaire_id ? 'Propriétaire' : 'Ajouter un propriétaire'}</button>`;
+    `<button type="button" class="btn plein-vert petit" data-act="modifier" data-id="${a.id}">Modifier</button>` +
+    `<button type="button" class="btn ${a.publie ? 'plein-vert' : 'danger'} petit" data-act="publier" data-id="${a.id}">${a.publie ? 'Masquer' : 'Afficher'}</button>` +
+    `<button type="button" class="btn ${a._x && a._x.gerants > 0 ? 'plein-vert' : 'contour'} petit" data-act="gerant" data-id="${a.id}">Ajouter un gérant</button>` +
+    `<button type="button" class="btn ${a.proprietaire_id ? 'plein-vert' : 'contour'} petit" data-act="proprio" data-id="${a.id}">${a.proprietaire_id ? 'Propriétaire' : 'Ajouter un propriétaire'}</button>`;
   const numOuNull = (v) => { if (v === '' || v == null) return null; const n = Number(String(v).replace(/\s/g, '')); return Number.isFinite(n) && n >= 0 ? Math.round(n) : NaN; };
 
   AOM.onglets(document.getElementById('corps'), [
@@ -76,14 +76,14 @@ AOM.demarrer('Administration', ['admin'], async (moi) => {
       const nomP = (p) => p ? ([p.prenom, p.nom].filter(Boolean).join(' ') || 'Sans nom') : null; const idP = (p) => p && p.numero ? 'AOM-' + String(p.numero).padStart(5, '0') : 'sans identifiant';
       const nbL = {}; if (lk && lk.ok && Array.isArray(lk.corps)) lk.corps.forEach((x) => { nbL[x.appartement_id] = x.nb; });
       const gerantsDe = (a) => [...new Set([a.gerant_id, ...(liensG || []).filter((l) => l.appartement_id === a.id).map((l) => l.gerant_id)].filter(Boolean))];
-      apparts.forEach((a) => { const c = nbL[a.id] || 0; a._x = { proprio: nomP(pf[a.proprietaire_id]), coeurs: c, etoiles: SEUILS.filter((s) => c >= s).length }; });
+      apparts.forEach((a) => { const c = nbL[a.id] || 0; a._x = { proprio: nomP(pf[a.proprietaire_id]), gerants: gerantsDe(a).length, coeurs: c, etoiles: SEUILS.filter((s) => c >= s).length }; });
       zone.innerHTML = '<div class="msg-zone"></div>' + (apparts.length ? `<div class="grille-ap">${apparts.map((a) => carteAp(a, reserves, boutonsAdmin)).join('')}</div>` : '<p class="vide2">Aucun appartement.</p>');
       zone.onclick = async (e) => {
         const b = e.target.closest('button[data-act]'); if (!b) return;
         const a = apparts.find((x) => x.id === b.dataset.id); const act = b.dataset.act;
         if (act === 'libre' || act === 'occupe') return changerOccupation(zone, a, act);
         if (act === 'publier') {
-          if (!(await AOM.confirmer(a.publie ? 'Masquer cet appartement ?' : 'Publier cet appartement ?', a.titre + (a.publie ? '\nIl ne sera plus visible sur le site ni dans l\'application.' : '\nIl sera visible par tout le monde.'), a.publie ? 'Masquer' : 'Publier'))) return;
+          if (!(await AOM.confirmer(a.publie ? 'Masquer cet appartement ?' : 'Afficher cet appartement ?', a.titre + (a.publie ? '\nIl ne sera plus visible sur le site ni dans l\'application.' : '\nIl sera visible par tout le monde.'), a.publie ? 'Masquer' : 'Publier'))) return;
           const r = await AOM.patch('appartements', 'id=eq.' + a.id, { publie: !a.publie });
           return r.ok ? AOM.recharger() : AOM.message(zone, AOM.erreurTexte(r), true);
         }
