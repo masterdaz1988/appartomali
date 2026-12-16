@@ -252,7 +252,7 @@ async function liste(page) {
         };
     rangees.innerHTML = sel.length === 0
       ? '<p class="vide">Aucun appartement ne correspond. Change le quartier, la commune ou le nombre de chambres.</p>'
-      : Array.from({ length: Math.ceil(sel.length / 10) }, (_, i) => sel.slice(i * 10, i * 10 + 10)).map((lot) => `<div class="rangee"><div class="rangee-tete"><span></span><div class="fleches"><button type="button" data-d="-1" aria-label="Voir les appartements précédents">‹</button><button type="button" data-d="1" aria-label="Voir les appartements suivants">›</button></div></div><div class="rail" tabindex="0" aria-label="Appartements, défile de gauche à droite">${lot.map(carte).join('')}</div></div>`).join('');
+      : Array.from({ length: Math.ceil(sel.length / 8) }, (_, i) => sel.slice(i * 8, i * 8 + 8)).map((lot) => `<div class="rangee"><div class="rangee-tete"><span></span><div class="fleches"><button type="button" data-d="-1" aria-label="Voir les appartements précédents">‹</button><button type="button" data-d="1" aria-label="Voir les appartements suivants">›</button></div></div><div class="rail" tabindex="0" aria-label="Appartements, défile de gauche à droite">${lot.map(carte).join('')}</div></div>`).join('');
     armerRails();
   };
   ['fq', 'fc', 'fn'].forEach((i) => { document.getElementById(i).onchange = dessiner; });
