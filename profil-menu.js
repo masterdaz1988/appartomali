@@ -36,6 +36,7 @@
     maison: '<path d="M3 12l9-9 9 9"/><path d="M5 10v10h14V10"/>',
     calendrier: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
     recu: '<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>',
+    coeur: '<path d="M12 21s-7-4.6-9.5-9C.8 8.6 2.6 4.5 6.5 4.5c2.2 0 3.8 1.2 5.5 3.2 1.700-2 3.300-3.200 5.500-3.200 3.900 0 5.700 4.100 4 7.500C19 16.400 12 21 12 21z"/>',
     cloche: '<path d="M6 17V11a6 6 0 0112 0v6l2 2H4z"/><path d="M10 21a2 2 0 004 0"/>',
     mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>',
     info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>',
@@ -91,6 +92,7 @@
     if (role === 'gerant') ul.appendChild(item('Mon espace gérant', 'admin', 'gerant.html'));
     if (role !== 'proprietaire' && role !== 'gerant') ul.appendChild(item('Les appartements', 'maison', './'));
     if (role !== 'gerant' && role !== 'proprietaire' && role !== 'agent' && role !== 'admin') ul.appendChild(item('Mes réservations', 'calendrier', 'reservations.html'));
+    if (role === 'client' || !role) ul.appendChild(item('Mes favoris', 'coeur', 'favoris.html'));
     ul.appendChild(item('Notifications', 'cloche', 'notifications.html', nonLues > 0 ? String(nonLues) : null));
     if (role === 'agent' || role === 'admin') ul.appendChild(item('Tous les reçus', 'recu', 'tous-recus.html'));
     else ul.appendChild(item('Mes reçus', 'recu', null, 'Bientôt'));
