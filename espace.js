@@ -68,10 +68,10 @@
     return new Promise(function (resolve) {
       var fond = document.createElement('div');
       fond.className = 'modal-fond';
-      fond.innerHTML = '<form class="modal" role="dialog" aria-modal="true" aria-label="' + A.esc(titre) + '"><h2>' + A.esc(titre) + '</h2>' + champs.map(function (c) { return '<label class="ch">' + A.esc(c.label) + '<input id="mf-' + c.id + '" type="' + (c.type || 'text') + '" value="' + A.esc(c.valeur == null ? '' : c.valeur) + '"' + (c.aide ? ' placeholder="' + A.esc(c.aide) + '"' : '') + '></label>'; }).join('') + '<div class="modal-btn"><button type="button" class="btn" data-r="0">Annuler</button><button type="submit" class="btn or">' + A.esc(ok || 'Enregistrer') + '</button></div></form>';
+      fond.innerHTML = '<form class="modal" role="dialog" aria-modal="true" aria-label="' + A.esc(titre) + '"><h2>' + A.esc(titre) + '</h2>' + champs.map(function (c) { if (c.options) return '<label class="ch">' + A.esc(c.label) + '<select id="mf-' + c.id + '" class="sel">' + c.options.map(function (o) { return '<option value="' + A.esc(o[0]) + '"' + (o[0] === c.valeur ? ' selected' : '') + '>' + A.esc(o[1]) + '</option>'; }).join('') + '</select></label>'; return '<label class="ch">' + A.esc(c.label) + '<input id="mf-' + c.id + '" type="' + (c.type || 'text') + '"' + (c.type === 'password' ? ' autocomplete="new-password"' : '') + ' value="' + A.esc(c.valeur == null ? '' : c.valeur) + '"' + (c.aide ? ' placeholder="' + A.esc(c.aide) + '"' : '') + '></label>'; }).join('') + '<div class="modal-btn"><button type="button" class="btn" data-r="0">Annuler</button><button type="submit" class="btn or">' + A.esc(ok || 'Enregistrer') + '</button></div></form>';
       var fin = function (v) { fond.remove(); resolve(v); };
       fond.addEventListener('click', function (e) { var b = e.target.closest('button[data-r="0"]'); if (b || e.target === fond) fin(null); });
-      fond.querySelector('form').addEventListener('submit', function (e) { e.preventDefault(); var o = {}; champs.forEach(function (c) { o[c.id] = document.getElementById('mf-' + c.id).value.trim(); }); fin(o); });
+      fond.querySelector('form').addEventListener('submit', function (e) { e.preventDefault(); var o = {}; champs.forEach(function (c) { var v = document.getElementById('mf-' + c.id).value; o[c.id] = c.type === 'password' ? v : v.trim(); }); fin(o); });
       document.body.appendChild(fond);
       fond.querySelector('input').focus();
     });

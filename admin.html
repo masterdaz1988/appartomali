@@ -14,7 +14,7 @@
 <header class="entete"><div class="in"><a class="marque" href="./"><img src="marque.png" alt=""><span class="nom">Appart'O Mali</span></a><a class="profil" href="compte.html" aria-label="Mon profil"><span class="pico"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#1B1B1B" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4.5 4.5-6 8-6s7 1.5 8 6"/></svg></span></a></div></header>
 <main class="esp" id="page"><p class="vide">Chargement…</p></main>
 <footer class="pied"><div class="in"><div class="liens"><a href="mentions-legales.html">Mentions légales</a><a href="conditions.html">Conditions d'utilisation</a><a href="confidentialite.html">Confidentialité</a></div><small>© 2026 Appart'O Mali · Appartements meublés à Bamako</small></div></footer>
-<script src="espace.js?v=2"></script>
+<script src="espace.js?v=3"></script>
 <script>
 const { esc, f, date, tableau, pastille, STAT, numResa } = AOM;
 
@@ -117,7 +117,7 @@ AOM.demarrer('Administration', ['admin'], async (moi) => {
       const users = await AOM.get('/rest/v1/profiles?select=id,nom,prenom,telephone,email,role,numero,created_at&order=created_at.desc&limit=1000');
       if (!users) throw new Error('x');
       let filtre = 'tous';
-      zone.innerHTML = '<div class="msg-zone"></div><input class="recherche-esp" id="rech" type="search" placeholder="Chercher un nom, un numéro ou un e-mail" aria-label="Chercher un utilisateur"><div class="chips-p" id="chips"></div><div id="liste-u"></div>';
+      zone.innerHTML = '<div class="msg-zone"></div><p><button type="button" class="btn or petit" id="nouvel">Créer un utilisateur</button></p><input class="recherche-esp" id="rech" type="search" placeholder="Chercher un nom, un numéro ou un e-mail" aria-label="Chercher un utilisateur"><div class="chips-p" id="chips"></div><div id="liste-u"></div>';
       const chips = [['tous', 'Tous'], ['client', 'Clients'], ['proprietaire', 'Propriétaires'], ['gerant', 'Gérants'], ['agent', 'Agents'], ['admin', 'Admins']];
       const dessiner = () => {
         document.getElementById('chips').innerHTML = chips.map(([id, l]) => `<button type="button" data-f="${id}" aria-pressed="${filtre === id}">${l}</button>`).join('');
@@ -126,6 +126,23 @@ AOM.demarrer('Administration', ['admin'], async (moi) => {
         document.getElementById('liste-u').innerHTML = `<section class="bloc-t"><h2>${l.length} compte${l.length > 1 ? 's' : ''}</h2>${tableau(['N°', 'Nom', 'Téléphone', 'E-mail', 'Rôle', 'Inscrit le'], l.map((u) => [u.numero ? 'AOM-' + String(u.numero).padStart(5, '0') : '—', nomDe(u), esc(u.telephone || '—'), esc(u.email || '—'), u.id === AOM.moi.id ? pastille('', 'Toi (admin)') : `<select class="sel" data-u="${u.id}" aria-label="Rôle de ${esc([u.prenom, u.nom].filter(Boolean).join(' '))}">${Object.keys(ROLES).map((r) => `<option value="${r}"${r === u.role ? ' selected' : ''}>${ROLES[r]}</option>`).join('')}</select>`, date(u.created_at)]))}</section>`;
       };
       dessiner();
+      document.getElementById('nouvel').onclick = async () => {
+        const v = await AOM.formulaire('Créer un utilisateur', [{ id: 'prenom', label: 'Prénom' }, { id: 'nom', label: 'Nom' }, { id: 'tel', label: 'Numéro de téléphone ou e-mail', aide: 'Ex. 70 00 00 00' }, { id: 'mdp', label: 'Mot de passe provisoire (8 caractères minimum)', type: 'password' }, { id: 'role', label: 'Rôle', valeur: 'client', options: Object.keys(ROLES).map((r) => [r, ROLES[r]]) }], 'Créer le compte');
+        if (!v) return;
+        if (!v.tel || !v.nom || (v.mdp || '').length < 8) return AOM.message(zone, 'Nom, numéro (ou e-mail) et mot de passe de 8 caractères minimum sont obligatoires.', true);
+        const brut = v.tel.trim(); let chiffres = brut.replace(/\D/g, ''); if (chiffres.startsWith('00')) chiffres = chiffres.slice(2); if (chiffres.length === 8) chiffres = '223' + chiffres;
+        const email = brut.includes('@') ? brut.toLowerCase() : chiffres + '@tel.appartomali.app';
+        const donnees = { nom: v.nom, prenom: v.prenom, role: 'client' }; if (!brut.includes('@')) donnees.telephone = '+' + chiffres;
+        const c = await AOM.appel('/auth/v1/signup', { method: 'POST', body: JSON.stringify({ email, password: v.mdp, data: donnees }) });
+        const nouvelId = c.ok && c.corps && (c.corps.user ? c.corps.user.id : c.corps.id);
+        if (!nouvelId) return AOM.message(zone, (c.corps && (c.corps.msg || c.corps.error_description || c.corps.message)) || AOM.erreurTexte(c), true);
+        const champs = { nom: v.nom, prenom: v.prenom || null, role: v.role }; if (!brut.includes('@')) champs.telephone = '+' + chiffres;
+        const r = await AOM.patch('profiles', 'id=eq.' + nouvelId, champs);
+        if (!r.ok) return AOM.message(zone, 'Compte créé, mais le rôle n\'a pas pu être appliqué : change-le dans la liste. ' + AOM.erreurTexte(r), true);
+        AOM.message(zone, 'Compte créé. Donne-lui son identifiant et son mot de passe provisoire.');
+        users.unshift({ id: nouvelId, nom: v.nom, prenom: v.prenom, telephone: champs.telephone || null, email, role: v.role, numero: null, created_at: new Date().toISOString() });
+        dessiner();
+      };
       document.getElementById('rech').oninput = dessiner;
       document.getElementById('chips').onclick = (e) => { const b = e.target.closest('button[data-f]'); if (b) { filtre = b.dataset.f; dessiner(); } };
       document.getElementById('liste-u').onchange = async (e) => {
