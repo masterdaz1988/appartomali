@@ -156,7 +156,8 @@ async function vueProfil(s, message) {
           <li><span class="menu-item"><button type="button" aria-disabled="true" tabindex="-1">Mes réservations <span class="bientot">Bientôt</span></button></span></li>
           <li><button type="button" aria-disabled="true" tabindex="-1">Mes favoris <span class="bientot">Bientôt</span></button></li>
           ${p.role === 'admin' ? '<li><a href="admin.html">Tableau de bord admin</a></li>' : ''}
-          ${pro && p.role !== 'admin' ? '<li><button type="button" aria-disabled="true" tabindex="-1">Mon espace ' + esc((ROLES[p.role] || '').toLowerCase()) + ' <span class="bientot">Dans l\'application</span></button></li>' : ''}
+          ${p.role === 'proprietaire' ? '<li><a href="proprietaire.html">Mon espace propriétaire</a></li>' : ''}
+          ${pro && p.role !== 'admin' && p.role !== 'proprietaire' ? '<li><button type="button" aria-disabled="true" tabindex="-1">Mon espace ' + esc((ROLES[p.role] || '').toLowerCase()) + ' <span class="bientot">Dans l\'application</span></button></li>' : ''}
           <li><button type="button" id="sortir">Me déconnecter</button></li>
         </ul>
       </aside>
