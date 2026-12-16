@@ -91,6 +91,7 @@
   .accueil { max-width: 1600px; margin: 0 auto; padding: 30px 16px 6px; }
   @media (min-width: 1100px) { .accueil, .banniere, .titre-liste, .bloc, .rangee-tete, .rail { padding-left: 32px; padding-right: 32px; } .rail { padding-top: 22px; } }
   .accueil h1 { font-family: 'Avenir Next', 'Segoe UI', 'Helvetica Neue', system-ui, sans-serif; font-weight: 800; letter-spacing: -0.025em; font-size: clamp(30px, 6.4vw, 50px); line-height: 1.12; max-width: 720px; }
+  @media (min-width: 720px) { .accueil h1 { max-width: none; white-space: nowrap; font-size: clamp(30px, 4.4vw, 56px); } }
   .accueil > p { margin: 10px 0 22px; font-size: 17px; color: var(--gris); }
   .recherche { display: grid; grid-template-columns: repeat(3, 1fr) auto; gap: 12px; align-items: end; background: #fff; border: 1px solid var(--bord); border-radius: 16px; padding: 14px; }
   .recherche label { font-size: 13px; font-weight: 700; color: var(--gris); display: flex; flex-direction: column; gap: 4px; }
