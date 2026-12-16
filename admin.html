@@ -45,7 +45,18 @@ const lignesHisto = (h, titre) => h.map((x) => [esc(titre[x.appartement_id] || '
 const ROLES = { client: 'Client', proprietaire: 'Propriétaire', gerant: 'Gérant', agent: 'Agent (service client)', admin: 'Administrateur' };
 AOM.demarrer('Administration', ['admin'], async (moi) => {
   const page = document.getElementById('page');
-  page.innerHTML = `<h1>Administration</h1><p class="sous">Toutes tes options de gestion. La modification des photos et la suppression d'un appartement restent dans l'application.</p><div id="corps"></div>`;
+  page.innerHTML = `<div class="tete-sp"><h1>Administration</h1><div class="solde-mois" id="solde-mois" aria-live="polite"><span>Commission du mois en cours</span><b>…</b></div></div><p class="sous">Toutes tes options de gestion. La modification des photos et la suppression d'un appartement restent dans l'application.</p><div id="corps"></div>`;
+  (async () => {
+    const z = document.getElementById('solde-mois'); if (!z) return;
+    try {
+      const d = new Date(); const debut = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), 1)).toISOString();
+      const [resas, reg] = await Promise.all([AOM.get('/rest/v1/reservations?statut=eq.payee&paye_at=gte.' + encodeURIComponent(debut) + '&select=montant&limit=5000'), AOM.get('/rest/v1/reglages?id=eq.1&select=part_gerant')]);
+      if (!resas) throw new Error('x');
+      const part = reg && reg[0] && reg[0].part_gerant != null ? Number(reg[0].part_gerant) : 90;
+      const ca = resas.reduce((n, r) => n + r.montant, 0); const pg = resas.reduce((n, r) => n + Math.round((r.montant * part) / 100), 0);
+      z.querySelector('b').textContent = f(ca - pg) + ' F CFA';
+    } catch (e) { z.querySelector('b').textContent = '—'; }
+  })();
   const nomDe = (p) => p ? esc([p.prenom, p.nom].filter(Boolean).join(' ') || 'Sans nom') : '—';
   const boutonsAdmin = (a) => (a.statut_occupation === 'occupe'
     ? `<button type="button" class="btn plein-vert petit" data-act="libre" data-id="${a.id}">Marquer Disponible</button>`
