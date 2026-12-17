@@ -281,17 +281,28 @@ AOM.demarrer('Administration', ['admin'], async (moi) => {
           <label class="ch">Destinataires<select id="m-role" class="sel"><option value="">Tout le monde</option><option value="client">Tous les clients</option><option value="proprietaire">Tous les propriétaires</option><option value="gerant">Tous les gérants</option><option value="agent">Tous les agents</option></select></label>
           <label class="ch">Titre<input id="m-titre" type="text" maxlength="120" placeholder="Ex. Nouvelle version de l'application"></label>
           <label class="ch">Message<textarea id="m-corps" rows="4" maxlength="1000" style="width:100%;font:inherit;padding:10px;border:1.5px solid #cfc7b2;border-radius:10px"></textarea></label>
+          <label style="display:flex;gap:10px;align-items:center;min-height:44px"><input id="m-mail" type="checkbox" style="width:22px;height:22px"> <span>Envoyer aussi par e-mail <small style="display:block;color:#6b6556">Seules les personnes qui ont une adresse e-mail le recevront.</small></span></label>
           <div><button type="submit" class="btn or">Envoyer</button></div></form></section><div class="msg-zone"></div>`;
       document.getElementById('form-msg').onsubmit = async (e) => {
         e.preventDefault();
         const role = document.getElementById('m-role').value; const titre = document.getElementById('m-titre').value.trim(); const corps = document.getElementById('m-corps').value.trim();
         if (!titre) return AOM.message(zone, 'Écris un titre.', true);
         const qui = role ? document.getElementById('m-role').selectedOptions[0].text.toLowerCase() : 'tous les comptes';
-        if (!(await AOM.confirmer('Envoyer ce message ?', '« ' + titre + ' »\nÀ : ' + qui + '.\nIl ne pourra pas être retiré.', 'Envoyer'))) return;
+        const veutMail = document.getElementById('m-mail').checked;
+        const fn = (corpsJ) => fetch('https://facfdjfnonlebwasoedo.supabase.co/functions/v1/envoyer-message-admin', { method: 'POST', headers: { apikey: 'sb_publishable_tBKk8vgHrZzG8lJlTdubAQ_RQXVm70i', Authorization: 'Bearer ' + AOM.s.access, 'Content-Type': 'application/json' }, body: JSON.stringify(corpsJ) }).then((x) => x.json()).catch(() => null);
+        let infoMail = '';
+        if (veutMail) {
+          const ap = await fn({ role: role || null, apercu: true });
+          if (!ap || ap.avec_email === undefined) return AOM.message(zone, 'Impossible de préparer l\'envoi par e-mail. Rien n\'a été envoyé.', true);
+          infoMail = '\nE-mail : ' + ap.avec_email + ' personne' + (ap.avec_email > 1 ? 's' : '') + ' (' + ap.sans_email + ' sans e-mail, notification seulement).';
+        }
+        if (!(await AOM.confirmer('Envoyer ce message ?', '« ' + titre + ' »\nÀ : ' + qui + '.' + infoMail + '\nIl ne pourra pas être retiré.', 'Envoyer'))) return;
         const r = await AOM.rpc('diffuser_notification', { p_role: role || null, p_titre: titre, p_corps: corps || null });
         if (!r.ok) return AOM.message(zone, (r.corps && r.corps.message) || AOM.erreurTexte(r), true);
-        document.getElementById('m-titre').value = ''; document.getElementById('m-corps').value = '';
-        AOM.message(zone, 'Envoyé à ' + r.corps + ' personne' + (r.corps > 1 ? 's' : '') + '.');
+        let txt = 'Envoyé à ' + r.corps + ' personne' + (r.corps > 1 ? 's' : '') + ' (notification).';
+        if (veutMail) { const m = await fn({ role: role || null, titre, corps }); txt += m && m.envoyes !== undefined ? ' E-mail : ' + m.envoyes + ' envoyé' + (m.envoyes > 1 ? 's' : '') + (m.echecs ? ', ' + m.echecs + ' en échec' : '') + '.' : ' L\'e-mail n\'a pas pu partir.'; }
+        document.getElementById('m-titre').value = ''; document.getElementById('m-corps').value = ''; document.getElementById('m-mail').checked = false;
+        AOM.message(zone, txt);
       };
     } },
     { id: 'journal', label: 'Journal', rendu: async (zone) => {

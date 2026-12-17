@@ -128,7 +128,7 @@ function vueAcces(mode, message) {
       <div id="msg" role="alert"></div>
       <form id="f" novalidate>
         ${ins ? '<label class="ch">Nom complet<input id="nom" autocomplete="name"></label>' : ''}
-        <label class="ch">Numéro de téléphone<input id="tel" type="tel" inputmode="tel" autocomplete="tel" placeholder="Ex. 70 00 00 00"></label>
+        ${ins ? '<label class="ch">Numéro de téléphone<input id="tel" type="tel" inputmode="tel" autocomplete="tel" placeholder="Ex. 70 00 00 00"></label>' : '<label class="ch">Téléphone ou e-mail<input id="tel" type="text" inputmode="email" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="Ex. 70 00 00 00 ou nom@exemple.com"></label>'}
         ${ins ? '<label class="ch">Adresse e-mail (facultatif)<input id="mail" type="email" inputmode="email" autocomplete="email" placeholder="Ex. nom@exemple.com"></label>' : ''}
         <label class="ch">Mot de passe<input id="mdp" type="password" autocomplete="${ins ? 'new-password' : 'current-password'}"></label>
         ${ins ? '<p class="aide">8 caractères minimum, avec des lettres et des chiffres.</p><label class="ch">Confirme le mot de passe<input id="mdp2" type="password" autocomplete="new-password"></label>' : ''}
@@ -143,7 +143,8 @@ function vueAcces(mode, message) {
   document.getElementById('f').onsubmit = async (e) => {
     e.preventDefault();
     const tel = document.getElementById('tel').value, mdp = document.getElementById('mdp').value;
-    if (tel.replace(/\D/g, '').length < 8 && !tel.includes('@')) return erreur('Renseigne un numéro de téléphone valide.');
+    if (ins && tel.includes('@')) return erreur('Renseigne ton numéro de téléphone. L\'e-mail se met dans le champ facultatif.');
+    if (tel.replace(/\D/g, '').length < 8 && !tel.includes('@')) return erreur(ins ? 'Renseigne un numéro de téléphone valide.' : 'Renseigne ton numéro de téléphone ou ton adresse e-mail.');
     const b = document.getElementById('ok'); b.disabled = true;
     if (ins) {
       const nom = document.getElementById('nom').value.trim();
