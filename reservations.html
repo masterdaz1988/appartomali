@@ -116,7 +116,18 @@ async function demarrer() {
     page.innerHTML = `<a class="lien-retour" href="#" id="retour-r">← Mes réservations</a><h1>Ton reçu</h1><p class="sous">À présenter au gérant</p>
       <div class="recu-noir"><span>Réservation payée</span><b>${f(x.montant)} F</b><small>Le code QR d'arrivée se trouve dans l'application.</small></div>
       <div class="resa" style="margin-top:14px"><div class="ligne-r"><span>Appartement</span><b>${esc(a ? a.titre : 'Appartement')}</b></div><div class="ligne-r"><span>Arrivée</span><b>${x.debut ? date(x.debut) : '—'}</b></div><div class="ligne-r"><span>Départ</span><b>${x.fin ? date(x.fin) : '—'}</b></div><div class="ligne-r"><span>Réservation</span><b>AOM-R-${String(x.numero).padStart(6, '0')}</b></div></div>
-      <p style="margin-top:14px"><button type="button" class="btn or" style="width:100%" onclick="window.print()">Imprimer ou enregistrer le reçu</button></p>`;
+      <p style="margin-top:14px"><button type="button" class="btn or" style="width:100%" onclick="window.print()">Imprimer ou enregistrer le reçu</button></p>
+      <p style="margin-top:8px"><button type="button" class="btn-recu" id="mail-r" style="width:100%">Recevoir le reçu par e-mail</button></p><p class="sous" id="mail-msg" role="status" style="margin-top:8px"></p>`;
+    document.getElementById('mail-r').onclick = async (e) => {
+      const bt = e.currentTarget, msg = document.getElementById('mail-msg'); bt.disabled = true; msg.textContent = 'Envoi en cours…';
+      try {
+        const se = lire(); const r = await fetch(URL_SB + '/functions/v1/envoyer-recu', { method: 'POST', headers: hdr(se && se.access), body: JSON.stringify({ reservation_id: x.id }) });
+        let c = null; try { c = await r.json(); } catch (er) {}
+        if (c && c.envoye) msg.textContent = 'Reçu envoyé. Vérifie ta boîte e-mail.';
+        else if (c && c.raison) { msg.textContent = 'Aucune adresse e-mail sur ton profil. Ajoute-la dans Mon profil.'; bt.disabled = false; }
+        else { msg.textContent = 'Envoi impossible pour le moment. Réessaie plus tard.'; bt.disabled = false; }
+      } catch (er) { msg.textContent = 'Envoi impossible pour le moment. Réessaie plus tard.'; bt.disabled = false; }
+    };
     document.getElementById('retour-r').onclick = (e) => { e.preventDefault(); ecran(); };
   };
   const ecran = () => {
