@@ -247,7 +247,7 @@ async function apresConnexion() {
 async function demarrer() {
   const s = await sessionValide();
   if (new URLSearchParams(location.search).get('sortir') === '1') { if (s) return sortir(s); memo('aom_role', null); memo('aom_nom', null); memo('aom_num', null); history.replaceState(null, '', 'compte.html'); return vueAcces('connexion', 'Tu es déconnecté.'); }
-  if (s) vueProfil(s); else vueAcces('connexion');
+  if (s) vueProfil(s); else vueAcces(new URLSearchParams(location.search).get('mode') === 'inscription' ? 'inscription' : 'connexion');
 }
 demarrer();
 </script>
