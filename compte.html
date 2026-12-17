@@ -162,7 +162,8 @@ function vueAcces(mode, message) {
       }
       return vueAcces('connexion', 'Compte créé. Connecte-toi pour continuer.');
     }
-    const r = await appel('/auth/v1/token?grant_type=password', { method: 'POST', body: JSON.stringify({ email: versEmail(tel), password: mdp }) });
+    let r = await appel('/auth/v1/token?grant_type=password', { method: 'POST', body: JSON.stringify({ email: versEmail(tel), password: mdp }) });
+    if (!r.ok && tel.includes('@')) { const r2 = await appel('/functions/v1/connexion-email', { method: 'POST', body: JSON.stringify({ ident: tel, password: mdp }) }); if (r2.ok && r2.corps && r2.corps.access_token) r = r2; }
     if (!r.ok) { b.disabled = false; return erreur(traduire(r.corps && (r.corps.msg || r.corps.error_description || r.corps.message))); }
     garder(r.corps); apresConnexion();
   };
