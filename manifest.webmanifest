@@ -1,0 +1,16 @@
+{
+  "name": "Appart'O Mali",
+  "short_name": "Appart'O",
+  "description": "Appartements meublés à Bamako : voir, réserver et payer.",
+  "lang": "fr",
+  "start_url": "/index.html?source=pwa",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#1B1B1B",
+  "theme_color": "#1B1B1B",
+  "icons": [
+    { "src": "pwa-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "pwa-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}
