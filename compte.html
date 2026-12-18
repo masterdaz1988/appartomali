@@ -65,6 +65,48 @@
   .menu .bientot { color: var(--gris); font-weight: 500; font-size: 13px; }
   .menu [aria-disabled="true"] { opacity: .7; cursor: default; }
   .menu [aria-disabled="true"]:hover { border-color: var(--bord); }
+
+  /* Écran d'accueil / connexion */
+  body.acces .entete { display: none; }
+  body.acces main.cpt { max-width: none; padding: 0; min-height: 0; }
+  .ecran { position: relative; max-width: 460px; margin: 0 auto; background: #fff; min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
+  @media (min-width: 560px) { body.acces { background: #EAE4D4; } .ecran { margin: 24px auto; min-height: 0; border-radius: 34px; box-shadow: 0 24px 60px rgba(27,27,27,.22); } }
+  .ecran .photo { position: relative; flex: 0 0 auto; height: 330px; background: #2B2418 center/cover no-repeat; transition: height .25s; }
+  .ecran.form .photo { height: 190px; }
+  .ecran .photo::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(27,27,27,.28) 0%, rgba(27,27,27,.55) 100%); }
+  .ecran .identite { position: absolute; z-index: 2; left: 0; right: 0; bottom: 56px; display: flex; flex-direction: column; align-items: center; gap: 8px; color: #fff; text-align: center; }
+  .ecran .rond { width: 104px; height: 104px; border-radius: 52px; background: #1B1B1B; border: 3px solid #EE9C24; display: flex; align-items: center; justify-content: center; box-shadow: 0 8px 22px rgba(0,0,0,.35); overflow: hidden; }
+  .ecran.form .rond { width: 76px; height: 76px; border-radius: 38px; }
+  .ecran .rond img { width: 86%; height: 86%; object-fit: contain; }
+  .ecran .identite b { font: 800 26px/1.1 'Avenir Next', 'Segoe UI', system-ui, sans-serif; letter-spacing: .01em; text-shadow: 0 2px 10px rgba(0,0,0,.45); }
+  .ecran .identite span { font-size: 14px; color: #F3F1E8; text-shadow: 0 2px 10px rgba(0,0,0,.45); }
+  .ecran.form .identite span { display: none; }
+  .ecran.form .identite { bottom: 40px; }
+  .ecran .langue { position: absolute; z-index: 3; top: 14px; right: 14px; display: flex; background: rgba(27,27,27,.62); border: 1px solid rgba(255,255,255,.3); border-radius: 20px; padding: 3px; }
+  .ecran .langue button { min-width: 44px; height: 34px; border: 0; border-radius: 17px; background: transparent; color: #fff; font-weight: 700; font-size: 14px; cursor: pointer; }
+  .ecran .langue button[aria-pressed="true"] { background: #EE9C24; color: #1B1B1B; }
+  .ecran .langue button:focus-visible, .ecran .retour:focus-visible, .ecran .lien:focus-visible { outline: 3px solid #EE9C24; outline-offset: 2px; }
+  .ecran .retour { position: absolute; z-index: 3; top: 14px; left: 14px; height: 38px; padding: 0 14px; border-radius: 19px; border: 1px solid rgba(255,255,255,.3); background: rgba(27,27,27,.62); color: #fff; font-weight: 700; font-size: 14px; cursor: pointer; }
+  .ecran .feuille { position: relative; z-index: 4; flex: 1 1 auto; margin-top: -44px; background: #fff; border-top-left-radius: 50% 44px; border-top-right-radius: 50% 44px; padding: 34px 26px 26px; }
+  .ecran .feuille h1 { margin: 0 0 8px; text-align: center; font: 800 clamp(30px, 9vw, 38px)/1.1 'Avenir Next', 'Segoe UI', system-ui, sans-serif; letter-spacing: .02em; color: #2B2B2B; text-transform: uppercase; }
+  .ecran .feuille h1.petit { font-size: 24px; text-transform: none; letter-spacing: -.01em; }
+  .ecran .accroche { margin: 0 0 24px; text-align: center; color: var(--gris); font-size: 15px; line-height: 1.5; }
+  .ecran .gros { display: flex; align-items: center; justify-content: center; width: 100%; height: 54px; border-radius: 27px; font: 700 17px 'Avenir Next', 'Segoe UI', system-ui, sans-serif; cursor: pointer; text-decoration: none; margin-bottom: 12px; }
+  .ecran .gros.noir { background: #1B1B1B; color: #fff; border: 2px solid #1B1B1B; }
+  .ecran .gros.noir:hover { background: #EE9C24; border-color: #EE9C24; color: #1B1B1B; }
+  .ecran .gros.contour { background: #fff; color: #1B1B1B; border: 1.5px solid #CFC7B3; }
+  .ecran .gros.contour:hover { border-color: #1B1B1B; }
+  .ecran .gros:focus-visible { outline: 3px solid #EE9C24; outline-offset: 3px; }
+  .ecran .gros[disabled] { opacity: .6; cursor: default; }
+  .ecran .pro { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--bord); text-align: center; }
+  .ecran .pro p { margin: 0 0 4px; font-weight: 700; font-size: 14px; }
+  .ecran .pro .aide { margin: 0 0 10px; }
+  .ecran .lien { display: block; margin: 14px auto 0; background: none; border: 0; color: var(--noir); font-weight: 700; font-size: 14px; text-decoration: underline; cursor: pointer; text-align: center; }
+  .ecran .petit-lien { display: block; text-align: center; margin-top: 14px; font-size: 14px; color: var(--gris); }
+  .ecran form { margin-top: 18px; }
+  .ecran label.ch input { height: 50px; border-radius: 14px; }
+  .ecran .pied-ecran { margin-top: 20px; font-size: 12px; text-align: center; color: var(--gris); }
+  .ecran .pied-ecran a { color: var(--gris); margin: 0 6px; }
 </style>
 </head>
 <body>
@@ -81,13 +123,48 @@ const versEmail = (i) => { const t = i.trim(); return t.includes('@') ? t.toLowe
 const enteteSb = (jeton) => ({ apikey: CLE, Authorization: 'Bearer ' + (jeton || CLE), 'Content-Type': 'application/json' });
 const lire = () => { try { return JSON.parse(localStorage.getItem('aom_session') || 'null'); } catch (e) { return null; } };
 const ecrire = (s) => { try { s ? localStorage.setItem('aom_session', JSON.stringify(s)) : localStorage.removeItem('aom_session'); } catch (e) {} };
+const LANGUES = ['fr', 'en'];
+let LANG = 'fr'; try { const l = localStorage.getItem('aom_lang'); if (LANGUES.includes(l)) LANG = l; } catch (e) {}
+const TXT = {
+  fr: {
+    tagline: 'Appartements meublés à Bamako', bienvenue: 'Bienvenue', accroche: 'Trouve ton prochain appartement et sens-toi chez toi.<br>Là où le confort rejoint la simplicité.',
+    connexion: 'Connexion', creer: 'Créer un compte', retour: '← Retour', voir: 'Voir les appartements',
+    titreCon: 'Content de te revoir', titreIns: 'Crée ton compte', accCon: 'Connecte-toi avec ton numéro de téléphone ou ton e-mail.', accIns: 'Quelques informations suffisent pour réserver.',
+    tel: 'Numéro de téléphone', telMail: 'Téléphone ou e-mail', phTel: 'Ex. 70 00 00 00', phTelMail: 'Ex. 70 00 00 00 ou nom@exemple.com', nom: 'Nom complet', mail: 'Adresse e-mail (facultatif)', phMail: 'Ex. nom@exemple.com',
+    mdp: 'Mot de passe', mdp2: 'Confirme le mot de passe', aideMdp: '8 caractères minimum, avec des lettres et des chiffres.', seConnecter: 'Me connecter', creerMon: 'Créer mon compte',
+    pasCompte: 'Pas encore de compte ? Créer un compte', dejaCompte: 'Déjà un compte ? Se connecter',
+    aidePro: 'Les comptes propriétaire et gérant se créent dans l\'application.', proTitre: 'Vous êtes propriétaire d\'un appartement ?', proTexte: 'Contactez notre service client : nous vous inscrivons sur la plateforme.', contact: 'Contactez-nous',
+    mailSujet: 'Propriétaire : inscription sur Appart\'O Mali', mailCorps: 'Bonjour,\n\nJe suis propriétaire d\'un appartement et je souhaite être inscrit sur la plateforme.\n\nNom :\nTéléphone :\nQuartier de l\'appartement :\n\nMerci.',
+    eEmailIns: 'Renseigne ton numéro de téléphone. L\'e-mail se met dans le champ facultatif.', eTel: 'Renseigne un numéro de téléphone valide.', eTelMail: 'Renseigne ton numéro de téléphone ou ton adresse e-mail.',
+    eNom: 'Renseigne ton nom.', eMdp: 'Le mot de passe doit contenir au moins 8 caractères, avec des lettres et des chiffres.', eMail: 'Cette adresse e-mail ne semble pas valide. Corrige-la ou laisse le champ vide.', eMdp2: 'Les deux mots de passe ne sont pas identiques.',
+    cree: 'Compte créé. Connecte-toi pour continuer.', deconnecte: 'Tu es déconnecté.',
+    tInvalid: 'Numéro ou mot de passe incorrect.', tExiste: 'Un compte existe déjà avec ce numéro. Connecte-toi.', tEssais: 'Trop d\'essais. Réessaie dans quelques minutes.', tErreur: 'Une erreur est survenue. Réessaie dans un instant.',
+    mentions: 'Mentions légales', conditions: 'Conditions', confid: 'Confidentialité', langue: 'Langue'
+  },
+  en: {
+    tagline: 'Furnished apartments in Bamako', bienvenue: 'Welcome', accroche: 'Find your next apartment and feel at home.<br>Where comfort meets simplicity.',
+    connexion: 'Log in', creer: 'Sign up', retour: '← Back', voir: 'Browse apartments',
+    titreCon: 'Welcome back', titreIns: 'Create your account', accCon: 'Log in with your phone number or your e-mail.', accIns: 'A few details are enough to book.',
+    tel: 'Phone number', telMail: 'Phone or e-mail', phTel: 'E.g. 70 00 00 00', phTelMail: 'E.g. 70 00 00 00 or name@example.com', nom: 'Full name', mail: 'E-mail address (optional)', phMail: 'E.g. name@example.com',
+    mdp: 'Password', mdp2: 'Confirm password', aideMdp: 'At least 8 characters, with letters and numbers.', seConnecter: 'Log in', creerMon: 'Create my account',
+    pasCompte: 'No account yet? Sign up', dejaCompte: 'Already have an account? Log in',
+    aidePro: 'Owner and manager accounts are created in the app.', proTitre: 'Are you an apartment owner?', proTexte: 'Contact our customer service: we will register you on the platform.', contact: 'Contact us',
+    mailSujet: 'Owner: registration on Appart\'O Mali', mailCorps: 'Hello,\n\nI own an apartment and would like to be registered on the platform.\n\nName:\nPhone:\nApartment neighbourhood:\n\nThank you.',
+    eEmailIns: 'Enter your phone number. The e-mail goes in the optional field.', eTel: 'Enter a valid phone number.', eTelMail: 'Enter your phone number or your e-mail address.',
+    eNom: 'Enter your name.', eMdp: 'The password must have at least 8 characters, with letters and numbers.', eMail: 'This e-mail address does not look valid. Fix it or leave the field empty.', eMdp2: 'The two passwords do not match.',
+    cree: 'Account created. Log in to continue.', deconnecte: 'You are logged out.',
+    tInvalid: 'Wrong phone number or password.', tExiste: 'An account already exists with this number. Log in.', tEssais: 'Too many attempts. Try again in a few minutes.', tErreur: 'Something went wrong. Please try again in a moment.',
+    mentions: 'Legal notice', conditions: 'Terms', confid: 'Privacy', langue: 'Language'
+  }
+};
+const t = (k) => TXT[LANG][k];
 const traduire = (m) => {
   m = String(m || '').toLowerCase();
-  if (m.includes('invalid login')) return 'Numéro ou mot de passe incorrect.';
-  if (m.includes('already registered') || m.includes('already been registered')) return 'Un compte existe déjà avec ce numéro. Connecte-toi.';
-  if (m.includes('password')) return 'Le mot de passe doit contenir au moins 8 caractères, avec des lettres et des chiffres.';
-  if (m.includes('rate') || m.includes('too many')) return 'Trop d\'essais. Réessaie dans quelques minutes.';
-  return 'Une erreur est survenue. Réessaie dans un instant.';
+  if (m.includes('invalid login')) return t('tInvalid');
+  if (m.includes('already registered') || m.includes('already been registered')) return t('tExiste');
+  if (m.includes('password')) return t('eMdp');
+  if (m.includes('rate') || m.includes('too many')) return t('tEssais');
+  return t('tErreur');
 };
 async function appel(chemin, opts, jeton) {
   const r = await fetch(URL_SB + chemin, { ...opts, headers: { ...enteteSb(jeton), ...(opts && opts.headers) } });
@@ -123,50 +200,60 @@ async function bandeauPhoto(titre, sous, raccourcis) {
   if (raccourcis) { const r = document.createElement('nav'); r.className = 'raccourcis'; r.setAttribute('aria-label', 'Raccourcis'); r.innerHTML = '<a href="favoris.html"><span aria-hidden="true">♥</span>Mes favoris</a><a href="reservations.html"><span aria-hidden="true">📅</span>Mes réservations</a><a href="notifications.html"><span aria-hidden="true">🔔</span>Notifications</a>'; mise.parentNode.insertBefore(r, mise); }
 }
 
-const CONTACT_PROP = 'mailto:appartomali@gmail.com?subject=' + encodeURIComponent("Propriétaire : inscription sur Appart'O Mali") + '&body=' + encodeURIComponent('Bonjour,\n\nJe suis propriétaire d\'un appartement et je souhaite être inscrit sur la plateforme.\n\nNom :\nTéléphone :\nQuartier de l\'appartement :\n\nMerci.');
+const contactProp = () => 'mailto:appartomali@gmail.com?subject=' + encodeURIComponent(t('mailSujet')) + '&body=' + encodeURIComponent(t('mailCorps'));
 function vueAcces(mode, message) {
-  const ins = mode === 'inscription';
-  page.innerHTML = `
-    <h1>Mon profil</h1>
-    <div class="mise"><div class="boite" style="max-width:520px">
-      <div class="onglets" role="tablist">
-        <button type="button" role="tab" id="t-con" aria-selected="${!ins}">Connexion</button>
-        <button type="button" role="tab" id="t-ins" aria-selected="${ins}">Créer un compte</button>
-      </div>
-      ${message ? `<div class="ok" role="status">${esc(message)}</div>` : ''}
+  document.body.classList.add('acces');
+  document.documentElement.lang = LANG;
+  const accueil = mode === 'accueil', ins = mode === 'inscription';
+  const langue = `<div class="langue" role="group" aria-label="${esc(t('langue'))}"><button type="button" data-l="fr" aria-pressed="${LANG === 'fr'}">FR</button><button type="button" data-l="en" aria-pressed="${LANG === 'en'}">EN</button></div>`;
+  const haut = `<div class="photo" id="photo">${accueil ? '' : `<button type="button" class="retour" id="retour">${esc(t('retour'))}</button>`}${langue}<div class="identite"><div class="rond"><img src="logo-400.png" alt="Appart'O Mali"></div><b>Appart'O Mali</b><span>${esc(t('tagline'))}</span></div></div>`;
+  const pied = `<div class="pied-ecran"><a href="mentions-legales.html">${esc(t('mentions'))}</a><a href="conditions.html">${esc(t('conditions'))}</a><a href="confidentialite.html">${esc(t('confid'))}</a></div>`;
+  const pro = `<div class="pro"><p>${esc(t('proTitre'))}</p><p class="aide">${esc(t('proTexte'))}</p><a class="gros contour" id="contact-prop" style="margin-bottom:0" href="${esc(contactProp())}">${esc(t('contact'))}</a></div>`;
+  let feuille;
+  if (accueil) {
+    feuille = `<div class="feuille"><h1>${esc(t('bienvenue'))}</h1><p class="accroche">${t('accroche')}</p>
+      <button type="button" class="gros noir" id="b-con">${esc(t('connexion'))}</button>
+      <button type="button" class="gros contour" id="b-ins">${esc(t('creer'))}</button>
+      <a class="petit-lien" href="./">${esc(t('voir'))}</a>${pro}${pied}</div>`;
+  } else {
+    feuille = `<div class="feuille"><h1 class="petit">${esc(ins ? t('titreIns') : t('titreCon'))}</h1><p class="accroche" style="margin-bottom:0">${esc(ins ? t('accIns') : t('accCon'))}</p>
+      ${message ? `<div class="ok" role="status" style="margin-top:14px">${esc(message)}</div>` : ''}
       <div id="msg" role="alert"></div>
       <form id="f" novalidate>
-        ${ins ? '<label class="ch">Nom complet<input id="nom" autocomplete="name"></label>' : ''}
-        ${ins ? '<label class="ch">Numéro de téléphone<input id="tel" type="tel" inputmode="tel" autocomplete="tel" placeholder="Ex. 70 00 00 00"></label>' : '<label class="ch">Téléphone ou e-mail<input id="tel" type="text" inputmode="email" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="Ex. 70 00 00 00 ou nom@exemple.com"></label>'}
-        ${ins ? '<label class="ch">Adresse e-mail (facultatif)<input id="mail" type="email" inputmode="email" autocomplete="email" placeholder="Ex. nom@exemple.com"></label>' : ''}
-        <label class="ch">Mot de passe<input id="mdp" type="password" autocomplete="${ins ? 'new-password' : 'current-password'}"></label>
-        ${ins ? '<p class="aide">8 caractères minimum, avec des lettres et des chiffres.</p><label class="ch">Confirme le mot de passe<input id="mdp2" type="password" autocomplete="new-password"></label>' : ''}
-        <button class="btn or plein" id="ok" type="submit">${ins ? 'Créer mon compte' : 'Me connecter'}</button>
+        ${ins ? `<label class="ch">${esc(t('nom'))}<input id="nom" autocomplete="name"></label>` : ''}
+        ${ins ? `<label class="ch">${esc(t('tel'))}<input id="tel" type="tel" inputmode="tel" autocomplete="tel" placeholder="${esc(t('phTel'))}"></label>` : `<label class="ch">${esc(t('telMail'))}<input id="tel" type="text" inputmode="email" autocomplete="username" autocapitalize="none" placeholder="${esc(t('phTelMail'))}"></label>`}
+        ${ins ? `<label class="ch">${esc(t('mail'))}<input id="mail" type="email" inputmode="email" autocomplete="email" placeholder="${esc(t('phMail'))}"></label>` : ''}
+        <label class="ch">${esc(t('mdp'))}<input id="mdp" type="password" autocomplete="${ins ? 'new-password' : 'current-password'}"></label>
+        ${ins ? `<p class="aide">${esc(t('aideMdp'))}</p><label class="ch">${esc(t('mdp2'))}<input id="mdp2" type="password" autocomplete="new-password"></label>` : ''}
+        <button class="gros noir" id="ok" type="submit">${esc(ins ? t('creerMon') : t('seConnecter'))}</button>
       </form>
-      <p class="aide" style="margin:14px 0 0">Les comptes propriétaire et gérant se créent dans l'application.</p>
-      <div style="margin-top:18px;padding-top:16px;border-top:1px solid var(--bord)">
-        <p style="margin:0 0 10px;font-weight:700">Vous êtes propriétaire d'un appartement ?</p>
-        <p class="aide" style="margin:0 0 12px">Contactez notre service client : nous vous inscrivons sur la plateforme.</p>
-        <a class="btn contour plein" id="contact-prop" style="display:flex;align-items:center;justify-content:center;text-decoration:none;font-weight:700;border-radius:25px" href="${CONTACT_PROP}">Contactez-nous</a>
-      </div>
-    </div></div>`;
-  bandeauPhoto('Connecte-toi pour réserver', 'Appartements meublés à Bamako', false);
-  document.getElementById('t-con').onclick = () => vueAcces('connexion');
-  document.getElementById('t-ins').onclick = () => vueAcces('inscription');
-  const erreur = (t) => { document.getElementById('msg').innerHTML = `<div class="erreur">${esc(t)}</div>`; };
+      <button type="button" class="lien" id="bascule">${esc(ins ? t('dejaCompte') : t('pasCompte'))}</button>
+      <p class="aide" style="text-align:center;margin:14px 0 0">${esc(t('aidePro'))}</p>${pro}${pied}</div>`;
+  }
+  page.innerHTML = `<div class="ecran${accueil ? '' : ' form'}">${haut}${feuille}</div>`;
+  photoAccueil().then((u) => { const ph = document.getElementById('photo'); if (u && ph) ph.style.backgroundImage = "url('" + u.replace(/'/g, '%27') + "')"; });
+  page.querySelectorAll('.langue button').forEach((b) => { b.onclick = () => { LANG = b.dataset.l; try { localStorage.setItem('aom_lang', LANG); } catch (e) {} vueAcces(mode); }; });
+  if (accueil) {
+    document.getElementById('b-con').onclick = () => vueAcces('connexion');
+    document.getElementById('b-ins').onclick = () => vueAcces('inscription');
+    return;
+  }
+  document.getElementById('retour').onclick = () => vueAcces('accueil');
+  document.getElementById('bascule').onclick = () => vueAcces(ins ? 'connexion' : 'inscription');
+  const erreur = (m) => { document.getElementById('msg').innerHTML = `<div class="erreur" style="margin-top:14px">${esc(m)}</div>`; };
   document.getElementById('f').onsubmit = async (e) => {
     e.preventDefault();
     const tel = document.getElementById('tel').value, mdp = document.getElementById('mdp').value;
-    if (ins && tel.includes('@')) return erreur('Renseigne ton numéro de téléphone. L\'e-mail se met dans le champ facultatif.');
-    if (tel.replace(/\D/g, '').length < 8 && !tel.includes('@')) return erreur(ins ? 'Renseigne un numéro de téléphone valide.' : 'Renseigne ton numéro de téléphone ou ton adresse e-mail.');
+    if (ins && tel.includes('@')) return erreur(t('eEmailIns'));
+    if (tel.replace(/\D/g, '').length < 8 && !tel.includes('@')) return erreur(ins ? t('eTel') : t('eTelMail'));
     const b = document.getElementById('ok'); b.disabled = true;
     if (ins) {
       const nom = document.getElementById('nom').value.trim();
-      if (!nom) { b.disabled = false; return erreur('Renseigne ton nom.'); }
-      if (mdp.length < 8 || !/[A-Za-z]/.test(mdp) || !/\d/.test(mdp)) { b.disabled = false; return erreur('Le mot de passe doit contenir au moins 8 caractères, avec des lettres et des chiffres.'); }
+      if (!nom) { b.disabled = false; return erreur(t('eNom')); }
+      if (mdp.length < 8 || !/[A-Za-z]/.test(mdp) || !/\d/.test(mdp)) { b.disabled = false; return erreur(t('eMdp')); }
       const mail = document.getElementById('mail').value.trim().toLowerCase();
-      if (mail && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(mail)) { b.disabled = false; return erreur('Cette adresse e-mail ne semble pas valide. Corrige-la ou laisse le champ vide.'); }
-      if (mdp !== document.getElementById('mdp2').value) { b.disabled = false; return erreur('Les deux mots de passe ne sont pas identiques.'); }
+      if (mail && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(mail)) { b.disabled = false; return erreur(t('eMail')); }
+      if (mdp !== document.getElementById('mdp2').value) { b.disabled = false; return erreur(t('eMdp2')); }
       const r = await appel('/auth/v1/signup', { method: 'POST', body: JSON.stringify({ email: versEmail(tel), password: mdp, data: { nom, telephone: '+' + normaliserTel(tel), role: 'client' } }) });
       if (!r.ok) { b.disabled = false; return erreur(traduire(r.corps && (r.corps.msg || r.corps.error_description || r.corps.message))); }
       if (r.corps && r.corps.access_token) {
@@ -174,7 +261,7 @@ function vueAcces(mode, message) {
         if (mail) { try { await appel('/rest/v1/profiles?id=eq.' + encodeURIComponent(r.corps.user.id), { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ email: mail }) }, r.corps.access_token); } catch (x) {} }
         return apresConnexion();
       }
-      return vueAcces('connexion', 'Compte créé. Connecte-toi pour continuer.');
+      return vueAcces('connexion', t('cree'));
     }
     let r = await appel('/auth/v1/token?grant_type=password', { method: 'POST', body: JSON.stringify({ email: versEmail(tel), password: mdp }) });
     if (!r.ok && tel.includes('@')) { const r2 = await appel('/functions/v1/connexion-email', { method: 'POST', body: JSON.stringify({ ident: tel, password: mdp }) }); if (r2.ok && r2.corps && r2.corps.access_token) r = r2; }
@@ -186,6 +273,7 @@ function vueAcces(mode, message) {
 const ROLES = { client: 'Client', proprietaire: 'Propriétaire', gerant: 'Gérant', admin: 'Administrateur' };
 
 async function vueProfil(s, message) {
+  document.body.classList.remove('acces');
   const r = await appel('/rest/v1/profiles?id=eq.' + encodeURIComponent(s.id) + '&select=nom,prenom,telephone,email,role,ville,adresse,numero', { method: 'GET' }, s.access);
   const p = r.ok && Array.isArray(r.corps) && r.corps[0] ? r.corps[0] : null;
   if (!p) { page.innerHTML = '<h1>Mon profil</h1><div class="boite"><p class="vide">Impossible de charger ton profil pour le moment.</p><button class="btn contour plein" id="sortir">Me déconnecter</button></div>'; document.getElementById('sortir').onclick = () => sortir(s); return; }
@@ -238,7 +326,7 @@ async function vueProfil(s, message) {
 
 async function sortir(s) {
   try { await appel('/auth/v1/logout', { method: 'POST' }, s.access); } catch (e) {}
-  ecrire(null); memo('aom_role', null); memo('aom_nom', null); memo('aom_num', null); vueAcces('connexion', 'Tu es déconnecté.');
+  ecrire(null); memo('aom_role', null); memo('aom_nom', null); memo('aom_num', null); vueAcces('connexion', t('deconnecte'));
 }
 
 async function apresConnexion() {
@@ -252,8 +340,8 @@ async function apresConnexion() {
 }
 async function demarrer() {
   const s = await sessionValide();
-  if (new URLSearchParams(location.search).get('sortir') === '1') { if (s) return sortir(s); memo('aom_role', null); memo('aom_nom', null); memo('aom_num', null); history.replaceState(null, '', 'compte.html'); return vueAcces('connexion', 'Tu es déconnecté.'); }
-  if (s) vueProfil(s); else vueAcces(new URLSearchParams(location.search).get('mode') === 'inscription' ? 'inscription' : 'connexion');
+  if (new URLSearchParams(location.search).get('sortir') === '1') { if (s) return sortir(s); memo('aom_role', null); memo('aom_nom', null); memo('aom_num', null); history.replaceState(null, '', 'compte.html'); return vueAcces('connexion', t('deconnecte')); }
+  if (s) vueProfil(s); else { const m = new URLSearchParams(location.search).get('mode'); vueAcces(m === 'inscription' ? 'inscription' : m === 'connexion' ? 'connexion' : 'accueil'); }
 }
 demarrer();
 </script>
