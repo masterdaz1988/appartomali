@@ -200,7 +200,9 @@ async function bandeauPhoto(titre, sous, raccourcis) {
   if (raccourcis) { const r = document.createElement('nav'); r.className = 'raccourcis'; r.setAttribute('aria-label', 'Raccourcis'); r.innerHTML = '<a href="favoris.html"><span aria-hidden="true">♥</span>Mes favoris</a><a href="reservations.html"><span aria-hidden="true">📅</span>Mes réservations</a><a href="notifications.html"><span aria-hidden="true">🔔</span>Notifications</a>'; mise.parentNode.insertBefore(r, mise); }
 }
 
-const contactProp = () => 'mailto:appartomali@gmail.com?subject=' + encodeURIComponent(t('mailSujet')) + '&body=' + encodeURIComponent(t('mailCorps'));
+// Numéro de contact (WhatsApp) : 74 53 72 05
+const NUMERO_CONTACT = '22374537205';
+const contactProp = () => 'https://wa.me/' + NUMERO_CONTACT + '?text=' + encodeURIComponent(t('mailSujet') + '\n\n' + t('mailCorps'));
 function vueAcces(mode, message) {
   document.body.classList.add('acces');
   document.documentElement.lang = LANG;
@@ -208,7 +210,7 @@ function vueAcces(mode, message) {
   const langue = `<div class="langue" role="group" aria-label="${esc(t('langue'))}"><button type="button" data-l="fr" aria-pressed="${LANG === 'fr'}">FR</button><button type="button" data-l="en" aria-pressed="${LANG === 'en'}">EN</button></div>`;
   const haut = `<div class="photo" id="photo">${accueil ? '' : `<button type="button" class="retour" id="retour">${esc(t('retour'))}</button>`}${langue}<div class="identite"><div class="rond"><img src="logo-400.png" alt="Appart'O Mali"></div><b>Appart'O Mali</b><span>${esc(t('tagline'))}</span></div></div>`;
   const pied = `<div class="pied-ecran"><a href="mentions-legales.html">${esc(t('mentions'))}</a><a href="conditions.html">${esc(t('conditions'))}</a><a href="confidentialite.html">${esc(t('confid'))}</a></div>`;
-  const pro = `<div class="pro"><p>${esc(t('proTitre'))}</p><p class="aide">${esc(t('proTexte'))}</p><a class="gros contour" id="contact-prop" style="margin-bottom:0" href="${esc(contactProp())}">${esc(t('contact'))}</a></div>`;
+  const pro = `<div class="pro"><p>${esc(t('proTitre'))}</p><p class="aide">${esc(t('proTexte'))}</p><a class="gros contour" id="contact-prop" style="margin-bottom:0" target="_blank" rel="noopener" href="${esc(contactProp())}">${esc(t('contact'))}</a></div>`;
   let feuille;
   if (accueil) {
     feuille = `<div class="feuille"><h1>${esc(t('bienvenue'))}</h1><p class="accroche">${t('accroche')}</p>
