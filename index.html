@@ -151,6 +151,26 @@
   .bslide .btn { height: 50px; padding: 0 26px; font-size: 16px; font-weight: 800; width: 100%; max-width: 360px; }
   .bpastille { position: absolute; top: 18px; left: 18px; padding: 7px 12px; border-radius: 20px; background: rgba(27,27,27,.72); border: 1px solid var(--or); color: var(--or); font-size: 12px; font-weight: 700; }
   @media (min-width: 720px) { .bpiste { min-height: 320px; } .bslide.actif { min-height: 320px; } .bslide { padding: 32px 40px 70px; } .bslide .btn { width: auto; } .bpastille { top: 24px; left: 40px; font-size: 13px; } }
+
+  /* Refonte inspirée de l'écran d'accueil de l'appli : boutons en pilule, logo en rond, feuille arrondie */
+  .btn { border-radius: 27px; }
+  .carte { border-radius: 22px; }
+  .bslide .btn { border-radius: 27px; height: 54px; }
+  .filtres, .recherche { border-radius: 22px; }
+  @media (max-width: 719px) {
+    .banniere { max-width: none; margin: 0; padding: 0; }
+    .bpiste { border-radius: 0; border-bottom: 0; min-height: 400px; }
+    .bpiste::before { content: ''; position: absolute; z-index: 3; top: 20px; left: 50%; width: 84px; height: 84px; margin-left: -42px; border-radius: 50%; background: #1B1B1B url(logo-400.png) center / 86% no-repeat; border: 3px solid var(--or); box-shadow: 0 8px 22px rgba(0,0,0,.35); }
+    .bslide { padding: 120px 22px 96px; align-items: flex-end; justify-content: center; text-align: center; }
+    .bslide.actif { min-height: 400px; }
+    .bslide .btexte { margin: 0 auto; }
+    .bslide .btn { margin: 0 auto; }
+    .bpastille { top: 112px; left: 50%; transform: translateX(-50%); white-space: nowrap; }
+    .bcmd { bottom: 58px; }
+    .accueil { position: relative; z-index: 4; margin-top: -46px; background: var(--ivoire); border-top-left-radius: 50% 46px; border-top-right-radius: 50% 46px; padding-top: 38px; text-align: center; }
+    .accueil h1 { text-align: center; max-width: none; }
+    .accueil .recherche { text-align: left; }
+  }
   @media (prefers-reduced-motion: reduce) { .bslide { transition: none; } }
   .dsc { margin: 4px 0 0; font-size: 13.5px; color: var(--gris); line-height: 1.45; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
   .accueil { max-width: 1600px; margin: 0 auto; padding: 30px 16px 6px; }
