@@ -15,7 +15,7 @@ body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, san
 .pied a { color: var(--ivoire); text-decoration: none; }
 .pied a:hover { color: var(--or); text-decoration: underline; }
 .pied small { color: #968F7F; }
-body.fiche .pied { padding-bottom: 210px; }
+
 
 /* pages légales */
 .legal { max-width: 760px; margin: 0 auto; padding: 28px 18px 10px; }
@@ -190,3 +190,16 @@ main.esp > h1, main > h1 { font: 800 clamp(26px, 5vw, 32px)/1.15 'Avenir Next', 
 .cap.recu-cap { background: var(--noir); border-color: var(--or); color: #fff; }
 .recu-cap h3 { color: #fff; } .recu-cap .l { color: #D9D2C0; }
 .recu-cap .pp2 b { color: #3DDC84; font: 800 26px/1.1 'Avenir Next', 'Segoe UI', system-ui, sans-serif; letter-spacing: -.02em; }
+
+/* Habillage commun (déc. 2026) : fond doux, fondus, pilules, même langage que l'accueil */
+body { background: radial-gradient(1200px 500px at 50% 0, rgba(238,156,36,.10), transparent 70%), linear-gradient(180deg, #F5F1E8 0, #F8F5EE 40%, #F1EBDD 100%) fixed; }
+.entete { box-shadow: 0 6px 20px rgba(27,27,27,.18); }
+.pied { border-top-left-radius: 50% 34px; border-top-right-radius: 50% 34px; margin-top: 56px; padding-top: 44px; box-shadow: 0 -14px 30px rgba(27,27,27,.08); }
+main h1 { font-family: 'Avenir Next', 'Segoe UI', 'Helvetica Neue', system-ui, sans-serif; font-weight: 800; letter-spacing: -.01em; }
+.btn-recu, .btn { border-radius: 27px; }
+.bloc-t, .resa, .carte { border-radius: 22px; box-shadow: 0 4px 16px rgba(27,27,27,.06); }
+.resa, .bloc-t, .carte { transition: transform .25s ease, box-shadow .25s ease; }
+.resa:hover, .carte:hover { box-shadow: 0 14px 30px rgba(27,27,27,.12); }
+@media (min-width: 720px) { .resa:hover, .carte:hover { transform: translateY(-3px); } }
+@media (prefers-reduced-motion: reduce) { .resa, .bloc-t, .carte { transition: none; } .resa:hover, .carte:hover { transform: none; } }
+body.fiche .pied { padding-bottom: 210px; }
