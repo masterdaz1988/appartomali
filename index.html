@@ -171,6 +171,30 @@
     main .accueil h1 { text-align: center; max-width: none; }
     main .accueil .recherche { text-align: left; }
   }
+
+  /* Ordinateur : même langage visuel que le mobile (logo rond, feuille arrondie, fondus, fond doux) */
+  @media (min-width: 720px) {
+    body { background: radial-gradient(1200px 500px at 50% 0, rgba(238,156,36,.10), transparent 70%), linear-gradient(180deg, #F5F1E8 0, #F8F5EE 40%, #F1EBDD 100%) fixed; }
+    .banniere { max-width: none; margin: 0; padding: 0; }
+    .bpiste { border-radius: 0; border-bottom: 0; min-height: 520px; }
+    .bpiste::before { content: ''; position: absolute; z-index: 3; top: 28px; left: 50%; width: 96px; height: 96px; margin-left: -48px; border-radius: 50%; background: #1B1B1B url(logo-400.png) center / 86% no-repeat; border: 3px solid var(--or); box-shadow: 0 10px 28px rgba(0,0,0,.35); }
+    .bpiste::after { content: ''; position: absolute; z-index: 2; left: 0; right: 0; bottom: 0; height: 55%; background: linear-gradient(180deg, rgba(27,27,27,0), rgba(27,27,27,.78)); pointer-events: none; }
+    .bslide { padding: 140px 40px 120px; align-items: flex-end; justify-content: center; text-align: center; }
+    .bslide.actif { min-height: 520px; }
+    .bslide .btexte, .bslide .btn { margin-left: auto; margin-right: auto; }
+    .bslide .btexte { max-width: 760px; }
+    .bpastille { top: 136px; left: 50%; transform: translateX(-50%); white-space: nowrap; }
+    .bcmd { z-index: 4; bottom: 70px; }
+    main .accueil { position: relative; z-index: 5; margin-top: -60px; max-width: none; background: var(--ivoire); border-top-left-radius: 50% 60px; border-top-right-radius: 50% 60px; padding: 52px 32px 10px; text-align: center; box-shadow: 0 -18px 40px rgba(27,27,27,.10); }
+    main .accueil h1 { text-align: center; }
+    main .accueil .recherche { max-width: 1100px; margin: 18px auto 0; text-align: left; box-shadow: 0 10px 30px rgba(27,27,27,.07); }
+    .titre-liste { text-align: center; font-size: 28px; margin-top: 34px; }
+    .carte { transition: transform .25s ease, box-shadow .25s ease; box-shadow: 0 4px 16px rgba(27,27,27,.06); }
+    .carte:hover { transform: translateY(-4px); box-shadow: 0 16px 34px rgba(27,27,27,.14); }
+    .carte > img { transition: transform .5s ease; }
+    .carte:hover > img { transform: scale(1.04); }
+  }
+  @media (min-width: 720px) and (prefers-reduced-motion: reduce) { .carte, .carte > img { transition: none; } .carte:hover, .carte:hover > img { transform: none; } }
   @media (prefers-reduced-motion: reduce) { .bslide { transition: none; } }
   .dsc { margin: 4px 0 0; font-size: 13.5px; color: var(--gris); line-height: 1.45; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
   .accueil { max-width: 1600px; margin: 0 auto; padding: 30px 16px 6px; }
