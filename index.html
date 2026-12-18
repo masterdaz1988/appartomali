@@ -518,7 +518,7 @@ async function charger() {
       <div class="ligne-fiche"><span class="statut ${st[0]}"><span class="point"></span>${st[1]}</span>${coeurHtml(a.id)}<span data-etoiles="${a.id}">${etoilesHtml(LIKES[a.id] || 0)}</span></div>
       <h1>${esc(a.titre)}</h1>
       <p class="lieu">${esc([a.quartier, a.commune, 'Bamako'].filter(Boolean).join(', '))}</p>
-      <div class="prix">${prix.map((p, i) => `<button type="button" class="choix" data-i="${i}"><b>${f(p[0])} F</b><small>${p[1]}</small></button>`).join('')}</div><p class="prix-aide">Touche un tarif pour contacter le gérant ou réserver.</p>
+      <div class="prix">${prix.map((p, i) => `<button type="button" class="choix" data-i="${i}"><b>${f(p[0])} F</b><small>${p[1]}</small></button>`).join('')}</div><p class="prix-aide">Touche un tarif pour réserver avec le gérant ou l'appeler.</p>
       <div class="equip">${eq.map((e) => `<span>${esc(e)}</span>`).join('')}</div>
       ${a.description ? `<p class="desc">${esc(a.description)}</p>` : ''}
       ${Number.isFinite(Number(a.latitude)) && Number.isFinite(Number(a.longitude)) && a.latitude != null && a.longitude != null ? `<section class="loc" aria-label="Localisation"><h2>Localisation</h2><div class="loc-carte"><iframe title="Carte : ${esc(a.titre)}" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://www.google.com/maps?q=${Number(a.latitude)},${Number(a.longitude)}&hl=fr&ll=${Number(a.latitude)},${Number(a.longitude)}&z=12&output=embed"></iframe><a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${Number(a.latitude)},${Number(a.longitude)}">Ouvrir dans Google Maps</a></div></section>` : ''}
@@ -529,8 +529,8 @@ async function charger() {
     const p = prix[Number(b.dataset.i)];
     const fond = document.createElement('div'); fond.className = 'mini-fond';
     fond.innerHTML = `<div class="mini" role="dialog" aria-modal="true" aria-label="Choisir une option"><h2>${esc(a.titre)}</h2><p class="lg">${f(p[0])} F · ${esc(p[1])}</p>
-      <a class="btn wa" id="mini-wa" href="#">Contacter le gérant sur WhatsApp</a>
-      <a class="btn or" id="mini-resa" href="#">Réserver</a><p class="nota">La réservation et le paiement se font dans l'application Appart'O Mali.</p>
+      <a class="btn wa" id="mini-wa" href="#">Réserver avec le gérant sur WhatsApp</a>
+      <a class="btn or" id="mini-resa" href="#">Appeler</a>
       <p class="nota" id="mini-err" role="status"></p><button type="button" class="fermer2">Fermer</button></div>`;
     const fin = () => { fond.remove(); document.removeEventListener('keydown', echap); };
     const echap = (e) => { if (e.key === 'Escape') fin(); };
@@ -540,11 +540,18 @@ async function charger() {
     const ouvrirApp = droid
       ? `intent://client/${a.id}#Intent;scheme=appartomali;package=com.masterdazdev.appartomali;${LIEN_APP ? 'S.browser_fallback_url=' + encodeURIComponent(LIEN_APP) + ';' : ''}end`
       : `appartomali://client/${a.id}`;
-    fond.querySelector('#mini-resa').onclick = (e) => {
+    // Récupère le numéro à joindre (l'appel est enregistré pour le suivi) ; connexion obligatoire.
+    const numero = async () => {
+      if (!entU()) { location.href = 'compte.html'; return null; }
+      const t = await fetch(`${URL_SB}/rest/v1/rpc/appeler_gerant`, { method: 'POST', headers: entU(), body: JSON.stringify({ p_appart: a.id }) });
+      const num = t.ok ? await t.json() : null;
+      if (!num) { fond.querySelector('#mini-err').textContent = "Le gérant n'est pas joignable pour l'instant."; return null; }
+      return String(num).replace(/\D/g, '').replace(/^(\d{8})$/, '223$1');
+    };
+    fond.querySelector('#mini-resa').onclick = async (e) => {
       e.preventDefault();
-      fond.querySelector('.mini').innerHTML = `<h2>Réserver dans l'application</h2><p class="lg">Pour réserver « ${esc(a.titre)} », installe l'application Appart'O Mali.</p>
-        ${LIEN_APP ? `<a class="btn or" href="${esc(LIEN_APP)}">Télécharger l'application</a>` : `<span class="btn or" role="note" aria-disabled="true" style="opacity:.7">Application bientôt disponible</span>`}
-        <a class="btn contour" href="${esc(ouvrirApp)}">J'ai déjà l'application : l'ouvrir</a><button type="button" class="fermer2">Fermer</button>`;
+      const n = await numero();
+      if (n) location.href = `tel:+${n}`;
     };
     fond.querySelector('#mini-wa').onclick = async (e) => {
       e.preventDefault();
