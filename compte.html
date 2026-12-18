@@ -27,7 +27,7 @@
   main.cpt { min-height: 60vh; }
   .mise > .boite:only-child { margin: 0 auto; width: 100%; }
 
-  .bandeau-photo { position: relative; display: flex; align-items: flex-end; min-height: 150px; margin: 0 auto 16px; max-width: 1000px; padding: 18px; border-radius: 22px; background: #2B2418 center/cover no-repeat; color: #fff; overflow: hidden; }
+  .bandeau-photo { isolation: isolate; position: relative; display: flex; align-items: flex-end; min-height: 150px; margin: 0 auto 16px; max-width: 1000px; padding: 18px; border-radius: 22px; background: #2B2418 center/cover no-repeat; color: #fff; overflow: hidden; }
   .bandeau-photo h2 { margin: 0; font: 800 clamp(22px, 5vw, 28px)/1.15 'Avenir Next', 'Segoe UI', system-ui, sans-serif; letter-spacing: -.02em; }
   .bandeau-photo p { margin: 4px 0 0; font-size: 14px; color: #F3F1E8; }
   .raccourcis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; max-width: 1000px; margin: 0 auto 16px; }
@@ -71,7 +71,11 @@
   body.acces main.cpt { max-width: none; padding: 0; min-height: 0; }
   .ecran { position: relative; max-width: 460px; margin: 0 auto; background: #fff; min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
   @media (min-width: 560px) { body.acces { background: #EAE4D4; } .ecran { margin: 24px auto; min-height: 0; border-radius: 34px; box-shadow: 0 24px 60px rgba(27,27,27,.22); } }
-  .ecran .photo { position: relative; flex: 0 0 auto; height: 330px; background: #2B2418 center/cover no-repeat; transition: height .25s; }
+  .fd { position: absolute; inset: 0; z-index: -1; background: #2B2418 center/cover no-repeat; opacity: 0; transition: opacity .9s ease; }
+  .fd.actif { opacity: 1; }
+  @media (prefers-reduced-motion: reduce) { .fd { transition: none; } }
+  .bandeau-photo > div:not(.fd) { position: relative; }
+  .ecran .photo { isolation: isolate; position: relative; flex: 0 0 auto; height: 330px; background: #2B2418 center/cover no-repeat; transition: height .25s; }
   .ecran.form .photo { height: 220px; }
   .ecran .photo::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(27,27,27,.28) 0%, rgba(27,27,27,.55) 100%); }
   .ecran .identite { position: absolute; z-index: 2; left: 0; right: 0; bottom: 56px; display: flex; flex-direction: column; align-items: center; gap: 8px; color: #fff; text-align: center; }
@@ -184,19 +188,34 @@ async function sessionValide() {
 }
 
 
-async function photoAccueil() {
-  try { const c = sessionStorage.getItem('aom_photo_acc'); if (c) return c; } catch (e) {}
+async function photosAccueil() {
+  try { const c = JSON.parse(sessionStorage.getItem('aom_photos_acc') || 'null'); if (Array.isArray(c) && c.length) return c; } catch (e) {}
   const r = await appel('/rest/v1/appartements?publie=eq.true&select=photos&limit=10', { method: 'GET' });
-  if (!r.ok || !Array.isArray(r.corps)) return '';
-  for (const a of r.corps) { const p = (a.photos || []).find((x) => String(x).startsWith(URL_SB + '/storage/')); if (p) { try { sessionStorage.setItem('aom_photo_acc', p); } catch (e) {} return p; } }
-  return '';
+  if (!r.ok || !Array.isArray(r.corps)) return [];
+  const l = [];
+  for (const a of r.corps) { const p = (a.photos || []).find((x) => String(x).startsWith(URL_SB + '/storage/')); if (p && !l.includes(p)) l.push(p); if (l.length >= 5) break; }
+  if (l.length) { try { sessionStorage.setItem('aom_photos_acc', JSON.stringify(l)); } catch (e) {} }
+  return l;
+}
+// Photos qui défilent en fondu (comme la bannière de l'accueil) : une couche par photo, fondu de 0,9 s toutes les 5,5 s.
+function fonduPhotos(el, urls, degrade) {
+  if (!el || !urls.length) return;
+  const couches = urls.map((u, i) => { const d = document.createElement('div'); d.className = 'fd' + (i === 0 ? ' actif' : ''); d.style.backgroundImage = (degrade ? degrade + ', ' : '') + "url('" + u.replace(/'/g, '%27') + "')"; el.insertBefore(d, el.firstChild); return d; }).reverse();
+  if (couches.length < 2 || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  let cur = 0;
+  const t = setInterval(() => {
+    if (!document.body.contains(el)) { clearInterval(t); return; }
+    if (document.hidden) return;
+    couches[cur].classList.remove('actif'); cur = (cur + 1) % couches.length; couches[cur].classList.add('actif');
+  }, 5500);
 }
 async function bandeauPhoto(titre, sous, raccourcis) {
-  const u = await photoAccueil(); if (!u) return;
+  const us = await photosAccueil(); if (!us.length) return;
   const mise = page.querySelector('.mise'); if (!mise) return;
-  const d = document.createElement('div'); d.className = 'bandeau-photo'; d.style.backgroundImage = "linear-gradient(180deg, rgba(27,27,27,.15) 0%, rgba(27,27,27,.78) 100%), url('" + u.replace(/'/g, '%27') + "')";
+  const d = document.createElement('div'); d.className = 'bandeau-photo';
   d.innerHTML = '<div><h2>' + titre + '</h2><p>' + sous + '</p></div>';
   mise.parentNode.insertBefore(d, mise);
+  fonduPhotos(d, us, 'linear-gradient(180deg, rgba(27,27,27,.15) 0%, rgba(27,27,27,.78) 100%)');
   if (raccourcis) { const r = document.createElement('nav'); r.className = 'raccourcis'; r.setAttribute('aria-label', 'Raccourcis'); r.innerHTML = '<a href="favoris.html"><span aria-hidden="true">♥</span>Mes favoris</a><a href="reservations.html"><span aria-hidden="true">📅</span>Mes réservations</a><a href="notifications.html"><span aria-hidden="true">🔔</span>Notifications</a>'; mise.parentNode.insertBefore(r, mise); }
 }
 
@@ -233,7 +252,7 @@ function vueAcces(mode, message) {
       <p class="aide" style="text-align:center;margin:14px 0 0">${esc(t('aidePro'))}</p>${pro}${pied}</div>`;
   }
   page.innerHTML = `<div class="ecran${accueil ? '' : ' form'}">${haut}${feuille}</div>`;
-  photoAccueil().then((u) => { const ph = document.getElementById('photo'); if (u && ph) ph.style.backgroundImage = "url('" + u.replace(/'/g, '%27') + "')"; });
+  photosAccueil().then((us) => fonduPhotos(document.getElementById('photo'), us));
   page.querySelectorAll('.langue button').forEach((b) => { b.onclick = () => { LANG = b.dataset.l; try { localStorage.setItem('aom_lang', LANG); } catch (e) {} vueAcces(mode); }; });
   if (accueil) {
     document.getElementById('b-con').onclick = () => vueAcces('connexion');
