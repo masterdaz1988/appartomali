@@ -197,7 +197,7 @@
   @media (min-width: 720px) and (prefers-reduced-motion: reduce) { .carte, .carte > img { transition: none; } .carte:hover, .carte:hover > img { transform: none; } }
   /* Pastille retirée ; flèches/points sous le bouton sans chevauchement */
   .bpastille { display: none !important; }
-  @media (max-width: 719px) { .bslide { padding-top: 112px; padding-bottom: 128px; } .bcmd { bottom: 20px; } }
+  @media (max-width: 719px) { .bslide { padding-top: 112px; padding-bottom: 150px; } .bslide.actif { min-height: 450px; } .bpiste { min-height: 450px; } .bcmd { bottom: 64px; z-index: 6; } }
   @media (prefers-reduced-motion: reduce) { .bslide { transition: none; } }
   .dsc { margin: 4px 0 0; font-size: 13.5px; color: var(--gris); line-height: 1.45; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
   .accueil { max-width: 1600px; margin: 0 auto; padding: 30px 16px 6px; }
