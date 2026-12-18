@@ -298,6 +298,8 @@
 <script>
 const URL_SB = 'https://facfdjfnonlebwasoedo.supabase.co';
 const CLE = 'sb_publishable_tBKk8vgHrZzG8lJlTdubAQ_RQXVm70i';
+  // Numéro unique du gérant (WhatsApp et appel) pour tous les appartements : 50 57 39 19
+  const NUMERO_GERANT = '22350573919';
 const LIEN_APPLE = ''; // lien App Store à mettre ici quand l'application sera publiée sur iPhone
 const LIEN_APP = ''; // lien Play Store (ou APK) à mettre ici quand l'application sera publiée
 const ent = { apikey: CLE, Authorization: 'Bearer ' + CLE, 'Content-Type': 'application/json' };
@@ -543,10 +545,9 @@ async function charger() {
     // Récupère le numéro à joindre (l'appel est enregistré pour le suivi) ; connexion obligatoire.
     const numero = async () => {
       if (!entU()) { location.href = 'compte.html'; return null; }
-      const t = await fetch(`${URL_SB}/rest/v1/rpc/appeler_gerant`, { method: 'POST', headers: entU(), body: JSON.stringify({ p_appart: a.id }) });
-      const num = t.ok ? await t.json() : null;
-      if (!num) { fond.querySelector('#mini-err').textContent = "Le gérant n'est pas joignable pour l'instant."; return null; }
-      return String(num).replace(/\D/g, '').replace(/^(\d{8})$/, '223$1');
+      // L'appel est enregistré pour le suivi (si cela échoue, le client n'est pas bloqué) ; le numéro est unique pour tous les gérants.
+      try { await fetch(`${URL_SB}/rest/v1/rpc/appeler_gerant`, { method: 'POST', headers: entU(), body: JSON.stringify({ p_appart: a.id }) }); } catch (x) {}
+      return NUMERO_GERANT;
     };
     fond.querySelector('#mini-resa').onclick = async (e) => {
       e.preventDefault();
@@ -555,12 +556,9 @@ async function charger() {
     };
     fond.querySelector('#mini-wa').onclick = async (e) => {
       e.preventDefault();
-      if (!entU()) { location.href = 'compte.html'; return; }
-      const t = await fetch(`${URL_SB}/rest/v1/rpc/appeler_gerant`, { method: 'POST', headers: entU(), body: JSON.stringify({ p_appart: a.id }) });
-      const num = t.ok ? await t.json() : null;
-      if (!num) { fond.querySelector('#mini-err').textContent = "Le gérant n'est pas joignable pour l'instant."; return; }
-      const n = String(num).replace(/\D/g, '').replace(/^(\d{8})$/, '223$1');
-      const msg = `Bonjour, je suis intéressé par « ${a.titre} » (${f(p[0])} F, ${p[1]}). Est-il disponible ?`;
+      const n = await numero();
+      if (!n) return;
+      const msg = `Bonjour, je veux réserver « ${a.titre} » (${f(p[0])} F, ${p[1]}). Est-il disponible ?`;
       window.open(`https://wa.me/${n}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener');
     };
     document.body.appendChild(fond);
