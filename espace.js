@@ -50,6 +50,12 @@
     if (!lignes.length) return '<p class="vide2">Rien pour le moment.</p>';
     return '<div class="tw"><table><thead><tr>' + cols.map(function (c) { return '<th>' + c + '</th>'; }).join('') + '</tr></thead><tbody>' + lignes.map(function (l) { return '<tr>' + l.map(function (x) { return '<td>' + x + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table></div>';
   };
+  A.moyen = function (r) { return r.moyen === 'wave' ? 'Wave' : r.moyen === 'orange_money' ? 'Orange Money' : 'Mobile Money'; };
+  // Preuve du paiement : numéro de transaction Wave ou Orange Money.
+  A.preuve = function (r) {
+    if (r.reference_paiement) return A.esc(A.moyen(r)) + '<br><small>' + A.esc(r.reference_paiement) + '</small>';
+    return r.statut === 'payee' && r.montant > 0 ? A.pastille('o', 'Sans numéro') : '—';
+  };
   A.STAT = { payee: ['v', 'Payée'], en_attente: ['o', 'En attente'], annulee: ['r', 'Annulée'], expiree: ['', 'Expirée'] };
   A.refus = function (titre, texte, lien) {
     document.getElementById('page').innerHTML = '<div class="refuse"><h1 style="font-size:24px">' + A.esc(titre) + '</h1><p>' + A.esc(texte) + '</p>' + (lien ? '<a class="btn or" href="compte.html">Aller à mon profil</a>' : '') + '</div>';

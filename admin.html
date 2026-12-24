@@ -23,7 +23,7 @@
 <header class="entete"><div class="in"><a class="marque" href="./"><img src="marque-96.png" alt=""><span class="nom">Appart'O Mali</span></a><a class="profil" href="compte.html" aria-label="Mon profil"><span class="pico"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#1B1B1B" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4.5 4.5-6 8-6s7 1.5 8 6"/></svg></span></a></div></header>
 <main class="esp" id="page"><p class="vide">Chargement…</p></main>
 <footer class="pied"><div class="in"><div class="liens"><a href="mentions-legales.html">Mentions légales</a><a href="conditions.html">Conditions d'utilisation</a><a href="confidentialite.html">Confidentialité</a></div><small>© 2026 Appart'O Mali · Appartements meublés à Bamako</small></div></footer>
-<script src="espace.js?v=9"></script>
+<script src="espace.js?v=10"></script>
 <script>
 const { esc, f, date, tableau, pastille, STAT, numResa } = AOM;
 
@@ -47,8 +47,8 @@ async function changerOccupation(zone, a, statut) {
   if (!r.ok) return AOM.message(zone, AOM.erreurTexte(r), true);
   await AOM.recharger();
 }
-const reservationsTable = (resas, titre, actions) => tableau(['N°', 'Appartement', 'Client', 'Formule', 'Montant', 'Statut', 'Du', 'Au'].concat(actions ? ['Action'] : []), resas.map((r) => { const st = STAT[r.statut] || ['', esc(r.statut)]; const l = [numResa(r.numero), esc(titre[r.appartement_id] || '—'), esc(r.client_nom || '—') + (r.client_tel ? '<br><small>' + esc(r.client_tel) + '</small>' : ''), esc(r.quantite > 1 ? r.quantite + ' × ' + r.formule : r.formule), f(r.montant) + ' F', pastille(st[0], st[1]), r.debut ? date(r.debut) : '—', r.fin ? date(r.fin) : '—']; if (actions) l.push(actions(r)); return l; }));
-const RESA_COLS = 'id,numero,appartement_id,client_nom,client_tel,formule,quantite,montant,statut,debut,fin,created_at,paye_at,verse_at,rembourse,arrivee_at,expire_at';
+const reservationsTable = (resas, titre, actions) => tableau(['N°', 'Appartement', 'Client', 'Formule', 'Montant', 'N° de transaction', 'Statut', 'Du', 'Au'].concat(actions ? ['Action'] : []), resas.map((r) => { const st = STAT[r.statut] || ['', esc(r.statut)]; const l = [numResa(r.numero), esc(titre[r.appartement_id] || '—'), esc(r.client_nom || '—') + (r.client_tel ? '<br><small>' + esc(r.client_tel) + '</small>' : ''), esc(r.quantite > 1 ? r.quantite + ' × ' + r.formule : r.formule), f(r.montant) + ' F', AOM.preuve(r), pastille(st[0], st[1]), r.debut ? date(r.debut) : '—', r.fin ? date(r.fin) : '—']; if (actions) l.push(actions(r)); return l; }));
+const RESA_COLS = 'id,numero,appartement_id,client_nom,client_tel,formule,quantite,montant,statut,debut,fin,created_at,paye_at,verse_at,rembourse,arrivee_at,expire_at,moyen,reference_paiement';
 const lignesHisto = (h, titre) => h.map((x) => [esc(titre[x.appartement_id] || '—'), date(x.debut), x.fin ? date(x.fin) : pastille('o', 'En cours'), esc(x.par || '—')]);
 
 const ROLES = { client: 'Client', proprietaire: 'Propriétaire', gerant: 'Gérant', agent: 'Agent (service client)', admin: 'Administrateur' };
@@ -142,9 +142,20 @@ AOM.demarrer('Administration', ['admin'], async (moi) => {
       zone.onclick = async (e) => {
         const b = e.target.closest('button[data-r]'); if (!b) return;
         const r0 = resas.find((x) => x.id === b.dataset.id); const payer = b.dataset.r === 'payer';
-        const ok = await AOM.confirmer(payer ? 'Confirmer le paiement ?' : 'Marquer comme versé ?', payer ? (r0.client_nom || 'Le client') + ' a bien payé ' + f(r0.montant) + ' F ?\nSon reçu avec code QR sera créé.' : 'Le versement de ' + f(r0.montant) + ' F a bien été fait ?', 'Oui');
-        if (!ok) return;
-        const r = await AOM.rpc(payer ? 'confirmer_paiement' : 'marquer_verse', { p_resa: r0.id });
+        if (payer) {
+          // Le numéro de transaction est la preuve du paiement : obligatoire, sauf s'il n'y a rien à payer (0 F).
+          let reference = '';
+          if (r0.montant > 0) {
+            const v = await AOM.formulaire('Confirmer le paiement', [{ info: (r0.client_nom || 'Le client') + ' a payé ' + f(r0.montant) + ' F avec ' + AOM.moyen(r0) + '.\nSon reçu avec code QR sera créé. Le propriétaire verra ce numéro.' }, { id: 'ref', label: 'Numéro de transaction ' + AOM.moyen(r0), aide: r0.moyen === 'orange_money' ? 'Dans le SMS Orange Money' : 'Dans le détail du paiement Wave' }], 'Confirmer');
+            if (!v) return;
+            if (!v.ref) return AOM.message(zone, 'Paiement non confirmé : écris le numéro de transaction.', true);
+            reference = v.ref;
+          } else if (!(await AOM.confirmer('Confirmer la réservation ?', 'Rien à payer pour cette prolongation. Son reçu avec code QR sera créé.', 'Oui'))) return;
+          const r = await AOM.rpc('confirmer_paiement', { p_resa: r0.id, p_reference: reference });
+          return r.ok ? AOM.recharger() : AOM.message(zone, (r.corps && r.corps.message) || AOM.erreurTexte(r), true);
+        }
+        if (!(await AOM.confirmer('Marquer comme versé ?', 'Le versement de ' + f(r0.montant) + ' F a bien été fait ?', 'Oui'))) return;
+        const r = await AOM.rpc('marquer_verse', { p_resa: r0.id });
         r.ok ? AOM.recharger() : AOM.message(zone, AOM.erreurTexte(r), true);
       };
     } },
