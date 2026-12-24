@@ -23,7 +23,7 @@
 <header class="entete"><div class="in"><a class="marque" href="./"><img src="marque-96.png" alt=""><span class="nom">Appart'O Mali</span></a><a class="profil" href="compte.html" aria-label="Mon profil"><span class="pico"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#1B1B1B" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4.5 4.5-6 8-6s7 1.5 8 6"/></svg></span></a></div></header>
 <main class="esp" id="page"><p class="vide">Chargement…</p></main>
 <footer class="pied"><div class="in"><div class="liens"><a href="mentions-legales.html">Mentions légales</a><a href="conditions.html">Conditions d'utilisation</a><a href="confidentialite.html">Confidentialité</a></div><small>© 2026 Appart'O Mali · Appartements meublés à Bamako</small></div></footer>
-<script src="espace.js?v=10"></script>
+<script src="espace.js?v=11"></script>
 <script>
 const { esc, f, date, tableau, pastille, STAT, numResa } = AOM;
 
@@ -35,21 +35,14 @@ const carteAp = (a, reserves, actions) => {
   return `<article class="cap">${ph ? `<img src="${esc(ph)}" alt="" loading="lazy">` : '<img src="logo-400.png" alt="">'}<div class="cc2">
     <span>${pastille(st[0], st[1])}${a.publie === false ? ' ' + pastille('', 'Masqué') : ''}</span>
     <h3>${esc(a.titre)}</h3><p class="l">${esc([a.quartier, a.commune].filter(Boolean).join(', '))}</p><p class="l">${esc(eq(a))}</p>
-    <p class="pp2">${prixTxt(a)}</p>${actions ? `<div class="acts">${actions(a)}</div>` : ''}</div></article>`;
+    <p class="pp2">${prixTxt(a)}</p>${a._sans ? `<p class="l">${esc(AOM.detailSans(a._sans))}</p>` : ''}${actions ? `<div class="acts">${actions(a)}</div>` : ''}</div></article>`;
 };
 const boutonsOccupation = (a) => a.statut_occupation === 'occupe'
   ? `<button type="button" class="btn plein-vert petit" data-act="libre" data-id="${a.id}">Marquer Disponible</button>`
   : `<button type="button" class="btn danger petit" data-act="occupe" data-id="${a.id}">Marquer Occupé</button>`;
-async function changerOccupation(zone, a, statut) {
-  const ok = await AOM.confirmer(statut === 'occupe' ? 'Marquer « Occupé » ?' : 'Marquer « Disponible » ?', a.titre + '\nLe propriétaire et l\'administrateur recevront une notification.', statut === 'occupe' ? 'Oui, occupé' : 'Oui, disponible');
-  if (!ok) return;
-  const r = await AOM.rpc('changer_occupation', { p_appart: a.id, p_statut: statut });
-  if (!r.ok) return AOM.message(zone, AOM.erreurTexte(r), true);
-  await AOM.recharger();
-}
 const reservationsTable = (resas, titre, actions) => tableau(['N°', 'Appartement', 'Client', 'Formule', 'Montant', 'N° de transaction', 'Statut', 'Du', 'Au'].concat(actions ? ['Action'] : []), resas.map((r) => { const st = STAT[r.statut] || ['', esc(r.statut)]; const l = [numResa(r.numero), esc(titre[r.appartement_id] || '—'), esc(r.client_nom || '—') + (r.client_tel ? '<br><small>' + esc(r.client_tel) + '</small>' : ''), esc(r.quantite > 1 ? r.quantite + ' × ' + r.formule : r.formule), f(r.montant) + ' F', AOM.preuve(r), pastille(st[0], st[1]), r.debut ? date(r.debut) : '—', r.fin ? date(r.fin) : '—']; if (actions) l.push(actions(r)); return l; }));
 const RESA_COLS = 'id,numero,appartement_id,client_nom,client_tel,formule,quantite,montant,statut,debut,fin,created_at,paye_at,verse_at,rembourse,arrivee_at,expire_at,moyen,reference_paiement';
-const lignesHisto = (h, titre) => h.map((x) => [esc(titre[x.appartement_id] || '—'), date(x.debut), x.fin ? date(x.fin) : pastille('o', 'En cours'), esc(x.par || '—')]);
+const lignesHisto = (h, titre) => h.map((x) => [esc(titre[x.appartement_id] || '—'), date(x.debut), x.fin ? date(x.fin) : pastille('o', 'En cours'), AOM.paiementSejour(x), esc(x.par || '—')]);
 
 AOM.demarrer('Espace propriétaire', ['proprietaire', 'admin'], async (moi) => {
   const page = document.getElementById('page');
@@ -69,7 +62,7 @@ AOM.demarrer('Espace propriétaire', ['proprietaire', 'admin'], async (moi) => {
   const idl = ids.join(',');
   AOM.onglets(document.getElementById('corps'), [
     { id: 'appartements', label: 'Mes appartements', rendu: async (zone) => {
-      const reserves = await AOM.reserves();
+      const reserves = await AOM.reserves(); await AOM.ajouterSansPaiement(apparts0);
       zone.innerHTML = apparts0.length ? `<div class="grille-ap">${apparts0.map((a) => carteAp(a, reserves, null)).join('')}</div>` : '<p class="vide2">Aucun appartement ne t\'est attribué pour le moment.</p>';
     } },
     { id: 'reservations', label: 'Réservations', rendu: async (zone) => {
@@ -78,7 +71,7 @@ AOM.demarrer('Espace propriétaire', ['proprietaire', 'admin'], async (moi) => {
     } },
     { id: 'historique', label: 'Historique', rendu: async (zone) => {
       const h = ids.length ? await AOM.get('/rest/v1/historique_occupation?appartement_id=in.(' + idl + ')&order=debut.desc&limit=200') : [];
-      zone.innerHTML = `<section class="bloc-t"><h2>Historique d'occupation</h2>${tableau(['Appartement', 'Début', 'Fin', 'Par'], lignesHisto(h || [], titre))}</section>`;
+      zone.innerHTML = `<section class="bloc-t"><h2>Historique d'occupation</h2>${tableau(['Appartement', 'Début', 'Fin', 'Paiement', 'Par'], lignesHisto(h || [], titre))}</section>`;
     } },
     { id: 'appels', label: 'Appels', rendu: async (zone) => {
       const a = ids.length ? await AOM.get('/rest/v1/appels?appartement_id=in.(' + idl + ')&select=id,appartement_id,created_at&order=created_at.desc&limit=300') : [];

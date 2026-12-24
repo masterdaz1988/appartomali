@@ -62,9 +62,55 @@
   };
   // Statut affiché d'un appartement : disponible, réservé ou occupé.
   A.statutDe = function (a, reserves) {
-    if (a.statut_occupation === 'occupe') return ['r', 'Occupé'];
+    if (a.statut_occupation === 'occupe') return ['r', a._sans ? 'Occupé sans paiement' : 'Occupé'];
     if (reserves.indexOf(a.id) >= 0) return ['m', 'Réservé'];
     return ['v', 'Disponible'];
+  };
+  // Occupés en ce moment sans réservation payée : ajoute a._sans (motif et montant donnés par le gérant).
+  A.ajouterSansPaiement = function (apparts) {
+    var ids = apparts.filter(function (a) { return a.statut_occupation === 'occupe'; }).map(function (a) { return a.id; });
+    if (!ids.length) return Promise.resolve(apparts);
+    return A.get('/rest/v1/historique_occupation?appartement_id=in.(' + ids.join(',') + ')&fin=is.null&sans_paiement=is.true&select=appartement_id,motif,montant_recu').then(function (l) {
+      (l || []).forEach(function (h) { apparts.forEach(function (a) { if (a.id === h.appartement_id) a._sans = h; }); });
+      return apparts;
+    });
+  };
+  A.detailSans = function (h) {
+    var p = [];
+    if (h.montant_recu != null) p.push('Montant reçu déclaré : ' + A.f(h.montant_recu) + ' F');
+    if (h.motif) p.push('Motif : ' + h.motif);
+    return p.length ? p.join(' · ') : 'Aucun motif ni montant donné';
+  };
+  // Colonne « Paiement » de l'historique (vide pour les séjours d'avant cette règle).
+  A.paiementSejour = function (h) {
+    if (h.sans_paiement == null) return '—';
+    return h.sans_paiement ? A.pastille('r', 'Sans paiement') + '<br><small>' + A.esc(A.detailSans(h)) + '</small>' : A.pastille('v', 'Payé');
+  };
+  // Change l'occupation. Sans réservation payée, « Occupé » demande le motif ou le montant reçu.
+  A.changerOccupation = function (zone, a, statut) {
+    var refus = function (r) { A.message(zone, (r.corps && r.corps.message) || A.erreurTexte(r), true); };
+    var envoyer = function (extra) {
+      return A.rpc('changer_occupation', Object.assign({ p_appart: a.id, p_statut: statut }, extra || {})).then(function (r) { return r.ok ? A.recharger() : refus(r); });
+    };
+    var simple = function () {
+      return A.confirmer(statut === 'occupe' ? 'Marquer « Occupé » ?' : 'Marquer « Disponible » ?', a.titre + '\nLe propriétaire et l\'administrateur recevront une notification.', statut === 'occupe' ? 'Oui, occupé' : 'Oui, disponible').then(function (ok) { if (ok) return envoyer(); });
+    };
+    if (statut !== 'occupe') return simple();
+    return A.rpc('occupation_a_justifier', { p_appart: a.id }).then(function (r) {
+      if (!r.ok) return refus(r);
+      if (r.corps !== true) return simple();
+      return A.formulaire('Occupé sans paiement', [
+        { info: a.titre + ' n\'a pas de réservation payée en ce moment.\nÉcris le montant reçu, le motif, ou les deux : le propriétaire et l\'administrateur les verront.' },
+        { id: 'montant', label: 'Montant reçu (F)', aide: 'Ex. 15000' },
+        { id: 'motif', label: 'Motif', aide: 'Ex. travaux, famille du propriétaire' }
+      ], 'Marquer occupé').then(function (v) {
+        if (!v) return;
+        var m = v.montant.replace(/[\s.]/g, '');
+        if (!m && !v.motif) return A.message(zone, 'Rien n\'a changé : écris le montant reçu ou le motif.', true);
+        if (m && !/^\d{1,9}$/.test(m)) return A.message(zone, 'Rien n\'a changé : écris le montant en chiffres, par exemple 15000.', true);
+        return envoyer({ p_motif: v.motif || null, p_montant: m ? Number(m) : null });
+      });
+    });
   };
   // Boîte de confirmation.
   A.confirmer = function (titre, texte, ok) {
