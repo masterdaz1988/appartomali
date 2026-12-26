@@ -137,7 +137,8 @@ AOM.demarrer('Administration', ['admin'], async (moi) => {
       const [resas, ap] = await Promise.all([AOM.get('/rest/v1/reservations?select=' + RESA_COLS + '&order=created_at.desc&limit=300'), AOM.get('/rest/v1/appartements?select=id,titre&limit=1000')]);
       if (!resas) throw new Error('x');
       const titre = Object.fromEntries((ap || []).map((x) => [x.id, x.titre]));
-      const act = (r) => r.statut === 'en_attente' ? `<button type="button" class="btn or petit" data-r="payer" data-id="${r.id}">Paiement reçu</button>` : (r.statut === 'payee' && !r.verse_at ? `<button type="button" class="btn contour petit" data-r="verser" data-id="${r.id}">Marquer versé</button>` : (r.verse_at ? pastille('v', 'Versé') : '—'));
+      const act = (r) => r.statut === 'en_attente' ? `<button type="button" class="btn or petit" data-r="payer" data-id="${r.id}">Paiement reçu</button>` : (r.statut === 'payee' && !r.verse_at ? `<button type="button" class="btn contour petit" data-r="verser" data-id="${r.id}">Marquer versé</button>` : (r.verse_at ? pastille('v', 'Versé') : '—'))
+        + (r.statut === 'payee' && new Date(r.fin) > new Date() ? ` <button type="button" class="btn danger petit" data-r="annuler" data-id="${r.id}">Annuler</button>` : '');
       zone.innerHTML = '<div class="msg-zone"></div><section class="bloc-t"><h2>Réservations</h2><p class="vide2" style="margin-bottom:10px">Les paiements sont confirmés à la main en attendant la connexion automatique à Wave et Orange Money.</p>' + reservationsTable(resas, titre, act) + '</section>';
       zone.onclick = async (e) => {
         const b = e.target.closest('button[data-r]'); if (!b) return;
@@ -152,6 +153,21 @@ AOM.demarrer('Administration', ['admin'], async (moi) => {
             reference = v.ref;
           } else if (!(await AOM.confirmer('Confirmer la réservation ?', 'Rien à payer pour cette prolongation. Son reçu avec code QR sera créé.', 'Oui'))) return;
           const r = await AOM.rpc('confirmer_paiement', { p_resa: r0.id, p_reference: reference });
+          return r.ok ? AOM.recharger() : AOM.message(zone, (r.corps && r.corps.message) || AOM.erreurTexte(r), true);
+        }
+        if (b.dataset.r === 'annuler') {
+          // Le client et le propriétaire reçoivent une alerte avec ces deux informations.
+          const champs = [{ info: (r0.client_nom || 'Le client') + ' a payé ' + f(r0.montant) + ' F.\nLe client et le propriétaire recevront une alerte avec le montant remboursé et le motif. L\'annulation est définitive.' }];
+          if (r0.montant > 0) champs.push({ id: 'rembourse', label: 'Montant remboursé (F)', aide: '0 à ' + f(r0.montant) });
+          champs.push({ id: 'motif', label: 'Motif', aide: 'Ex. panne d\'eau dans l\'appartement' });
+          const saisie = AOM.formulaire('Annuler cette réservation payée ?', champs, 'Oui, annuler la réservation');
+          document.querySelector('.modal [data-r="0"]').textContent = 'Fermer'; // « Annuler » prêterait à confusion ici.
+          const v = await saisie;
+          if (!v) return;
+          const chiffres = r0.montant > 0 ? v.rembourse.replace(/[\s.]/g, '') : '0';
+          if (!/^\d{1,9}$/.test(chiffres)) return AOM.message(zone, 'Réservation non annulée : écris le montant remboursé en chiffres, ou 0 si rien n\'est remboursé.', true);
+          if (!v.motif) return AOM.message(zone, 'Réservation non annulée : écris le motif, le client et le propriétaire le liront.', true);
+          const r = await AOM.rpc('annuler_reservation', { p_resa: r0.id, p_rembourse: Number(chiffres), p_motif: v.motif });
           return r.ok ? AOM.recharger() : AOM.message(zone, (r.corps && r.corps.message) || AOM.erreurTexte(r), true);
         }
         if (!(await AOM.confirmer('Marquer comme versé ?', 'Le versement de ' + f(r0.montant) + ' F a bien été fait ?', 'Oui'))) return;
