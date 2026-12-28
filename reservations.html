@@ -98,6 +98,17 @@ async function demarrer() {
     const ap = await appel('/rest/v1/appartements?id=in.(' + ids.join(',') + ')&select=id,titre,quartier,commune,photos', { method: 'GET' }, s.access);
     if (ap.ok && Array.isArray(ap.corps)) titre = Object.fromEntries(ap.corps.map((a) => [a.id, a]));
   }
+  // La base ne donne la position exacte que pour les séjours payés et pas encore terminés.
+  const pos = {};
+  if (resas.some((x) => x.statut === 'payee')) {
+    const p = await appel('/rest/v1/appartement_positions?appartement_id=in.(' + ids.join(',') + ')&select=appartement_id,adresse,latitude,longitude', { method: 'GET' }, s.access);
+    if (p.ok && Array.isArray(p.corps)) p.corps.forEach((l) => { pos[l.appartement_id] = l; });
+  }
+  const lieuHtml = (x) => {
+    const p = pos[x.appartement_id]; if (!p) return '';
+    const carte = p.latitude != null && p.longitude != null ? `<p style="margin-top:14px"><a class="btn or" style="width:100%" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${Number(p.latitude)},${Number(p.longitude)}">Voir l'itinéraire dans Google Maps</a></p>` : '';
+    return (p.adresse ? `<div class="resa" style="margin-top:14px"><div class="ligne-r"><span>Adresse</span><b>${esc(p.adresse)}</b></div></div>` : '') + carte;
+  };
   const maintenant = Date.now();
   const etat = (x) => (x.statut !== 'payee' ? 'fin' : (x.fin && new Date(x.fin).getTime() < maintenant ? 'fin' : (x.debut && new Date(x.debut).getTime() > maintenant ? 'venir' : 'cours')));
   const photoDe = (a) => ((a && a.photos) || []).find((p) => String(p).startsWith(URL_SB + '/storage/'));
@@ -123,7 +134,7 @@ async function demarrer() {
     const a = titre[x.appartement_id];
     page.innerHTML = `<a class="lien-retour" href="#" id="retour-r">← Mes réservations</a><h1>Ton reçu</h1><p class="sous">À présenter au gérant</p>
       <div class="recu-noir"><span>Réservation payée</span><b>${f(x.montant)} F</b><small>Le code QR d'arrivée se trouve dans l'application.</small></div>
-      <div class="resa" style="margin-top:14px"><div class="ligne-r"><span>Appartement</span><b>${esc(a ? a.titre : 'Appartement')}</b></div><div class="ligne-r"><span>Arrivée</span><b>${x.debut ? date(x.debut) : '—'}</b></div><div class="ligne-r"><span>Départ</span><b>${x.fin ? date(x.fin) : '—'}</b></div><div class="ligne-r"><span>Réservation</span><b>AOM-R-${String(x.numero).padStart(6, '0')}</b></div></div>
+      <div class="resa" style="margin-top:14px"><div class="ligne-r"><span>Appartement</span><b>${esc(a ? a.titre : 'Appartement')}</b></div><div class="ligne-r"><span>Arrivée</span><b>${x.debut ? date(x.debut) : '—'}</b></div><div class="ligne-r"><span>Départ</span><b>${x.fin ? date(x.fin) : '—'}</b></div><div class="ligne-r"><span>Réservation</span><b>AOM-R-${String(x.numero).padStart(6, '0')}</b></div></div>${lieuHtml(x)}
       <p style="margin-top:14px"><button type="button" class="btn or" style="width:100%" onclick="window.print()">Imprimer ou enregistrer le reçu</button></p>
       <p style="margin-top:8px"><button type="button" class="btn-recu" id="mail-r" style="width:100%">Recevoir le reçu par e-mail</button></p><p class="sous" id="mail-msg" role="status" style="margin-top:8px"></p>`;
     document.getElementById('mail-r').onclick = async (e) => {
