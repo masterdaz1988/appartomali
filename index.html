@@ -286,6 +286,7 @@
   .pp .chip { display: flex; flex-direction: column; gap: 1px; padding: 7px 10px; border: 1px solid #D9CFBA; border-radius: 10px; background: #FBF8F1; line-height: 1.2; }
   .pp .chip b { font-size: 15px; color: var(--prix); } .pp .chip small { font-size: 12px; color: #6B6457; }
 </style>
+<link rel="stylesheet" href="luxe.css?v=20261228">
 </head>
 <body>
 <header class="entete"><div class="in"><a class="marque" href="./"><img src="marque-96.png" alt=""><span class="nom">Appart'O Mali</span></a><a class="profil" href="compte.html" aria-label="Mon profil"><span class="pico"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#1B1B1B" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4.5 4.5-6 8-6s7 1.5 8 6"/></svg></span></a></div></header>
@@ -410,11 +411,11 @@ async function liste(page) {
     </section>
     <h2 class="titre-liste" id="titre-rangee">Appartements</h2>
     <div id="rangees"></div>
-    <section class="bloc"><h2>Pourquoi Appart'O Mali</h2><div class="avantages">
+    <div class="bande"><section class="bloc"><h2>Pourquoi Appart'O Mali</h2><div class="avantages">
       <div class="avantage">${ico('<path d="M3 12l9-9 9 9"/><path d="M5 10v10h14V10"/>')}<h3>Meublés et équipés</h3><p>Clim, panneau solaire, nombre de chambres : tout est indiqué sur chaque fiche.</p></div>
       <div class="avantage">${ico('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>')}<h3>Statut en direct</h3><p>Disponible, réservé ou occupé : tu vois l'état de l'appartement avant d'appeler.</p></div>
       <div class="avantage">${ico('<path d="M3 7h18v10H3z"/><circle cx="12" cy="12" r="2.5"/>')}<h3>Prix affichés</h3><p>Les tarifs proposés (6 heures, 24 heures, semaine, mois) sont écrits sur la fiche.</p></div>
-    </div></section>`;
+    </div></section></div>`;
   const rangees = document.getElementById('rangees');
   const armerRails = () => {
   // Défilement automatique : la souris près du bord droit ou gauche d'une rangée la fait défiler.
