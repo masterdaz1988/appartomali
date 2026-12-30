@@ -56,6 +56,11 @@
     if (r.reference_paiement) return A.esc(A.moyen(r)) + '<br><small>' + A.esc(r.reference_paiement) + '</small>';
     return r.statut === 'payee' && r.montant > 0 ? A.pastille('o', 'Sans numéro') : '—';
   };
+  // Réservation inscrite par le gérant pour un client venu par WhatsApp : qui l'a inscrite, et le prix affiché s'il est différent.
+  A.detailWa = function (r) {
+    if (r.origine !== 'whatsapp') return '';
+    return '<br><small>WhatsApp · inscrite par ' + A.esc(r.inscrite_par_nom || 'un gérant') + (r.montant_normal != null && r.montant_normal !== r.montant ? '<br>Prix affiché : ' + A.f(r.montant_normal) + ' F' : '') + '</small>';
+  };
   A.STAT = { payee: ['v', 'Payée'], en_attente: ['o', 'En attente'], annulee: ['r', 'Annulée'], expiree: ['', 'Expirée'] };
   A.refus = function (titre, texte, lien) {
     document.getElementById('page').innerHTML = '<div class="refuse"><h1 style="font-size:24px">' + A.esc(titre) + '</h1><p>' + A.esc(texte) + '</p>' + (lien ? '<a class="btn or" href="compte.html">Aller à mon profil</a>' : '') + '</div>';
@@ -112,6 +117,72 @@
       });
     });
   };
+  // « Ajouter une réservation WhatsApp » : le client a déjà payé, le numéro de transaction est obligatoire.
+  var FORMULES = [['6h', 'Passage 6 h', 'prix_6h'], ['24h', '24 heures', 'prix'], ['semaine', 'Semaine', 'prix_semaine'], ['mois', 'Mois', 'prix_mois']];
+  A.ajouterWhatsApp = async function (zone, apparts) {
+    var a = apparts[0];
+    if (!a) return A.message(zone, 'Aucun appartement ne t\'est attribué pour le moment.', true);
+    if (apparts.length > 1) {
+      var c = await A.formulaire('Réservation WhatsApp', [{ id: 'ap', label: 'Appartement', options: apparts.map(function (x) { return [x.id, x.titre]; }) }], 'Continuer');
+      if (!c) return;
+      a = apparts.filter(function (x) { return x.id === c.ap; })[0];
+    }
+    var deux = function (n) { return String(n).padStart(2, '0'); };
+    var d = new Date();
+    var formules = FORMULES.filter(function (x) { return a[x[2]] != null; });
+    var v = { nom: '', tel: '', formule: a.prix != null ? '24h' : formules[0][0], qte: '1', jour: d.getFullYear() + '-' + deux(d.getMonth() + 1) + '-' + deux(d.getDate()), heure: deux(d.getHours()) + ':' + deux(d.getMinutes()), moyen: 'wave', montant: '', ref: '' };
+    var erreur = '';
+    for (;;) {
+      // En cas d'erreur, la fenêtre se rouvre avec ce qui était déjà écrit.
+      var s = await A.formulaire('Réservation WhatsApp', [
+        { info: (erreur ? '⚠ ' + erreur + '\n' : '') + a.titre + '\nPour un client qui a déjà payé. Le propriétaire verra la vente, le numéro de transaction et ton nom.' },
+        { id: 'nom', label: 'Nom du client', aide: 'Ex. Awa Diallo', valeur: v.nom },
+        { id: 'tel', label: 'Numéro WhatsApp du client', type: 'tel', aide: 'Ex. 76 12 34 56', valeur: v.tel },
+        { id: 'formule', label: 'Formule', valeur: v.formule, options: formules.map(function (x) { return [x[0], x[1] + ' · ' + A.f(a[x[2]]) + ' F']; }) },
+        { id: 'qte', label: 'Combien de fois (ex. 3 pour 3 × 24 h)', type: 'number', valeur: v.qte },
+        { id: 'jour', label: 'Jour d\'arrivée', type: 'date', valeur: v.jour },
+        { id: 'heure', label: 'Heure d\'arrivée', type: 'time', valeur: v.heure },
+        { id: 'moyen', label: 'Payé avec', valeur: v.moyen, options: [['wave', 'Wave'], ['orange_money', 'Orange Money']] },
+        { id: 'montant', label: 'Montant reçu (F), seulement si différent du prix affiché', aide: 'Vide = prix affiché', valeur: v.montant },
+        { id: 'ref', label: 'Numéro de transaction', aide: 'Dans Wave ou le SMS Orange Money', valeur: v.ref }
+      ], 'Continuer');
+      if (!s) return;
+      v = s;
+      var qte = Number(v.qte), chiffres = v.montant.replace(/[\s.]/g, ''), debut = new Date(v.jour + 'T' + v.heure);
+      erreur = !v.nom ? 'Écris le nom du client.' : !v.tel ? 'Écris le numéro WhatsApp du client.' : !/^\d{1,2}$/.test(v.qte) || qte < 1 ? 'Écris la durée en chiffres, par exemple 1.'
+        : isNaN(debut) ? 'Choisis le jour et l\'heure d\'arrivée.' : chiffres && !/^\d{1,9}$/.test(chiffres) ? 'Écris le montant en chiffres, par exemple 25000.' : !v.ref ? 'Écris le numéro de transaction.' : '';
+      if (erreur) continue;
+      var f = formules.filter(function (x) { return x[0] === v.formule; })[0];
+      var normal = a[f[2]] * qte, paye = chiffres ? Number(chiffres) : normal;
+      var ok = await A.confirmer('Ajouter cette réservation ?', a.titre + '\n' + v.nom + ' · ' + v.tel + '\n' + (qte > 1 ? qte + ' × ' : '') + f[1] + ', arrivée ' + A.date(debut) + '\n' + A.f(paye) + ' F reçus par ' + A.moyen(v) + ', n° ' + v.ref
+        + (paye !== normal ? '\nPrix affiché : ' + A.f(normal) + ' F. Le propriétaire verra la différence.' : '') + '\nVérifie bien : tu ne pourras plus la modifier.', 'Oui, ajouter');
+      if (!ok) continue;
+      var r = await A.rpc('ajouter_reservation_whatsapp', { p_appart: a.id, p_client_nom: v.nom, p_client_tel: v.tel, p_formule: v.formule, p_quantite: qte, p_debut: debut.toISOString(), p_moyen: v.moyen, p_reference: v.ref, p_montant: paye });
+      if (r.ok) {
+        A.recharger('Réservation ajoutée' + (a.proprietaire_id ? ', le propriétaire est prévenu' : '') + '. Envoie maintenant son reçu au client avec « Envoyer le reçu ».');
+        return;
+      }
+      erreur = (r.corps && r.corps.message) || A.erreurTexte(r);
+    }
+  };
+  // Boutons d'une réservation WhatsApp payée et pas terminée : arrivée du client, et reçu à lui envoyer (il n'a pas de compte).
+  A.actionsWa = function (r, a, position) {
+    if (r.origine !== 'whatsapp' || r.statut !== 'payee' || new Date(r.fin) <= new Date()) return '';
+    var tel = String(r.client_tel || '').replace(/\D/g, '').replace(/^00/, ''); if (tel.length === 8) tel = '223' + tel;
+    var texte = ['Reçu Appart\'O Mali n° ' + A.numResa(r.numero), a ? [a.titre, a.quartier].filter(Boolean).join(', ') : '', 'Arrivée : ' + A.date(r.debut), 'Départ : ' + A.date(r.fin), 'Payé : ' + A.f(r.montant) + ' F, ' + A.moyen(r) + ' n° ' + (r.reference_paiement || ''),
+      position && position.adresse ? 'Adresse : ' + position.adresse : '', position && position.latitude != null ? 'Itinéraire : https://www.google.com/maps/dir/?api=1&destination=' + position.latitude + ',' + position.longitude : ''].filter(Boolean).join('\n');
+    return (r.arrivee_at ? '' : '<button type="button" class="btn plein-vert petit" data-wa="arrive" data-id="' + r.id + '">Client arrivé</button> ')
+      + '<a class="btn contour petit" target="_blank" rel="noopener" href="https://wa.me/' + tel + '?text=' + A.esc(encodeURIComponent(texte)) + '">Envoyer le reçu</a>';
+  };
+  A.positions = function (resas) {
+    var ids = resas.filter(function (r) { return r.origine === 'whatsapp'; }).map(function (r) { return r.appartement_id; }).filter(function (x, i, l) { return l.indexOf(x) === i; });
+    return ids.length ? A.get('/rest/v1/appartement_positions?appartement_id=in.(' + ids.join(',') + ')&select=appartement_id,adresse,latitude,longitude').then(function (l) { return Object.fromEntries((l || []).map(function (p) { return [p.appartement_id, p]; })); }) : Promise.resolve({});
+  };
+  A.clientArrive = async function (zone, r) {
+    if (!(await A.confirmer('Le client est arrivé ?', (r.client_nom || 'Le client') + ' est dans l\'appartement. Il sera marqué « Occupé » et le propriétaire le verra.', 'Oui, il est arrivé'))) return;
+    var x = await A.rpc('arrivee_whatsapp', { p_resa: r.id });
+    return x.ok ? A.recharger() : A.message(zone, (x.corps && x.corps.message) || A.erreurTexte(x), true);
+  };
   // Boîte de confirmation.
   A.confirmer = function (titre, texte, ok) {
     return new Promise(function (resolve) {
@@ -135,7 +206,7 @@
       fond.addEventListener('click', function (e) { var b = e.target.closest('button[data-r="0"]'); if (b || e.target === fond) fin(null); });
       fond.querySelector('form').addEventListener('submit', function (e) { e.preventDefault(); var o = {}; champs.forEach(function (c) { if (c.info) return; var v = document.getElementById('mf-' + c.id).value; o[c.id] = c.type === 'password' ? v : v.trim(); }); fin(o); });
       document.body.appendChild(fond);
-      fond.querySelector('input').focus();
+      (fond.querySelector('input') || fond.querySelector('select')).focus();
     });
   };
   A.solde = function (calc) {
@@ -172,14 +243,14 @@
     if (!defs.some(function (d) { return d.id === actif; })) actif = defs[0].id;
     conteneur.innerHTML = '<div class="onglets-esp" role="tablist">' + defs.map(function (d) { return '<button type="button" role="tab" id="tab-' + d.id + '" data-id="' + d.id + '">' + A.esc(d.label) + '</button>'; }).join('') + '</div><div id="zone-onglet" role="tabpanel"></div>';
     var zone = conteneur.querySelector('#zone-onglet');
-    var montrer = function (id) {
+    var montrer = function (id, info) {
       actif = id;
       history.replaceState(null, '', '#' + id);
       defs.forEach(function (d) { var b = conteneur.querySelector('#tab-' + d.id); b.setAttribute('aria-selected', String(d.id === id)); });
       if (typeof SUIVI !== 'undefined' && SUIVI[id]) { marquerVu(id); }
       zone.innerHTML = '<p class="vide">Chargement…</p>';
       var d = defs.filter(function (x) { return x.id === id; })[0];
-      Promise.resolve(d.rendu(zone)).catch(function () { zone.innerHTML = '<p class="vide">Impossible de charger cette section pour le moment.</p>'; });
+      Promise.resolve(d.rendu(zone)).then(function () { if (info) A.message(zone, info); }).catch(function () { zone.innerHTML = '<p class="vide">Impossible de charger cette section pour le moment.</p>'; });
     };
     // Pastilles rouges : nouveautés depuis la dernière ouverture de l'onglet.
     var SUIVI = {
@@ -207,7 +278,7 @@
     };
     compter();
     setInterval(compter, 60000);
-    A.recharger = function () { montrer(actif); };
+    A.recharger = function (info) { montrer(actif, info); };
     conteneur.querySelector('.onglets-esp').addEventListener('click', function (e) { var b = e.target.closest('button[data-id]'); if (b) montrer(b.dataset.id); });
     montrer(actif);
   };

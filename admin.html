@@ -23,7 +23,7 @@
 <header class="entete"><div class="in"><a class="marque" href="./"><img src="marque-96.png" alt=""><span class="nom">Appart'O Mali</span></a><a class="profil" href="compte.html" aria-label="Mon profil"><span class="pico"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#1B1B1B" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4.5 4.5-6 8-6s7 1.5 8 6"/></svg></span></a></div></header>
 <main class="esp" id="page"><p class="vide">Chargement…</p></main>
 <footer class="pied"><div class="in"><div class="liens"><a href="mentions-legales.html">Mentions légales</a><a href="conditions.html">Conditions d'utilisation</a><a href="confidentialite.html">Confidentialité</a></div><small>© 2026 Appart'O Mali · Appartements meublés à Bamako</small></div></footer>
-<script src="espace.js?v=11"></script>
+<script src="espace.js?v=12"></script>
 <script>
 const { esc, f, date, tableau, pastille, STAT, numResa } = AOM;
 
@@ -41,8 +41,8 @@ const boutonsOccupation = (a) => a.statut_occupation === 'occupe'
   ? `<button type="button" class="btn plein-vert petit" data-act="libre" data-id="${a.id}">Marquer Disponible</button>`
   : `<button type="button" class="btn danger petit" data-act="occupe" data-id="${a.id}">Marquer Occupé</button>`;
 const changerOccupation = (zone, a, statut) => AOM.changerOccupation(zone, a, statut);
-const reservationsTable = (resas, titre, actions) => tableau(['N°', 'Appartement', 'Client', 'Formule', 'Montant', 'N° de transaction', 'Statut', 'Du', 'Au'].concat(actions ? ['Action'] : []), resas.map((r) => { const st = STAT[r.statut] || ['', esc(r.statut)]; const l = [numResa(r.numero), esc(titre[r.appartement_id] || '—'), esc(r.client_nom || '—') + (r.client_tel ? '<br><small>' + esc(r.client_tel) + '</small>' : ''), esc(r.quantite > 1 ? r.quantite + ' × ' + r.formule : r.formule), f(r.montant) + ' F', AOM.preuve(r), pastille(st[0], st[1]), r.debut ? date(r.debut) : '—', r.fin ? date(r.fin) : '—']; if (actions) l.push(actions(r)); return l; }));
-const RESA_COLS = 'id,numero,appartement_id,client_nom,client_tel,formule,quantite,montant,statut,debut,fin,created_at,paye_at,verse_at,rembourse,arrivee_at,expire_at,moyen,reference_paiement';
+const reservationsTable = (resas, titre, actions) => tableau(['N°', 'Appartement', 'Client', 'Formule', 'Montant', 'N° de transaction', 'Statut', 'Du', 'Au'].concat(actions ? ['Action'] : []), resas.map((r) => { const st = STAT[r.statut] || ['', esc(r.statut)]; const l = [numResa(r.numero), esc(titre[r.appartement_id] || '—'), esc(r.client_nom || '—') + (r.client_tel ? '<br><small>' + esc(r.client_tel) + '</small>' : '') + AOM.detailWa(r), esc(r.quantite > 1 ? r.quantite + ' × ' + r.formule : r.formule), f(r.montant) + ' F', AOM.preuve(r), pastille(st[0], st[1]), r.debut ? date(r.debut) : '—', r.fin ? date(r.fin) : '—']; if (actions) l.push(actions(r)); return l; }));
+const RESA_COLS = 'id,numero,appartement_id,client_nom,client_tel,formule,quantite,montant,statut,debut,fin,created_at,paye_at,verse_at,rembourse,arrivee_at,expire_at,moyen,reference_paiement,origine,inscrite_par_nom,montant_normal';
 const lignesHisto = (h, titre) => h.map((x) => [esc(titre[x.appartement_id] || '—'), date(x.debut), x.fin ? date(x.fin) : pastille('o', 'En cours'), esc(x.par || '—')]);
 
 const ROLES = { client: 'Client', proprietaire: 'Propriétaire', gerant: 'Gérant', agent: 'Agent (service client)', admin: 'Administrateur' };
@@ -129,13 +129,17 @@ AOM.demarrer('Administration', ['admin'], async (moi) => {
       };
     } },
     { id: 'reservations', label: 'Réservations', rendu: async (zone) => {
-      const [resas, ap] = await Promise.all([AOM.get('/rest/v1/reservations?select=' + RESA_COLS + '&order=created_at.desc&limit=300'), AOM.get('/rest/v1/appartements?select=id,titre&limit=1000')]);
+      const [resas, ap] = await Promise.all([AOM.get('/rest/v1/reservations?select=' + RESA_COLS + '&order=created_at.desc&limit=300'), AOM.get('/rest/v1/appartements?select=id,titre,quartier,prix,prix_6h,prix_semaine,prix_mois,proprietaire_id&order=titre&limit=1000')]);
       if (!resas) throw new Error('x');
       const titre = Object.fromEntries((ap || []).map((x) => [x.id, x.titre]));
+      const parId = Object.fromEntries((ap || []).map((x) => [x.id, x]));
+      const positions = await AOM.positions(resas);
       const act = (r) => r.statut === 'en_attente' ? `<button type="button" class="btn or petit" data-r="payer" data-id="${r.id}">Paiement reçu</button>` : (r.statut === 'payee' && !r.verse_at ? `<button type="button" class="btn contour petit" data-r="verser" data-id="${r.id}">Marquer versé</button>` : (r.verse_at ? pastille('v', 'Versé') : '—'))
-        + (r.statut === 'payee' && new Date(r.fin) > new Date() ? ` <button type="button" class="btn danger petit" data-r="annuler" data-id="${r.id}">Annuler</button>` : '');
-      zone.innerHTML = '<div class="msg-zone"></div><section class="bloc-t"><h2>Réservations</h2><p class="vide2" style="margin-bottom:10px">Les paiements sont confirmés à la main en attendant la connexion automatique à Wave et Orange Money.</p>' + reservationsTable(resas, titre, act) + '</section>';
+        + (r.statut === 'payee' && new Date(r.fin) > new Date() ? ` <button type="button" class="btn danger petit" data-r="annuler" data-id="${r.id}">Annuler</button>` : '') + ' ' + AOM.actionsWa(r, parId[r.appartement_id], positions[r.appartement_id]);
+      zone.innerHTML = '<div class="msg-zone"></div><p><button type="button" class="btn or petit" data-wa="ajouter">Ajouter une réservation WhatsApp</button></p><section class="bloc-t"><h2>Réservations</h2><p class="vide2" style="margin-bottom:10px">Les paiements sont confirmés à la main en attendant la connexion automatique à Wave et Orange Money.</p>' + reservationsTable(resas, titre, act) + '</section>';
       zone.onclick = async (e) => {
+        const w = e.target.closest('button[data-wa]');
+        if (w) return w.dataset.wa === 'ajouter' ? AOM.ajouterWhatsApp(zone, ap || []) : AOM.clientArrive(zone, resas.find((x) => x.id === w.dataset.id));
         const b = e.target.closest('button[data-r]'); if (!b) return;
         const r0 = resas.find((x) => x.id === b.dataset.id); const payer = b.dataset.r === 'payer';
         if (payer) {
@@ -152,7 +156,8 @@ AOM.demarrer('Administration', ['admin'], async (moi) => {
         }
         if (b.dataset.r === 'annuler') {
           // Le client et le propriétaire reçoivent une alerte avec ces deux informations.
-          const champs = [{ info: (r0.client_nom || 'Le client') + ' a payé ' + f(r0.montant) + ' F.\nLe client et le propriétaire recevront une alerte avec le montant remboursé et le motif. L\'annulation est définitive.' }];
+          const sansCompte = r0.origine === 'whatsapp'; // aucune alerte possible au client
+          const champs = [{ info: (r0.client_nom || 'Le client') + ' a payé ' + f(r0.montant) + ' F.\n' + (sansCompte ? 'Le propriétaire recevra une alerte avec le montant remboursé et le motif. Ce client n\'a pas de compte : préviens-le sur WhatsApp.' : 'Le client et le propriétaire recevront une alerte avec le montant remboursé et le motif.') + ' L\'annulation est définitive.' }];
           if (r0.montant > 0) champs.push({ id: 'rembourse', label: 'Montant remboursé (F)', aide: '0 à ' + f(r0.montant) });
           champs.push({ id: 'motif', label: 'Motif', aide: 'Ex. panne d\'eau dans l\'appartement' });
           const saisie = AOM.formulaire('Annuler cette réservation payée ?', champs, 'Oui, annuler la réservation');
